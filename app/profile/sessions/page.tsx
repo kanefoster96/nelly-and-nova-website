@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { UpcomingSessions } from "@/components/profile/UpcomingSessions";
+import { OneToOnePayments } from "@/components/profile/OneToOnePayments";
 import { getDogProfile } from "@/lib/reports/data";
 import { getWeekSchedule } from "@/lib/schedule/data";
 
@@ -34,6 +35,7 @@ export default async function SessionsPage() {
               Upcoming sessions
             </h1>
             <div className="mt-6">
+              <OneToOnePayments todayISO={todayISO} />
               {profile.plan ? (
                 <UpcomingSessions
                   todayISO={todayISO}
@@ -47,7 +49,7 @@ export default async function SessionsPage() {
                 />
               ) : (
                 <p className="rounded-2xl bg-white/[0.04] p-5 text-sm text-paper/70 ring-1 ring-white/10">
-                  No training day set yet — we&apos;ll confirm this once you&apos;re
+                  No training day set yet. We&apos;ll confirm this once you&apos;re
                   onboarded.
                 </p>
               )}

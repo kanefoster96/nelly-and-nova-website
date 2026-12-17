@@ -27,6 +27,7 @@ import {
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const BODY_TRUNCATE_LENGTH = 220;
 const LIKE_RED = "#ed4956";
@@ -298,13 +299,19 @@ function CommentsSection({
 }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  // Commented once: a double tap never posts the same comment twice.
+  const guard = useInFlight();
   const [error, setError] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   // Which comment is open for editing, if any — your own only.
   const [editingId, setEditingId] = useState<string | null>(null);
   const guidelinesAccepted = viewer.guidelinesAccepted;
 
-  async function handleSend() {
+  function handleSend() {
+    return guard(handleSendOnce);
+  }
+
+  async function handleSendOnce() {
     const body = text.trim();
     if (!body) return;
     if (!guidelinesAccepted && !agree) {

@@ -39,7 +39,7 @@ export function AllAccounts({ fallback }: { fallback?: ReactNode }) {
         <p className="rounded-lg border border-white/10 bg-ink-soft px-4 py-3 text-sm text-paper-dim">
           {error
             ? `${error} Showing sample members for now.`
-            : "No customer accounts yet — they appear here as people sign up. Showing sample members for now."}
+            : "No customer accounts yet. They appear here as people sign up. Showing sample members for now."}
         </p>
         {fallback}
       </div>

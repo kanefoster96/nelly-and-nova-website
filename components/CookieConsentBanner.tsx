@@ -8,6 +8,7 @@ import {
   CONSENT_DENIED,
   CONSENT_GRANTED,
   CONSENT_GRANTED_EVENT,
+  TRACKING_ENABLED,
 } from "@/lib/cookie-consent";
 
 function getCookie(name: string): string | undefined {
@@ -42,7 +43,8 @@ export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (getCookie(CONSENT_COOKIE_NAME)) return;
+    // Nothing tracks, so there's nothing to ask about (essential cookies only).
+    if (!TRACKING_ENABLED || getCookie(CONSENT_COOKIE_NAME)) return;
     const timer = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
     return () => clearTimeout(timer);
   }, []);
@@ -74,7 +76,7 @@ export function CookieConsentBanner() {
         </p>
         <p id="cookie-body" className="mt-2 text-sm leading-relaxed text-neutral-300">
           We&apos;d be grateful if you accepted. Cookies help us get our ads to the
-          right people — it&apos;s how we reach other local dog owners in Tynemouth,
+          right people. It&apos;s how we reach other local dog owners in Tynemouth,
           Backworth and around who haven&apos;t found us yet. You can read our cookie
           policy{" "}
           <Link href="/cookies" className="text-white underline underline-offset-2 hover:text-white/80">

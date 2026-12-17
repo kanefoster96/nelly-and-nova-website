@@ -15,8 +15,8 @@ const body = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} — Dog Training in Tynemouth & the North East`,
-    template: `%s — ${site.name}`,
+    default: `${site.name} | Dog Training in Tynemouth & the North East`,
+    template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "North East",
   ],
   openGraph: {
-    title: `${site.name} — Dog Training`,
+    title: `${site.name} | Dog Training`,
     description: site.description,
     type: "website",
   },

@@ -285,7 +285,7 @@ function AddHolidayModal({
       }),
     });
 
-    onAdded(`Holiday added — ${withEmail.length} members notified.`);
+    onAdded(`Holiday added. ${withEmail.length} members notified.`);
   }
 
   return (
@@ -369,8 +369,8 @@ function AddHolidayModal({
           )}
           {wouldExceed && (
             <p className="rounded-2xl bg-red-500/10 p-3 text-sm text-red-300 ring-1 ring-red-500/20">
-              {holYear} already has {ANNUAL_HOLIDAY_ALLOWANCE} holiday weeks booked —
-              that&apos;s the full annual allowance. Remove one first to add another.
+              {holYear} already has {ANNUAL_HOLIDAY_ALLOWANCE} holiday weeks booked.
+              That&apos;s the full annual allowance. Remove one first to add another.
             </p>
           )}
         </div>
@@ -410,7 +410,7 @@ function ConflictNotice({
       className={`rounded-2xl bg-red-500/10 p-3.5 ring-1 ring-red-500/25 ${inModal ? "" : "mt-3"}`}
     >
       <p className="text-sm font-semibold text-red-300">
-        ⚠️ {conflicts.length} booking{conflicts.length === 1 ? "" : "s"} in this period —
+        ⚠️ {conflicts.length} booking{conflicts.length === 1 ? "" : "s"} in this period,
         needs sorting
       </p>
       <p className="mt-0.5 text-xs text-red-300/80">

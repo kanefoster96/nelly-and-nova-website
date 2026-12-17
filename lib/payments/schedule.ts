@@ -22,5 +22,5 @@ export function chargeDayLabel(sessionDay: DayId): string {
 /** A member-friendly sentence describing when they're charged. */
 export function describeChargeSchedule(sessionDay: DayId, cadence: Cadence): string {
   const when = cadence === "alternating" ? "every other week" : "every week";
-  return `Payment is taken ${when} on ${dayLabel(dayBefore(sessionDay))}s — the day before your session.`;
+  return `Payment is taken ${when} on ${dayLabel(dayBefore(sessionDay))}s, the day before your session.`;
 }

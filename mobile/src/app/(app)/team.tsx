@@ -13,14 +13,21 @@ import { CARD, FormScrollView, LoadingState, TextField } from "@/components/ui";
 import { listTeam, saveTrainerName, saveTrainerPhoto, type Trainer } from "@/data/team";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 function TrainerCard({ trainer, isMe, onSaved, index }: { trainer: Trainer; isMe: boolean; onSaved: () => void; index: number }) {
   const [name, setName] = useState(trainer.name ?? "");
   const [photo, setPhoto] = useState(trainer.avatarUrl);
   const [busy, setBusy] = useState<"name" | "photo" | null>(null);
+  // One change at a time: the photo and the name share a guard, as they share `busy`.
+  const guard = useInFlight();
   const changed = name.trim() !== (trainer.name ?? "").trim();
 
-  async function pickPhoto() {
+  function pickPhoto() {
+    return guard(() => pickPhotoOnce());
+  }
+
+  async function pickPhotoOnce() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       hapticError();
@@ -43,7 +50,11 @@ function TrainerCard({ trainer, isMe, onSaved, index }: { trainer: Trainer; isMe
     }
   }
 
-  async function saveName() {
+  function saveName() {
+    return guard(() => saveNameOnce());
+  }
+
+  async function saveNameOnce() {
     setBusy("name");
     try {
       await saveTrainerName(trainer.id, name);

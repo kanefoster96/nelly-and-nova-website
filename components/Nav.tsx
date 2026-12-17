@@ -61,7 +61,7 @@ export function Nav() {
         className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
       >
         {/* Monogram — top left */}
-        <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+        <Link href="/" aria-label={`${site.name} home`} className="shrink-0">
           <Image
             src={media.logo.monogram}
             alt={`${site.name} logo`}
@@ -103,7 +103,7 @@ export function Nav() {
                 href="/profile"
                 aria-label={
                   unseenReports > 0
-                    ? `${session.dogName}'s profile — ${unseenReports} new report card${unseenReports > 1 ? "s" : ""}`
+                    ? `${session.dogName}'s profile, ${unseenReports} new report card${unseenReports > 1 ? "s" : ""}`
                     : `${session.dogName}'s profile`
                 }
                 className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

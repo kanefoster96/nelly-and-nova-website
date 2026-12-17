@@ -44,7 +44,7 @@ export function ForgotPasswordForm({ initialEmail = "" }: { initialEmail?: strin
         <h2 className="text-xl font-semibold text-paper">Check your inbox</h2>
         <p className="mx-auto mt-3 max-w-sm text-sm text-paper-dim">
           If there&apos;s an account for <span className="text-paper">{email.trim()}</span>, we&apos;ve
-          sent a link to reset your password. It can take a minute or two — check your spam folder too.
+          sent a link to reset your password. It can take a minute or two, so check your spam folder too.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button href="/login" radius="xl">Back to log in</Button>

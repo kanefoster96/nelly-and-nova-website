@@ -57,7 +57,7 @@ export function DogStatusView({
         <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-accent">Drill page</p>
         <h1 className="display-heading text-2xl text-paper sm:text-3xl">{editing.name}</h1>
         <p className="mt-1 text-sm text-paper-dim">
-          How to train this skill — owners see this page on their drill.
+          How to train this skill. Owners see this page on their drill.
         </p>
         <DrillBlockEditor
           blocks={skillBlocks(drillPages, editing.id)}

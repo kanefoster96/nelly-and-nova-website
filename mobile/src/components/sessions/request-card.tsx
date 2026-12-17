@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Text, TextInput, View } from "react-native";
 
 import { Pressable } from "@/components/pressable";
 import {
+  cancelPayByBank,
   chargeSession,
   decideRequest,
   defaultSessionPrice,
@@ -30,6 +31,7 @@ import {
 } from "@/data/sessions";
 import { conversationForAccount } from "@/data/trainer-schedule";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
+import { useInFlight } from "@/lib/use-in-flight";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors, GLASS_BORDER } from "@/theme";
 
@@ -43,11 +45,11 @@ const TONE: Record<SessionRequest["status"], string> = {
   withdrawn: colors.muted,
 };
 
-function SmallButton({ label, onPress, solid, busy, tone }: { label: string; onPress: () => void; solid?: boolean; busy?: boolean; tone?: string }) {
+function SmallButton({ label, onPress, solid, busy, disabled, tone }: { label: string; onPress: () => void; solid?: boolean; busy?: boolean; disabled?: boolean; tone?: string }) {
   return (
     <Pressable
       onPress={onPress}
-      disabled={busy}
+      disabled={busy || disabled}
       accessibilityRole="button"
       style={({ pressed }) => ({
         height: 40,
@@ -58,7 +60,7 @@ function SmallButton({ label, onPress, solid, busy, tone }: { label: string; onP
         backgroundColor: solid ? colors.accent : "transparent",
         borderWidth: solid ? 0 : 1,
         borderColor: tone ?? colors.border,
-        opacity: pressed || busy ? 0.7 : 1,
+        opacity: pressed || busy ? 0.7 : disabled ? 0.5 : 1,
       })}
     >
       {busy ? (
@@ -88,6 +90,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
   const [dates, setDates] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const guard = useInFlight();
   const [availability, setAvailability] = useState<Availability>({});
   const today = todayLondon();
   const open = r.status === "pending" || r.status === "offered";
@@ -103,21 +106,26 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
     };
   }, [mode, today]);
 
-  async function run(key: string, action: () => Promise<void>, message: string) {
-    setBusy(key);
-    try {
-      await action();
-      hapticSuccess();
-      animateListChange();
-      setMode("idle");
-      onChanged(message);
-    } catch (err) {
-      hapticError();
-      Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setBusy(null);
-    }
-  }
+  // One decision at a time: a second tap (or another button) while one is
+  // on its way is ignored, so nothing is booked, offered or withdrawn twice.
+  const run = (key: string, action: () => Promise<void>, message: string) =>
+    guard(async () => {
+      setBusy(key);
+      try {
+        await action();
+        hapticSuccess();
+        animateListChange();
+        setMode("idle");
+        onChanged(message);
+      } catch (err) {
+        hapticError();
+        Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+        onChanged();
+      } finally {
+        setBusy(null);
+      }
+    });
+  const locked = busy !== null;
 
   async function message() {
     if (role === "owner") return router.push("/chat");
@@ -164,7 +172,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {r.offeredDates.map((d) =>
               role === "owner" ? (
-                <SmallButton key={d} label={offerLabel(r, d)} solid busy={busy === d} onPress={() => run(d, () => pickOffer(r.id, d), `Booked ${shortDate(d)} for ${r.dogName}.`)} />
+                <SmallButton disabled={locked} key={d} label={offerLabel(r, d)} solid busy={busy === d} onPress={() => run(d, () => pickOffer(r.id, d), `Booked ${shortDate(d)} for ${r.dogName}.`)} />
               ) : (
                 <Text key={d} style={{ color: colors.warning, fontSize: 13, borderWidth: 1, borderColor: colors.warning, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
                   {offerLabel(r, d)}
@@ -202,8 +210,8 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
         {role === "trainer" && open && mode === "idle" && (
           <>
-            {r.status === "pending" && <SmallButton label="Accept" solid busy={busy === "accept"} onPress={() => run("accept", () => decideRequest(r.id, "accept"), `Confirmed. ${r.ownerName ?? "The owner"} has been told.`)} />}
-            <SmallButton
+            {r.status === "pending" && <SmallButton disabled={locked} label="Accept" solid busy={busy === "accept"} onPress={() => run("accept", () => decideRequest(r.id, "accept"), `Confirmed. ${r.ownerName ?? "The owner"} has been told.`)} />}
+            <SmallButton disabled={locked}
               label="Suggest"
               onPress={() => {
                 animateListChange();
@@ -211,7 +219,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
                 setMode("suggest");
               }}
             />
-            <SmallButton
+            <SmallButton disabled={locked}
               label="Decline"
               tone={colors.muted}
               onPress={() => {
@@ -222,16 +230,16 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
           </>
         )}
         {mode === "suggest" && (
-          <SmallButton
+          <SmallButton disabled={locked}
             label={`Offer ${dates.length || ""} day${dates.length === 1 ? "" : "s"}`}
             solid
             busy={busy === "suggest"}
             onPress={() => (dates.length ? run("suggest", () => decideRequest(r.id, "suggest", dates, note), `Offered ${dates.map(shortDate).join(", ")}.`) : Alert.alert("Pick at least one day"))}
           />
         )}
-        {mode === "decline" && <SmallButton label="Decline request" solid busy={busy === "decline"} onPress={() => run("decline", () => decideRequest(r.id, "decline", [], note), "Declined. They've been told.")} />}
+        {mode === "decline" && <SmallButton disabled={locked} label="Decline request" solid busy={busy === "decline"} onPress={() => run("decline", () => decideRequest(r.id, "decline", [], note), "Declined. They've been told.")} />}
         {mode === "move" && (
-          <SmallButton
+          <SmallButton disabled={locked}
             label="Move session"
             solid
             busy={busy === "move"}
@@ -243,7 +251,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
           />
         )}
         {mode !== "idle" && (
-          <SmallButton
+          <SmallButton disabled={locked}
             label="Back"
             tone={colors.muted}
             onPress={() => {
@@ -253,7 +261,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
           />
         )}
         {canMove && mode === "idle" && (
-          <SmallButton
+          <SmallButton disabled={locked}
             label="Edit date"
             onPress={() => {
               animateListChange();
@@ -263,7 +271,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
           />
         )}
         {role === "owner" && open && (
-          <SmallButton
+          <SmallButton disabled={locked}
             label={r.status === "offered" ? "None of these" : "Withdraw"}
             tone={colors.muted}
             busy={busy === "withdraw"}
@@ -290,15 +298,20 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
  * Trainer: a one-off session still to be paid. Charge takes it by Direct
  * Debit (only when tapped; the amount is editable and starts at the
  * session price, the member price for members). Or Mark paid / Waive.
+ * A one-off 1-1 the owner has opened Pay by bank for shows LINK SENT
+ * instead: Charge, Mark paid and Waive wait while the link is open (so
+ * nobody pays twice), and Cancel link ends it. Once the owner pays by
+ * bank it drops off this list (pending, then paid).
  */
 export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; onChanged: (message?: string) => void }) {
   const [member, setMember] = useState<boolean | null>(null);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const guard = useInFlight();
 
   useEffect(() => {
     let live = true;
-    (s.accountId ? hasMembership(s.accountId) : Promise.resolve(false)).then((m) => {
+    (s.accountId ? hasMembership(s.accountId, s.kind) : Promise.resolve(false)).then((m) => {
       if (!live) return;
       setMember(m);
       const pence = s.amountPence ?? defaultSessionPrice(s.kind, m);
@@ -310,20 +323,27 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
   }, [s.accountId, s.amountPence, s.kind]);
 
   const pence = Math.round(Number(amount) * 100);
+  const linkOpen = s.payByBank === "open";
 
-  async function run(key: string, action: () => Promise<string>) {
-    setBusy(key);
-    try {
-      const message = await action();
-      hapticSuccess();
-      onChanged(message);
-    } catch (err) {
-      hapticError();
-      Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setBusy(null);
-    }
-  }
+  // One payment action at a time (Charge, Mark paid or Waive): while one is
+  // on its way every button is off, and a second tap is ignored. Either
+  // way the list reloads, so a session that's now pending or paid drops off.
+  const run = (key: string, action: () => Promise<string>) =>
+    guard(async () => {
+      setBusy(key);
+      try {
+        const message = await action();
+        hapticSuccess();
+        onChanged(message);
+      } catch (err) {
+        hapticError();
+        Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+        onChanged();
+      } finally {
+        setBusy(null);
+      }
+    });
+  const locked = busy !== null;
 
   return (
     <View style={{ borderWidth: 1, ...GLASS_BORDER, borderRadius: 18, backgroundColor: colors.surface, padding: 16 }}>
@@ -331,15 +351,48 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
         <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "700", flex: 1 }}>
           {s.dogName ?? "Dog"} · {s.kind === "one_to_one" ? "1-1" : "Full Day"} · {shortDate(s.date)}
         </Text>
-        <Text style={{ color: s.paymentStatus === "failed" ? colors.danger : colors.warning, fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>
-          {s.paymentStatus === "failed" ? "FAILED" : "UNPAID"}
+        <Text style={{ color: linkOpen ? colors.foreground : s.paymentStatus === "failed" ? colors.danger : colors.warning, fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>
+          {linkOpen ? "LINK SENT" : s.paymentStatus === "failed" ? "FAILED" : "UNPAID"}
         </Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
         {s.ownerName ?? "Owner"}
         {s.notes ? ` · ${s.notes}` : ""}
-        {member !== null ? ` · ${pounds(defaultSessionPrice(s.kind, member))}${s.kind === "full_day" && member ? " · member price" : ""}` : ""}
+        {member !== null ? ` · ${pounds(defaultSessionPrice(s.kind, member))}${member ? " · member price" : ""}` : ""}
       </Text>
+      {s.kind === "one_to_one" && s.oneOff && (
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6 }}>
+          {linkOpen
+            ? "The owner has opened Pay by bank and hasn't paid yet. It shows as paid by bank once they do."
+            : s.payByBank === "failed"
+              ? "Their bank payment didn't go through. They can try again in the app."
+              : "The owner can pay this by bank in the app."}
+        </Text>
+      )}
+      {linkOpen ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
+          <SmallButton
+            disabled={locked}
+            label="Cancel link"
+            tone={colors.muted}
+            busy={busy === "cancel-link"}
+            onPress={() =>
+              Alert.alert("Cancel the bank payment link?", `${s.ownerName ?? "The owner"} won't be able to pay with it. You can then charge, mark paid or waive this session.`, [
+                { text: "Keep it", style: "cancel" },
+                {
+                  text: "Cancel link",
+                  style: "destructive",
+                  onPress: () =>
+                    run("cancel-link", async () => {
+                      await cancelPayByBank(s.id);
+                      return "Link cancelled.";
+                    }),
+                },
+              ])
+            }
+          />
+        </View>
+      ) : (
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
         <View style={{ flexDirection: "row", alignItems: "center", height: 40, borderWidth: 1, borderColor: colors.border, borderRadius: 20, paddingHorizontal: 12 }}>
           <Text style={{ color: colors.foreground, fontSize: 15 }}>£</Text>
@@ -351,7 +404,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
             style={{ color: colors.foreground, fontSize: 15, minWidth: 44, paddingVertical: 0, marginLeft: 2 }}
           />
         </View>
-        <SmallButton
+        <SmallButton disabled={locked}
           label={`Charge £${amount || "?"}`}
           solid
           busy={busy === "charge"}
@@ -371,7 +424,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
               : Alert.alert("Enter an amount")
           }
         />
-        <SmallButton
+        <SmallButton disabled={locked}
           label="Mark paid"
           busy={busy === "paid"}
           onPress={() =>
@@ -381,7 +434,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
             })
           }
         />
-        <SmallButton
+        <SmallButton disabled={locked}
           label="Waive"
           tone={colors.muted}
           busy={busy === "waive"}
@@ -393,6 +446,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
           }
         />
       </View>
+      )}
     </View>
   );
 }

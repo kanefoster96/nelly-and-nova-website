@@ -11,16 +11,20 @@ import { PageTitle } from "@/components/page-title";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
 import { DayGroup, SessionCard } from "@/components/schedule/session-card";
+import { PayByBankButton } from "@/components/sessions/pay-by-bank-button";
 import { SessionSheet } from "@/components/sessions/session-sheet";
 import { LoadingState } from "@/components/ui";
 import { getMyDogDetails, type DogDetails } from "@/data/dog-profile";
 import {
+  canPayByBank,
+  defaultSessionPrice,
   getDogSessions,
   getPlacements,
   hasMembership,
   isRegularKind,
   listRequests,
   longDate,
+  oneToOnePaymentWord,
   plural,
   plusDays,
   requestTitle,
@@ -41,6 +45,7 @@ const WEEKS_AHEAD = 10;
 
 function paymentWord(s: DogSession): string | null {
   if (s.kind === "full_day") return null;
+  if (s.kind === "one_to_one") return oneToOnePaymentWord(s);
   if (s.paymentStatus === "paid") return "Paid";
   if (s.paymentStatus === "pending") return "Payment pending";
   return null;
@@ -53,6 +58,8 @@ function paymentWord(s: DogSession): string | null {
  * faded in among them. Tapping a date opens the options sheet (cancel,
  * cancel and ask for a replacement, move it, switch the regular day); "+"
  * books a one-off or adds a regular day. The same sheet as the Profile tab.
+ * A one-off 1-1 still to pay shows Unpaid and "Pay now by bank" under it,
+ * then Payment pending and Paid.
  */
 export function MemberSchedule() {
   const { session } = useAuth();
@@ -63,6 +70,7 @@ export function MemberSchedule() {
   const [data, setData] = useState<DogData[] | null>(null);
   const [requests, setRequests] = useState<SessionRequest[]>([]);
   const [member, setMember] = useState(false);
+  const [oneToOneMember, setOneToOneMember] = useState(false);
   const [dogId, setDogId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -73,7 +81,12 @@ export function MemberSchedule() {
     if (!userId) return;
     try {
       const today = todayLondon();
-      const [dogs, reqs, m] = await Promise.all([getMyDogDetails(userId), listRequests({ open: true }).catch(() => []), hasMembership(userId).catch(() => false)]);
+      const [dogs, reqs, m, m1] = await Promise.all([
+        getMyDogDetails(userId),
+        listRequests({ open: true }).catch(() => []),
+        hasMembership(userId, "full_day").catch(() => false),
+        hasMembership(userId, "one_to_one").catch(() => false),
+      ]);
       const rows = await Promise.all(
         dogs.map(async (dog) => {
           const [sessions, placements] = await Promise.all([getDogSessions(dog.id, today, plusDays(today, WEEKS_AHEAD * 7)), getPlacements(dog.id)]);
@@ -83,6 +96,7 @@ export function MemberSchedule() {
       setData(rows);
       setRequests(reqs);
       setMember(m);
+      setOneToOneMember(m1);
       setError(null);
     } catch {
       setError("Could not load your schedule.");
@@ -188,8 +202,8 @@ export function MemberSchedule() {
                     {daySessions.map((s) => {
                       const pay = paymentWord(s);
                       return (
+                        <View key={`${s.placementId ?? s.bookingId}`} style={{ gap: 8 }}>
                         <Pressable
-                          key={`${s.placementId ?? s.bookingId}`}
                           onPress={() => {
                             hapticSelection();
                             setDone(null);
@@ -207,6 +221,18 @@ export function MemberSchedule() {
                             />
                           </View>
                         </Pressable>
+                        {canPayByBank(s) && (
+                          <PayByBankButton
+                            bookingId={s.bookingId!}
+                            amountPence={s.amountPence}
+                            member={s.amountPence === defaultSessionPrice("one_to_one", true)}
+                            onChanged={(_status, message) => {
+                              if (message) setDone(message);
+                              load();
+                            }}
+                          />
+                        )}
+                        </View>
                       );
                     })}
                     {asked.map((r) => (
@@ -235,6 +261,7 @@ export function MemberSchedule() {
           sessions={current.sessions.filter((s) => s.date > today)}
           placements={current.placements}
           member={member}
+          oneToOneMember={oneToOneMember}
           onDone={(message) => {
             setSheet(null);
             setDone(message);

@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/ContactForm";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Nelly & Nova, dog trainers across Tynemouth, Backworth and the North East — questions about training, meet & greets or booking.",
+    "Get in touch with Nelly & Nova, dog trainers across Tynemouth, Backworth and the North East. Questions about training, meet & greets or booking.",
   alternates: { canonical: "/contact" },
 };
 

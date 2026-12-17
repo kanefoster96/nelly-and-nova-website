@@ -45,8 +45,8 @@ export function HolidayReminder({
       <Banner emoji="🏖️">
         <span className="font-semibold text-paper">
           No session on {formatSessionDate(covered.date)}
-        </span>{" "}
-        — we&apos;re closed for our holiday ({formatRange(h)}). {dogName}&apos;s place is
+        </span>
+        . We&apos;re closed for our holiday ({formatRange(h)}). {dogName}&apos;s place is
         safe and picks up as normal the week after.
       </Banner>
     );
@@ -60,7 +60,7 @@ export function HolidayReminder({
   if (soon) {
     return (
       <Banner emoji="🗓️">
-        <span className="font-semibold text-paper">One week to go</span> — we&apos;re
+        <span className="font-semibold text-paper">One week to go</span>. We&apos;re
         closed {formatRange(soon)}. No sessions that week; everything resumes as normal
         afterwards.
       </Banner>

@@ -113,9 +113,9 @@ export function OnboardingBoard() {
 
 const DD_LABEL: Record<string, string> = {
   none: "Not started",
-  link_sent: "Link sent — waiting for them",
-  pending_submission: "Set up — bank confirming",
-  submitted: "Set up — bank confirming",
+  link_sent: "Link sent, waiting for them",
+  pending_submission: "Set up, bank confirming",
+  submitted: "Set up, bank confirming",
   active: "Active",
   failed: "Failed",
   cancelled: "Cancelled",
@@ -190,8 +190,8 @@ function EnquiryCard({
       const how = [json.emailed && "emailed", json.messaged && "messaged in their chat"].filter(Boolean).join(" and ");
       setNote(
         how
-          ? `${resend ? "Link re-sent" : "Onboarding started"} — ${first} has been ${how}.`
-          : `${resend ? "Link ready" : "Onboarding started"}. The email didn't go (email isn't fully set up yet) — copy the link below and send it to ${first}.`
+          ? `${resend ? "Link re-sent" : "Onboarding started"}. ${first} has been ${how}.`
+          : `${resend ? "Link ready" : "Onboarding started"}. The email didn't go (email isn't fully set up yet). Copy the link below and send it to ${first}.`
       );
       onChange({ status: "onboarding" });
       onReload();
@@ -207,7 +207,7 @@ function EnquiryCard({
     const link = `${window.location.origin}/join/${e.onboardingToken}`;
     try {
       await navigator.clipboard.writeText(link);
-      setNote("Join link copied — paste it into a message to them.");
+      setNote("Join link copied. Paste it into a message to them.");
     } catch {
       setNote(link);
     }
@@ -422,8 +422,8 @@ function BookMeetGreet({
         });
         const json = await res.json().catch(() => ({}));
         message = json.sent
-          ? `Meet & greet booked — ${e.name.split(" ")[0]} has been emailed.`
-          : "Meet & greet booked. The email didn't send (email isn't set up yet) — let them know yourself.";
+          ? `Meet & greet booked. ${e.name.split(" ")[0]} has been emailed.`
+          : "Meet & greet booked. The email didn't send (email isn't set up yet). Let them know yourself.";
       }
       onBooked({ status: "meet_greet_booked", meetGreetAt: iso, meetGreetNotes: notes }, message);
     } catch (err) {

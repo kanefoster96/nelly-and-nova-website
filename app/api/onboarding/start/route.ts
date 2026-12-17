@@ -24,7 +24,8 @@ async function requestClient(request: Request) {
   });
 }
 
-const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+/** Full Day Training runs Monday to Thursday (existing Friday places stay as they are). */
+const DAYS = ["monday", "tuesday", "wednesday", "thursday"];
 
 export async function POST(request: Request) {
   const supabase = await requestClient(request);
@@ -55,8 +56,19 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (loadError || !e) return Response.json({ error: "Couldn't find that request." }, { status: 404 });
 
-  // 1) The join link (kept if it already has one).
-  const token = e.onboarding_token ?? randomBytes(24).toString("base64url");
+  // 1) The join link (kept if it already has one). Saved only if there's
+  // none yet, so two taps at once can't send two different links.
+  let token: string = e.onboarding_token ?? "";
+  if (!token) {
+    await supabase
+      .from("enquiries")
+      .update({ onboarding_token: randomBytes(24).toString("base64url") })
+      .eq("id", e.id)
+      .is("onboarding_token", null);
+    const { data: saved } = await supabase.from("enquiries").select("onboarding_token").eq("id", e.id).maybeSingle();
+    token = (saved?.onboarding_token as string | null) ?? "";
+    if (!token) return Response.json({ error: "Couldn't update the request." }, { status: 500 });
+  }
 
   // 2) A Direct Debit set-up — reused if one is already on the go.
   const { data: existing } = await supabase
@@ -70,7 +82,14 @@ export async function POST(request: Request) {
 
   if (!existing) {
     try {
-      const br = await createMandateRequest({ enquiryId: e.id });
+      // Earlier set-ups for this request (failed or cancelled) number the
+      // attempt, which keys GoCardless's idempotency: a double tap gets the
+      // same set-up back, not a second one.
+      const { count: earlier } = await supabase
+        .from("payment_mandates")
+        .select("id", { count: "exact", head: true })
+        .eq("enquiry_id", e.id);
+      const br = await createMandateRequest({ enquiryId: e.id, attempt: earlier ?? 0 });
       const { error: insertError } = await supabase.from("payment_mandates").insert({
         enquiry_id: e.id,
         account_id: e.account_id,
@@ -78,7 +97,8 @@ export async function POST(request: Request) {
         status: "link_sent",
         created_by: user?.id ?? null,
       });
-      if (insertError) throw new Error(insertError.message);
+      // 23505: the other tap saved this same set-up first, which is fine.
+      if (insertError && insertError.code !== "23505") throw new Error(insertError.message);
     } catch (err) {
       console.error("start onboarding: GoCardless set-up failed", err);
       const msg = err instanceof GoCardlessError ? `GoCardless said: ${err.message}` : "Couldn't create the Direct Debit set-up.";
@@ -88,7 +108,7 @@ export async function POST(request: Request) {
 
   const { error: updateError } = await supabase
     .from("enquiries")
-    .update({ status: "onboarding", onboarding_token: token, onboarding_started_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .update({ status: "onboarding", onboarding_started_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("id", e.id);
   if (updateError) return Response.json({ error: "Couldn't update the request." }, { status: 500 });
 
@@ -96,7 +116,16 @@ export async function POST(request: Request) {
   const place = body.place;
   if (place?.day && DAYS.includes(place.day) && /^\d{4}-\d{2}-\d{2}$/.test(place.startOn ?? "")) {
     const cadence = place.cadence === "alternating" ? "alternating" : "weekly";
-    const { error: placeError } = await supabase.from("placements").insert({
+    // Already held (a second tap, or a re-send): don't hold it twice.
+    const { data: held } = await supabase
+      .from("placements")
+      .select("id")
+      .eq("enquiry_id", e.id)
+      .eq("day", place.day)
+      .eq("start_on", place.startOn!)
+      .limit(1)
+      .maybeSingle();
+    const { error: placeError } = held ? { error: null } : await supabase.from("placements").insert({
       day: place.day,
       cadence,
       start_on: place.startOn,
@@ -127,7 +156,7 @@ export async function POST(request: Request) {
     if (conversationId) {
       const { error } = await supabase.rpc("nn_chat_send", {
         p_conversation_id: conversationId,
-        p_body: `Lovely meeting ${dogNames || "your dog"}! Here's everything to do before your first session — set up your Direct Debit, then register ${dogNames || "your dog"}: ${joinUrl}`,
+        p_body: `Lovely meeting ${dogNames || "your dog"}! Here's everything to do before your first session. Set up your Direct Debit, then register ${dogNames || "your dog"}: ${joinUrl}`,
       });
       messaged = !error;
     }

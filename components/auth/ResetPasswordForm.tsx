@@ -65,7 +65,7 @@ export function ResetPasswordForm() {
     const { error: err } = await supabase.auth.updateUser({ password });
     if (err) {
       setState("ready");
-      setError(/same/i.test(err.message) ? "That's your current password — choose a new one." : err.message);
+      setError(/same/i.test(err.message) ? "That's your current password. Choose a new one." : err.message);
       return;
     }
     setState("done");
@@ -95,7 +95,7 @@ export function ResetPasswordForm() {
     return (
       <div className="rounded-2xl border border-white/10 bg-ink-soft p-8 text-center">
         <h2 className="text-xl font-semibold text-paper">Password updated</h2>
-        <p className="mt-3 text-sm text-paper-dim">You&apos;re signed in — taking you to your account…</p>
+        <p className="mt-3 text-sm text-paper-dim">You&apos;re signed in. Taking you to your account…</p>
       </div>
     );
   }

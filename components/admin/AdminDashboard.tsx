@@ -382,7 +382,7 @@ export function AdminDashboard({
           href="/admin/onboarding"
           icon={<UserIcon width={22} height={22} />}
           title="Onboarding"
-          body="New enquiries — book meet & greets."
+          body="New enquiries. Book meet & greets."
         />
         <NavCard
           href="/admin/schedule"
@@ -424,7 +424,7 @@ export function AdminDashboard({
           href="/admin/payments"
           icon={<CardIcon width={22} height={22} />}
           title="Manage payments"
-          body="Every payment taken — retry or refund."
+          body="Every payment taken. Retry or refund."
         />
       </section>
 

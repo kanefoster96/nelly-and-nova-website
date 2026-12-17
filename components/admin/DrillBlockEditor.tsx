@@ -52,7 +52,7 @@ export function DrillBlockEditor({
       <div className="mt-5 space-y-3">
         {blocks.length === 0 && (
           <p className="rounded-2xl bg-white/[0.04] p-4 text-sm text-paper-dim ring-1 ring-white/10">
-            Empty page — add a title, paragraph, photo or video below.
+            Empty page. Add a title, paragraph, photo or video below.
           </p>
         )}
         {blocks.map((block, i) => (

@@ -44,7 +44,12 @@ export async function submitWaiver(data: WaiverData): Promise<string> {
 
   let dogId = data.dogId;
   if (dogId) await saveDog(dogId, dogPatch);
-  else dogId = (await createDog(dogPatch)).id;
+  else {
+    dogId = (await createDog(dogPatch)).id;
+    // Remember it on the form's data, so a retry after a later step fails
+    // updates this dog instead of creating a second one.
+    data.dogId = dogId;
+  }
 
   await saveProfile(accountId, {
     ownerName: `${data.firstName} ${data.lastName}`.trim(),

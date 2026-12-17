@@ -30,6 +30,7 @@ import {
 import { countryOptions, dialCodes, genderOptions, waiverAgreement, waiverClauses, waiverTitle } from "@/data/waiver-terms";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Errors = Record<string, string>;
@@ -194,7 +195,18 @@ export default function RegisterDogScreen() {
     toTop();
   }
 
-  async function submit() {
+  const guard = useInFlight();
+
+  // A second tap while this is on its way is ignored.
+
+  function submit() {
+
+    return guard(() => submitOnce());
+
+  }
+
+
+  async function submitOnce() {
     for (let s = 0; s < REGISTER_STEPS.length; s++) {
       const e = check(s);
       if (Object.values(e).some(Boolean)) {
@@ -247,7 +259,7 @@ export default function RegisterDogScreen() {
   async function upload(file: PickedFile) {
     if (file.size && file.size > 10 * 1024 * 1024) {
       hapticWarning();
-      setErrors((e) => ({ ...e, vaccFile: "That file is over 10 MB — please choose a smaller one." }));
+      setErrors((e) => ({ ...e, vaccFile: "That file is over 10 MB. Please choose a smaller one." }));
       return;
     }
     setUploading(true);
@@ -579,7 +591,7 @@ function UploadButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.gl
 
 /** Every answer before signing, a section per step, each with Edit. */
 function Review({ data, onEdit }: { data: WaiverData; onEdit: (step: number) => void }) {
-  const yes = (v: string) => (v === "yes" ? "Yes" : v === "no" ? "No" : "—");
+  const yes = (v: string) => (v === "yes" ? "Yes" : v === "no" ? "No" : "Not given");
   const sections: { step: number; title: string; rows: [string, string][] }[] = [
     {
       step: 0,
@@ -616,8 +628,8 @@ function Review({ data, onEdit }: { data: WaiverData; onEdit: (step: number) => 
       step: 4,
       title: "Health",
       rows: [
-        ["Medical conditions", data.medical === "yes" ? data.medicalDetails : yes(data.medical) === "No" ? "None" : "—"],
-        ["Allergies", data.allergies === "yes" ? data.allergyDetails : yes(data.allergies) === "No" ? "None" : "—"],
+        ["Medical conditions", data.medical === "yes" ? data.medicalDetails : yes(data.medical) === "No" ? "None" : "Not given"],
+        ["Allergies", data.allergies === "yes" ? data.allergyDetails : yes(data.allergies) === "No" ? "None" : "Not given"],
       ],
     },
     { step: 5, title: "Vet", rows: [["Vet", [data.vetName, data.vetPhone ? `${data.vetCode} ${data.vetPhone}` : "", data.vetAddress].filter(Boolean).join(" · ")]] },
@@ -637,7 +649,7 @@ function Review({ data, onEdit }: { data: WaiverData; onEdit: (step: number) => 
           {s.rows.map(([k, v]) => (
             <View key={k} style={{ flexDirection: "row", gap: 12 }}>
               <Text style={{ color: colors.muted, fontSize: 13, width: 130 }}>{k}</Text>
-              <Text style={{ color: colors.foreground, fontSize: 13, flex: 1 }}>{v || "—"}</Text>
+              <Text style={{ color: colors.foreground, fontSize: 13, flex: 1 }}>{v || "Not given"}</Text>
             </View>
           ))}
         </View>

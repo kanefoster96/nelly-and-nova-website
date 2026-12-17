@@ -42,7 +42,7 @@ export default async function DogsPage() {
               All dogs
             </h1>
             <p className="mt-3 text-paper/75">
-              Every dog on the books — tap one for their details, health, vet,
+              Every dog on the books. Tap one for their details, health, vet,
               documents and signed consent form.
             </p>
 

@@ -100,7 +100,7 @@ export function validateStep(s: number, data: WaiverData, uploading = false): Re
       if (data.dob && data.dob > todayISO()) e.dob = "Date of birth can't be in the future.";
       break;
     case 3:
-      if (uploading) e.vaccFile = "Still uploading — one moment.";
+      if (uploading) e.vaccFile = "Still uploading, one moment.";
       else if (!data.vaccPath) e.vaccFile = "Please upload the vaccination record.";
       if (!data.vaccConfirmed) e.vaccConfirmed = "Please confirm.";
       if (!data.kennelCough) e.kennelCough = "Please choose one.";

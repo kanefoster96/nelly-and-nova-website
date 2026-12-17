@@ -563,7 +563,7 @@ function CommentsSection({
                   setComments((prev) => prev.filter((x) => x.authorId !== c.authorId));
                   onBlocked(c.authorId);
                 }}
-                onReported={() => onNotice("Thanks — a trainer will take a look.")}
+                onReported={() => onNotice("Thanks, a trainer will take a look.")}
               />
             </div>
             {editingId === c.id ? (
@@ -708,7 +708,7 @@ export function PostCard({
               await unblockUser(viewer.id, post.authorId);
               setBlockedAuthor(null);
             } catch {
-              setNotice("Couldn't undo that — please try again.");
+              setNotice("Couldn't undo that. Please try again.");
             }
           }}
           className="underline underline-offset-2 hover:text-paper"
@@ -768,7 +768,7 @@ export function PostCard({
             }
           }}
           onBlocked={() => setBlockedAuthor(post.authorId)}
-          onReported={() => setNotice("Thanks — a trainer will take a look.")}
+          onReported={() => setNotice("Thanks, a trainer will take a look.")}
         />
       </div>
 

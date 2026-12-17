@@ -29,6 +29,7 @@ import {
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 function Section({ children }: { children: React.ReactNode }) {
   return <View style={{ borderWidth: 1, ...GLASS_BORDER, backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 4 }}>{children}</View>;
@@ -36,10 +37,11 @@ function Section({ children }: { children: React.ReactNode }) {
 
 /**
  * Trainer: one day on the calendar — the dogs in for Full Day Training
- * (regular and one-off), its 1-1s and meet & greets — with Add new dog
- * (a registered dog, or Send onboarding for a meet & greet request) and Add
- * a 1-1. The × on a row takes it off: a one-off or a 1-1 is cancelled; a
- * regular place ends the day before, after a confirm.
+ * (regular and one-off), its 1-1s and meet & greets — with Add new dog,
+ * Add a 1-1 and Add a meet & greet (add-dog.tsx: each picks a customer and
+ * their dog, a request, or someone new, so it shows in their app too). The
+ * × on a row takes it off: a one-off or a 1-1 is cancelled; a regular place
+ * ends the day before, after a confirm.
  */
 export default function DayScreen() {
   const router = useRouter();
@@ -50,6 +52,8 @@ export default function DayScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // One change at a time: a second confirm never cancels or ends a place twice.
+  const guard = useInFlight();
   // That day's requests (asked for, offered, or a session moving from it) and cancellations.
   const [requests, setRequests] = useState<SessionRequest[]>([]);
   const [cancellations, setCancellations] = useState<DayCancellation[]>([]);
@@ -76,7 +80,11 @@ export default function DayScreen() {
     }, [load]),
   );
 
-  async function run(key: string, action: () => Promise<void>) {
+  function run(key: string, action: () => Promise<void>) {
+    return guard(() => runOnce(key, action));
+  }
+
+  async function runOnce(key: string, action: () => Promise<void>) {
     setBusy(key);
     try {
       await action();
@@ -139,7 +147,7 @@ export default function DayScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader
         title={formatDay(date)}
-        subtitle={entries ? (weekday ? `${dogs.length}/${DAY_CAPACITY} dogs at Full Day Training` : "No Full Day Training at the weekend") : null}
+        subtitle={entries ? (weekday ? `${dogs.length}/${DAY_CAPACITY} dogs at Full Day Training` : "No training today: we train Monday to Thursday") : null}
       />
       {!entries ? (
         <LoadingState error={error} />
@@ -165,6 +173,7 @@ export default function DayScreen() {
               <BigButton icon="add" label="Add new dog" onPress={() => router.push({ pathname: "/add-dog", params: { date, mode: "dog" } })} />
             )}
             <BigButton icon="time-outline" label="Add a 1-1" variant="outline" onPress={() => router.push({ pathname: "/add-dog", params: { date, mode: "one_to_one" } })} />
+            <BigButton icon="hand-left-outline" label="Add a meet & greet" variant="outline" onPress={() => router.push({ pathname: "/add-dog", params: { date, mode: "meet_greet" } })} />
           </Appear>
 
           {weekday && (
@@ -232,6 +241,7 @@ export default function DayScreen() {
                     key={e.refId}
                     entry={e}
                     first={i === 0}
+                    onPress={() => router.push({ pathname: "/onboarding/[id]", params: { id: e.refId } })}
                     trailing={
                       weekday ? (
                         <Pressable

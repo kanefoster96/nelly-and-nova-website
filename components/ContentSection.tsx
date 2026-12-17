@@ -52,6 +52,7 @@ export function ContentSection({
   const image = (
     <Reveal
       delay={0.1}
+      immediate={first}
       className={`mt-10 ${imageMaxWidth ? `mx-auto ${imageMaxWidth}` : ""}`}
     >
       <ImageCard
@@ -71,7 +72,7 @@ export function ContentSection({
   const text = (mt: string) => (
     <div className={`${mt} space-y-5 text-paper/80`}>
       {paragraphs.map((p, i) => (
-        <Reveal key={i} delay={0.05 * i}>
+        <Reveal key={i} delay={0.05 * i} immediate={first}>
           <p>{p}</p>
         </Reveal>
       ))}
@@ -96,6 +97,7 @@ export function ContentSection({
           size={size}
           eyebrow={eyebrow}
           lines={titleLines}
+          immediate={first}
         />
 
         {imagePosition === "afterTitle" ? (
@@ -111,7 +113,7 @@ export function ContentSection({
         )}
 
         {cta && (
-          <Reveal delay={0.15}>
+          <Reveal delay={0.15} immediate={first}>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               <Button href={ctaHref} radius="xl" size="lg">
                 {ctaLabel}

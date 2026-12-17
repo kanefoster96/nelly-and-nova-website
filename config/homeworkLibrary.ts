@@ -82,11 +82,11 @@ export const HOMEWORK_LIBRARY: LibPillar[] = [
         "yes-marker",
         "Yes marker",
         [
-          ["Charge the marker", "Say “yes”, then treat — 10 reps, twice a day — so “yes” always means a reward is coming."],
+          ["Charge the marker", "Say “yes”, then treat. Do 10 reps, twice a day, so “yes” always means a reward is coming."],
           ["Mark a known behaviour", "Ask for a sit; the instant they sit, say “yes” and reward."],
         ],
         [
-          ["Mark then delay", "Say “yes”, pause 2–3 seconds, then reward — building a gap between the marker and the treat."],
+          ["Mark then delay", "Say “yes”, pause 2 to 3 seconds, then reward. This builds a gap between the marker and the treat."],
           ["Mark a free choice", "Catch and mark a good behaviour your dog offers on a walk (a check-in, a sit)."],
         ]
       ),
@@ -106,7 +106,7 @@ export const HOMEWORK_LIBRARY: LibPillar[] = [
         ],
         [
           ["Lure a down", "From a sit, lure the treat straight down between their paws, then out along the floor. Reward the down."],
-          ["Fade the lure", "Make the same movement with an empty hand and reward from the other hand — the food comes after, not as a bribe."],
+          ["Fade the lure", "Make the same movement with an empty hand and reward from the other hand. The food comes after, not as a bribe."],
         ]
       ),
       cat(
@@ -126,7 +126,7 @@ export const HOMEWORK_LIBRARY: LibPillar[] = [
         "Sit",
         [
           ["Capture a sit", "Wait for your dog to sit on their own; the moment they do, mark and reward. Repeat so sitting earns rewards."],
-          ["Add the cue", "Say “sit” just as they begin to sit, then reward — building the word onto the action."],
+          ["Add the cue", "Say “sit” just as they begin to sit, then reward. This builds the word onto the action."],
         ],
         [
           ["Sit at a distance", "Ask for a sit from a step or two away; reward them for staying put."],
@@ -156,7 +156,7 @@ export const HOMEWORK_LIBRARY: LibPillar[] = [
         "arousal",
         "Arousal",
         [
-          ["Up and down game", "Do a few seconds of tug, then ask for a sit to stop. Reward the “off switch” — this teaches your dog to come back down from excitement."],
+          ["Up and down game", "Do a few seconds of tug, then ask for a sit to stop. Reward the “off switch”. This teaches your dog to come back down from excitement."],
           ["Sniffing to settle", "Scatter a few treats in the grass after play so your dog can sniff and bring their arousal down."],
         ],
         [
@@ -169,7 +169,7 @@ export const HOMEWORK_LIBRARY: LibPillar[] = [
         "Triggers",
         [
           ["Find the distance", "Work out how far from a trigger your dog can stay calm, and reward relaxed behaviour at that distance."],
-          ["Mark the trigger", "The moment your dog notices the trigger calmly, mark and reward — so it starts to predict good things."],
+          ["Mark the trigger", "The moment your dog notices the trigger calmly, mark and reward, so it starts to predict good things."],
         ],
         [
           ["Close the gap slowly", "Over several sessions, reduce the distance to the trigger a little at a time, keeping your dog calm."],

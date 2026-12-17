@@ -1,6 +1,8 @@
 import { Reveal } from "./Reveal";
 
 type SectionHeadingProps = {
+  /** id on the heading itself, for aria-labelledby. */
+  id?: string;
   eyebrow?: string;
   /** Each string renders on its own line (for stacked display titles). */
   lines: string[];
@@ -9,6 +11,8 @@ type SectionHeadingProps = {
   /** "md" for single-line section titles, "xl" for big stacked titles. */
   size?: "md" | "xl";
   className?: string;
+  /** Show straight away (the top of a page), with no fade. */
+  immediate?: boolean;
 };
 
 const sizes = {
@@ -17,22 +21,24 @@ const sizes = {
 };
 
 export function SectionHeading({
+  id,
   eyebrow,
   lines,
   as = "h2",
   align = "left",
   size = "md",
   className = "",
+  immediate = false,
 }: SectionHeadingProps) {
   const Tag = as;
   return (
-    <Reveal className={`${align === "center" ? "text-center" : ""} ${className}`}>
+    <Reveal immediate={immediate} className={`${align === "center" ? "text-center" : ""} ${className}`}>
       {eyebrow && (
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-accent">
           {eyebrow}
         </p>
       )}
-      <Tag className={`display-heading text-paper ${sizes[size]}`}>
+      <Tag id={id} className={`display-heading text-paper ${sizes[size]}`}>
         {lines.map((line) => (
           <span key={line} className="block">
             {line}

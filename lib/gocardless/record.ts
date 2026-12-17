@@ -1,5 +1,5 @@
 import { createClient as createSupabase } from "@supabase/supabase-js";
-import { getBillingRequest, getMandateStatus, getPaymentMandate } from "./client";
+import { getBillingRequest, getMandateStatus, getPayment, getPaymentMandate } from "./client";
 
 /**
  * Writing GoCardless progress back to payment_mandates without a signed-in
@@ -33,6 +33,39 @@ export async function recordMandate(opts: {
   });
   if (error) console.error("recordMandate failed", error.message);
   return data === true;
+}
+
+/**
+ * Claim one webhook event before handling it (nn_gc_event_claim):
+ *   "claimed"  handle it now, then finishEvent
+ *   "done"     handled before (GoCardless resends), skip it
+ *   "busy"     another delivery is handling it right now
+ * Before the 18 Dec database update the old first-time check is used.
+ * Throws when the database can't be reached, so the webhook answers 5xx
+ * and GoCardless tries again.
+ */
+export async function claimEvent(eventId: string): Promise<"claimed" | "done" | "busy"> {
+  const secret = process.env.GOCARDLESS_RELAY_SECRET;
+  if (!secret) throw new Error("GOCARDLESS_RELAY_SECRET isn't set");
+  const { data, error } = await anonClient().rpc("nn_gc_event_claim", { p_secret: secret, p_event_id: eventId });
+  if (error) {
+    if (error.code === "PGRST202") return (await firstTimeEvent(eventId)) ? "claimed" : "done";
+    throw new Error(`nn_gc_event_claim failed: ${error.message}`);
+  }
+  return data === "claimed" || data === "done" ? data : "busy";
+}
+
+/** After handling: done (never handled again) or failed (GoCardless's resend handles it again). */
+export async function finishEvent(eventId: string, ok: boolean, errorText?: string): Promise<void> {
+  const secret = process.env.GOCARDLESS_RELAY_SECRET;
+  if (!secret) return;
+  const { error } = await anonClient().rpc("nn_gc_event_finish", {
+    p_secret: secret,
+    p_event_id: eventId,
+    p_ok: ok,
+    p_error: errorText ? errorText.slice(0, 500) : null,
+  });
+  if (error && error.code !== "PGRST202") throw new Error(`nn_gc_event_finish failed: ${error.message}`);
 }
 
 /** True the first time GoCardless sends this event id (they can resend). */
@@ -98,4 +131,112 @@ export async function recordPaymentEvent(opts: { paymentId: string; mandateId?: 
   }
   const notices = result?.notices;
   return Array.isArray(notices) ? notices.filter((x): x is string => typeof x === "string") : [];
+}
+
+// ---------------------------------------------------------------------------
+// Pay by bank (one-off 1-1s)
+// ---------------------------------------------------------------------------
+
+export type BankPaymentState = "pending" | "paid" | "failed";
+
+/**
+ * A GoCardless payment status, or a payments event action, as the booking's
+ * payment_status: confirmed or paid out is paid; failed, cancelled, charged
+ * back or refused is failed; on its way is pending. Anything else (refunds,
+ * payouts, surcharges) changes nothing.
+ */
+export function bankPaymentState(statusOrAction: string | null | undefined): BankPaymentState | null {
+  switch (statusOrAction) {
+    case "confirmed":
+    case "paid_out":
+      return "paid";
+    case "failed":
+    case "cancelled":
+    case "charged_back":
+    case "customer_approval_denied":
+      return "failed";
+    case "created":
+    case "pending_submission":
+    case "pending_customer_approval":
+    case "customer_approval_granted":
+    case "submitted":
+    case "resubmission_requested":
+      return "pending";
+    default:
+      return null;
+  }
+}
+
+export type BankPaymentResult = { kind: "booking" | "ignored"; bookingId?: string; paymentStatus?: string; notices: string[] };
+
+/**
+ * Save GoCardless's news about a pay by bank request or its payment
+ * (nn_gc_bank_payment). Only bookings this site made a request for are
+ * touched; anything else comes back { kind: "ignored" }. Throws when the
+ * database can't be reached, so the webhook is retried.
+ */
+export async function recordBankPayment(opts: {
+  billingRequestId?: string | null;
+  paymentId?: string | null;
+  bookingId?: string | null;
+  requestState?: "fulfilled" | "cancelled" | "failed" | null;
+  paymentState?: BankPaymentState | null;
+}): Promise<BankPaymentResult> {
+  const secret = process.env.GOCARDLESS_RELAY_SECRET;
+  if (!secret) throw new Error("GOCARDLESS_RELAY_SECRET isn't set");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const { data, error } = await anonClient().rpc("nn_gc_bank_payment", {
+    p_secret: secret,
+    p_billing_request_id: opts.billingRequestId ?? null,
+    p_payment_id: opts.paymentId ?? null,
+    p_booking_id: opts.bookingId && uuid.test(opts.bookingId) ? opts.bookingId : null,
+    p_request_state: opts.requestState ?? null,
+    p_payment_state: opts.paymentState ?? null,
+  });
+  if (error) {
+    // Before the 18 Dec database update there are no bank payments to record.
+    if (error.code === "PGRST202") return { kind: "ignored", notices: [] };
+    throw new Error(`nn_gc_bank_payment failed: ${error.message}`);
+  }
+  const r = (data ?? {}) as { kind?: string; bookingId?: string; paymentStatus?: string; notices?: unknown };
+  return {
+    kind: r.kind === "booking" ? "booking" : "ignored",
+    bookingId: r.bookingId,
+    paymentStatus: r.paymentStatus,
+    notices: Array.isArray(r.notices) ? r.notices.filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
+/** Save the billing request made for this attempt; returns the one now on the booking (null: the attempt moved on). */
+export async function savePayLink(bookingId: string, attempt: number, billingRequestId: string): Promise<string | null> {
+  const secret = process.env.GOCARDLESS_RELAY_SECRET;
+  if (!secret) throw new Error("GOCARDLESS_RELAY_SECRET isn't set");
+  const { data, error } = await anonClient().rpc("nn_gc_pay_link_save", {
+    p_secret: secret,
+    p_booking_id: bookingId,
+    p_attempt: attempt,
+    p_billing_request_id: billingRequestId,
+  });
+  if (error) throw new Error(`nn_gc_pay_link_save failed: ${error.message}`);
+  return typeof data === "string" ? data : null;
+}
+
+/**
+ * Ask GoCardless where a pay by bank request has got to and save it (read
+ * only): fulfilled links its payment (with the payment's own status), and
+ * cancelled lets the owner start again. Used by the done page, the app's
+ * refresh and the webhook's fulfilled event. Returns what was saved, or
+ * null if GoCardless couldn't be read or the request is still open.
+ */
+export async function refreshPayByBank(billingRequestId: string): Promise<BankPaymentResult | null> {
+  const br = await getBillingRequest(billingRequestId);
+  if (br.status === "cancelled") return recordBankPayment({ billingRequestId, requestState: "cancelled" });
+  if (br.status !== "fulfilled") return null;
+  const paymentId = br.links?.payment_request_payment ?? null;
+  let paymentState: BankPaymentState | null = null;
+  if (paymentId) {
+    const payment = await getPayment(paymentId).catch(() => null);
+    paymentState = bankPaymentState(payment?.status);
+  }
+  return recordBankPayment({ billingRequestId, paymentId, requestState: "fulfilled", paymentState });
 }

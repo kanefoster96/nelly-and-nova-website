@@ -47,7 +47,7 @@ export function AllDogs({ fallback }: { fallback?: ReactNode }) {
         <p className="rounded-lg border border-white/10 bg-ink-soft px-4 py-3 text-sm text-paper-dim">
           {error
             ? `${error} Showing the sample roster for now.`
-            : "No dogs have been registered yet — they appear here as customers create accounts. Showing the sample roster for now."}
+            : "No dogs have been registered yet. They appear here as customers create accounts. Showing the sample roster for now."}
         </p>
         {fallback}
       </div>

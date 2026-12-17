@@ -132,7 +132,7 @@ export function CalendarMonth({
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> ≤3
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 4–5
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 4 to 5
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-red-500" /> full

@@ -27,7 +27,7 @@ const COLD_C = 5;
 function classify(code: number, tmin: number | undefined): WeatherReminder {
   if (RAIN.includes(code)) return { condition: "rain", emoji: "🌧️", label: "Rain forecast" };
   if (SNOW.includes(code) || (tmin ?? 99) < COLD_C)
-    return { condition: "cold", emoji: "🧥", label: "Cold — under 5°C" };
+    return { condition: "cold", emoji: "🧥", label: "Cold, under 5°C" };
   return null; // dry and mild — no coat needed
 }
 
@@ -51,7 +51,7 @@ async function fetchLive(dateISO: string): Promise<WeatherReminder | undefined> 
 /** Deterministic stand-in when the live forecast can't be reached. */
 function sample(dateISO: string): WeatherReminder {
   const h = [...dateISO].reduce((n, c) => n + c.charCodeAt(0), 0);
-  if (h % 5 === 0) return { condition: "cold", emoji: "🧥", label: "Cold — under 5°C" };
+  if (h % 5 === 0) return { condition: "cold", emoji: "🧥", label: "Cold, under 5°C" };
   if (h % 2 === 0) return { condition: "rain", emoji: "🌧️", label: "Rain forecast" };
   return null;
 }

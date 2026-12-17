@@ -13,6 +13,13 @@ const WEBSITE_FOR_APP: [prefix: string, website: string][] = [
   ["/profile", "/profile"],
   // The owner's Profile tab in the app (pick-up and drop-off notices).
   ["/dog", "/profile"],
+  // Online Training's weekly check-in form (app only), and the trainer's Online board.
+  ["/checkin", "/messages"],
+  ["/online", "/admin"],
+  // A trainer's day (a new 1-1 booked in a free slot).
+  ["/day", "/admin/schedule"],
+  // A trainer's registers (an owner cancelled a session).
+  ["/registers", "/admin/schedule"],
 ];
 
 export function websiteHref(actionHref: string | null | undefined): string | undefined {
@@ -25,6 +32,8 @@ export function websiteHref(actionHref: string | null | undefined): string | und
   if (myDog) return `/profile/dogs/${myDog[1]}`;
   if (path === "/register" || path.startsWith("/register/")) return "/waiver";
   if (path === "/my-info") return "/profile/account/edit";
+  // One report card's page in the app (its homework and the trainer's notes).
+  if (path.startsWith("/homework-detail/")) return "/profile/reports";
   for (const [prefix, website] of WEBSITE_FOR_APP) {
     if (path === prefix || path.startsWith(`${prefix}/`)) return website;
   }
@@ -33,7 +42,7 @@ export function websiteHref(actionHref: string | null | undefined): string | und
 
 /** "Tapping it opens" choices on Send a notification (app paths). */
 export const NOTIFICATION_LINKS: { value: string; label: string }[] = [
-  { value: "", label: "Nothing — just the notification" },
+  { value: "", label: "Nothing, just the notification" },
   { value: "/schedule", label: "Their schedule" },
   { value: "/homework", label: "Homework" },
   { value: "/community", label: "Community" },
@@ -56,7 +65,7 @@ export function checkNotification(title: string, body: string): string | null {
   if ((t.match(ANY_EMOJI) ?? []).length > 1) return "Just the one emoji, at the start of the title.";
   if (t.length > TITLE_MAX) return `Keep the title under ${TITLE_MAX} characters.`;
   if (b.length > BODY_MAX) return `Keep the message under ${BODY_MAX} characters.`;
-  if (/\p{Extended_Pictographic}/u.test(b)) return "Keep emojis out of the message — the title's emoji is enough.";
+  if (/\p{Extended_Pictographic}/u.test(b)) return "Keep emojis out of the message. The title's emoji is enough.";
   return null;
 }
 

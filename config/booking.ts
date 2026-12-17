@@ -3,6 +3,10 @@
  * Options, copy and pricing live here so the form and the email stay in sync.
  * Structured to slot into a future chat / notification system without changes.
  */
+import { onlineTrainingWeekly, priceText, schedule, sessionPrices } from "./site";
+
+/** Pence → whole pounds, for the `base` prices below. */
+const gbp = (pence: number) => pence / 100;
 
 export type BookingTypeOption = {
   value: string;
@@ -38,8 +42,8 @@ export const booking = {
       desc: "We collect, train & drop off",
       icon: "paw",
       bookingTypes: [
-        { value: "weekly", label: "Weekly Membership", desc: "Same day every week", base: 60, unit: "week" },
-        { value: "one-off", label: "One Off", desc: "A single day, no membership", base: 80, unit: "day" },
+        { value: "weekly", label: "Weekly Membership", desc: "Same day every week", base: gbp(sessionPrices.fullDayMember), unit: "week" },
+        { value: "one-off", label: "One Off", desc: "A single day, no membership", base: gbp(sessionPrices.fullDay), unit: "day" },
       ],
     },
     {
@@ -48,16 +52,17 @@ export const booking = {
       desc: "In-person training",
       icon: "handshake",
       bookingTypes: [
-        { value: "session", label: "1-1 Session", desc: "One hour with you and your dog", base: 90, unit: "session" },
+        { value: "session", label: "1-1 Session", desc: "One hour with you and your dog", base: gbp(sessionPrices.oneToOne), unit: "session" },
+        { value: "membership", label: "1-1 Membership", desc: "Every week or every other week", base: gbp(sessionPrices.oneToOneMember), unit: "session" },
       ],
     },
     {
       value: "online-training",
       label: "Online Training",
-      desc: "Videos, feedback and 24/7 help",
+      desc: "Custom weekly homework, replies within 12 hours",
       icon: "handshake",
       bookingTypes: [
-        { value: "weekly", label: "Weekly", desc: "Cancel any time", base: 25, unit: "week" },
+        { value: "weekly", label: "Weekly", desc: "Cancel any time", base: gbp(onlineTrainingWeekly), unit: "week" },
       ],
     },
   ] as ServiceOption[],
@@ -76,11 +81,11 @@ export const booking = {
     { value: "no", label: "No" },
   ],
 
-  fullDay: { collection: "8:00 – 10:00 am", dropoff: "4:00 – 6:00 pm" },
+  fullDay: { collection: "7:30 to 9:00 am", dropoff: "4:00 to 5:30 pm" },
 
   copy: {
     intro:
-      "Book your free meet & greet. It only takes a couple of minutes — tell us a bit about you, your booking and your dog, and we'll be in touch to arrange a visit.",
+      "Book your free meet & greet. It only takes a couple of minutes. Tell us a bit about you, your booking and your dog, and we'll be in touch to arrange a visit.",
     areasIntro: "We currently cover these areas:",
     areasNote:
       "Don't see your area? Just leave your full address / postcode and we'll check for you.",
@@ -88,12 +93,12 @@ export const booking = {
     dogIntro:
       "Once we confirm your booking we'll need a few more details (like an emergency contact and health info). For now, we just want to get an idea of your dog's behaviour and personality.",
     toolsNote:
-      "At Nelly & Nova, we only recommend tools and methods (including prong or e-collars where appropriate) when we believe they'll make your dog safer and improve their quality of life — and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
+      "At Nelly & Nova, we only recommend tools and methods (including prong or e-collars where appropriate) when we believe they'll make your dog safer and improve their quality of life, and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
     trustQuestion:
       "Are you happy to trust our training guidance and commit to following our recommendations?",
     meetGreet: [
       "We need to meet you and your dog before we can confirm any services, to make sure we can help.",
-      "Visits take 15–30 minutes, and it's the perfect time to hand over house keys etc. if you're booking a membership. We can optionally shadow you on a walk to get a sense of your dog's walking habits too.",
+      "Visits take 15 to 30 minutes, and it's the perfect time to hand over house keys etc. if you're booking a membership. We can optionally shadow you on a walk to get a sense of your dog's walking habits too.",
       "Once we've got your form, we'll be in touch to book this in ASAP so we can help get your walks back on track!",
     ],
   },
@@ -136,9 +141,9 @@ export type MeetGreetChoice = { value: string; label: string; desc: string; icon
 export const meetGreet = {
   /** Step 2 — what they're interested in. */
   services: [
-    { value: "full-day-training", label: "Full Day Training", desc: "We collect, train all day and drop off — starts with a free meet & greet", icon: "paw" },
-    { value: "one-to-one", label: "1-1 Training", desc: "An hour with you and your dog", icon: "handshake" },
-    { value: "online-training", label: "Online Training", desc: "We teach you the skills, you message us any time — £25 a week" },
+    { value: "full-day-training", label: "Full Day Training", desc: `We collect, train all day and drop off, ${schedule.days}. Starts with a free meet & greet`, icon: "paw" },
+    { value: "one-to-one", label: "1-1 Training", desc: `Book a 1-1 slot: an hour with you and your dog, ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}`, icon: "handshake" },
+    { value: "online-training", label: "Online Training", desc: `Custom weekly homework and a reply within 12 hours. ${priceText.online} a week` },
     { value: "not-sure", label: "Not sure yet", desc: "We'll chat and help you choose" },
   ] as MeetGreetChoice[],
 
@@ -165,6 +170,7 @@ export const meetGreet = {
    */
   coverage: {
     NE23: "Cramlington",
+    NE24: "Blyth",
     NE25: "Whitley Bay & Holywell",
     NE26: "Whitley Bay",
     NE27: "Shiremoor & Backworth",
@@ -213,17 +219,17 @@ export function requestNextSteps(service: string, dog: string): { kicker: string
     case "full-day-training":
       return {
         kicker: "Free meet & greet",
-        body: `We'll read through everything you've told us about ${dog}, give you a call or message with a few questions, and book a day that suits you to meet ${dog} — completely free.`,
+        body: `We'll read through everything you've told us about ${dog}, give you a call or message with a few questions, and book a day that suits you to meet ${dog}, completely free.`,
       };
     case "one-to-one":
       return {
         kicker: "1-1 Training",
-        body: `We'll read through everything you've told us about ${dog} and get in touch to chat about what you'd like to work on and book your 1-1 session.`,
+        body: `We'll read through everything you've told us about ${dog} and get in touch to chat about what you'd like to work on and confirm your 1-1 slot (${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}).`,
       };
     case "online-training":
       return {
         kicker: "Online Training",
-        body: `We'll read through everything you've told us about ${dog} and get in touch for a quick, free chat to get you started with Online Training.`,
+        body: `We'll read through everything you've told us about ${dog} and get in touch for a quick, free chat to find the main things you'd like help with. Then we'll get you started with your first week of custom homework in the Nelly & Nova app.`,
       };
     default:
       return {

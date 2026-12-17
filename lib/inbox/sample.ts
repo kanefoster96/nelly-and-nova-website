@@ -10,7 +10,7 @@ export const sampleNotifications: Notification[] = [
   {
     id: "n0",
     title: "New report card",
-    body: "Nova's Thursday session report card is ready — with new homework.",
+    body: "Nova's Thursday session report card is ready, with new homework.",
     createdAt: "2026-08-06T16:35:00Z",
     actionHref: "/profile/reports",
     sentByName: "Nelly & Nova",
@@ -19,7 +19,7 @@ export const sampleNotifications: Notification[] = [
   {
     id: "n-admin",
     title: "New comment on a report card",
-    body: "Rachel T. asked a question about Nova's homework — tap to reply.",
+    body: "Rachel T. asked a question about Nova's homework. Tap to reply.",
     createdAt: "2026-07-31T09:12:00Z",
     actionHref: "/profile/reports",
     sentByName: "Rachel T.",

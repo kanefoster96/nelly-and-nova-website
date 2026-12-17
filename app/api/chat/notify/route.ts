@@ -30,20 +30,30 @@ export async function POST(request: Request) {
 
   const { data: last } = await supabase
     .from("messages")
-    .select("body, sender_name, attachment_type")
+    .select("body, sender_name, attachment_type, created_at")
     .eq("conversation_id", conversationId)
     .eq("sender_is_staff", true)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const preview = last?.body || (last?.attachment_type ? "Sent you a file" : "New message");
+  if (!last) return Response.json({ ok: true, pushed: false });
+  // Already told them about this reply (a retry, or two calls for one
+  // message): one notification per message.
+  const { count: already } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("recipient_id", conv.account_id)
+    .eq("kind", "chat_message")
+    .gte("created_at", last.created_at as string);
+  if ((already ?? 0) > 0) return Response.json({ ok: true, pushed: false });
+  const preview = last.body || (last.attachment_type ? "Sent you a file" : "New message");
   // A row on their Notifications too, and the push.
   const { pushed } = await notifyAccount(supabase, conv.account_id as string, {
-    title: `💬 ${last?.sender_name || "Nelly & Nova"}`,
+    title: `💬 ${last.sender_name || "Nelly & Nova"}`,
     body: preview.length > 140 ? `${preview.slice(0, 137)}…` : preview,
     path: "/chat",
     kind: "chat_message",
-    sentByName: last?.sender_name || undefined,
+    sentByName: last.sender_name || undefined,
   });
   return Response.json({ ok: true, pushed });
 }

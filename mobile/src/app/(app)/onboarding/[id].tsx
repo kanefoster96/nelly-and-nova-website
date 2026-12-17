@@ -5,6 +5,7 @@ import { Alert, Share, Switch, Text, View } from "react-native";
 
 import { AvatarCircle } from "@/components/avatar-circle";
 import { Pressable } from "@/components/pressable";
+import { InviteToApp } from "@/components/onboarding/invite-to-app";
 import { ScreenHeader } from "@/components/screen-header";
 import { ChipRow } from "@/components/trainer/chips";
 import { ActionTile, BigButton, ChoiceCard, DetailCard } from "@/components/trainer/cards";
@@ -37,8 +38,10 @@ import { callNumber, openWhatsApp, sendEmail } from "@/lib/contact";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
-const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+/** Full Day Training runs Monday to Thursday. */
+const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday"];
 /** 8am to 7:30pm, every half hour. */
 const TIMES = Array.from({ length: 24 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -114,7 +117,8 @@ function londonParts(iso: string): { date: string; time: string } {
  * greet, Start onboarding (the website emails the join link and sets up
  * the Direct Debit), Set training day (holds their place on the
  * calendar), the checklist, Share the join link, Re-send it, Mark set up,
- * Not a fit, Reopen. Each one asks first.
+ * Not a fit, Reopen. Each one asks first. "Invite to the app" (a QR code
+ * and a link to share) for the meet & greet itself.
  */
 export default function OnboardingDetailScreen() {
   const router = useRouter();
@@ -123,6 +127,8 @@ export default function OnboardingDetailScreen() {
   const [progress, setProgress] = useState<OnboardingProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // One action at a time: a second tap never sends a link, an email or a booking twice.
+  const guard = useInFlight();
   const [form, setForm] = useState<"meet" | "day" | "close" | null>(null);
   const [showAll, setShowAll] = useState(false);
 
@@ -174,7 +180,11 @@ export default function OnboardingDetailScreen() {
   const dogWords = enquiry.dogNames ? enquiry.dogNames.replace(/, ([^,]*)$/, " & $1") : "their dog";
   const link = joinUrl(enquiry, config.siteUrl);
 
-  async function act(key: string, run: () => Promise<string | void>) {
+  function act(key: string, run: () => Promise<string | void>) {
+    return guard(() => actOnce(key, run));
+  }
+
+  async function actOnce(key: string, run: () => Promise<string | void>) {
     setBusy(key);
     try {
       const message = await run();
@@ -369,6 +379,9 @@ export default function OnboardingDetailScreen() {
             )}
           </DetailCard>
         )}
+
+        {/* At the meet & greet: a QR code and a link to download the app. */}
+        {stage !== "closed" && <InviteToApp index={3} name={enquiry.name} email={enquiry.email || null} dogNames={enquiry.dogNames || null} />}
 
         {/* Onboarding: the checklist and its steps. */}
         {(stage === "onboarding" || stage === "set_up") && (

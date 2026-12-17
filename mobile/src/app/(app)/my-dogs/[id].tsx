@@ -30,6 +30,7 @@ import {
 } from "@/data/my-records";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const SEXES = [
   { value: "Male", label: "Male" },
@@ -95,9 +96,14 @@ export default function MyDogScreen() {
 
 function Header({ dog, onPhoto }: { dog: DogRecord; onPhoto: (url: string) => void }) {
   const [busy, setBusy] = useState(false);
+  const guard = useInFlight();
   const age = ageFromDob(dog.dateOfBirth);
 
-  async function change() {
+  function change() {
+    return guard(() => changeOnce());
+  }
+
+  async function changeOnce() {
     try {
       const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
       if (r.canceled || !r.assets[0]) return;
@@ -205,6 +211,7 @@ function DetailsCard({ dog, onSaved }: { dog: DogRecord; onSaved: (d: DogRecord)
   const [dobText, setDobText] = useState(isoToUk(dog.dateOfBirth));
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
+  const guard = useInFlight();
 
   const set =
     <K extends keyof DogRecord>(k: K) =>
@@ -213,7 +220,11 @@ function DetailsCard({ dog, onSaved }: { dog: DogRecord; onSaved: (d: DogRecord)
       setState("idle");
     };
 
-  async function save() {
+  function save() {
+    return guard(() => saveOnce());
+  }
+
+  async function saveOnce() {
     if (!f.name.trim()) {
       hapticWarning();
       return setError("Your dog needs a name.");
@@ -289,6 +300,8 @@ function DocumentsCard({ dog }: { dog: DogRecord }) {
   const [docs, setDocs] = useState<DogDocument[] | null>(null);
   const [kind, setKind] = useState<DocumentKind>("vaccination");
   const [busy, setBusy] = useState(false);
+  // One upload (or delete) at a time: a second tap never adds the same document twice.
+  const guard = useInFlight();
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -306,7 +319,11 @@ function DocumentsCard({ dog }: { dog: DogRecord }) {
     }, [refresh]),
   );
 
-  async function add(from: "photos" | "files") {
+  function add(from: "photos" | "files") {
+    return guard(() => addOnce(from));
+  }
+
+  async function addOnce(from: "photos" | "files") {
     setError(null);
     try {
       let file: { uri: string; name: string; mimeType: string; size?: number | null } | null = null;
@@ -321,7 +338,7 @@ function DocumentsCard({ dog }: { dog: DogRecord }) {
         const a = r.assets[0];
         file = { uri: a.uri, name: a.fileName ?? "document.jpg", mimeType: a.mimeType ?? "image/jpeg", size: a.fileSize };
       }
-      if (file.size && file.size > 10 * 1024 * 1024) throw new Error("That file is over 10 MB — please choose a smaller one.");
+      if (file.size && file.size > 10 * 1024 * 1024) throw new Error("That file is over 10 MB. Please choose a smaller one.");
       setBusy(true);
       await uploadDocument(file, { kind, dogId: dog.id, record: true });
       await refresh();
@@ -348,14 +365,15 @@ function DocumentsCard({ dog }: { dog: DogRecord }) {
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteDocument(doc);
-            await refresh();
-          } catch (e) {
-            setError(e instanceof Error ? e.message : "Couldn't delete it.");
-          }
-        },
+        onPress: () =>
+          guard(async () => {
+            try {
+              await deleteDocument(doc);
+              await refresh();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : "Couldn't delete it.");
+            }
+          }),
       },
     ]);
   }

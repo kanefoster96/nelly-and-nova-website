@@ -7,6 +7,7 @@ import { AuthScreen } from "@/components/auth-screen";
 import { ErrorText, FieldLabel, PrimaryButton, TextField } from "@/components/ui";
 import { passwordProblem, setPasswordWithTicket, signInWithPassword } from "@/lib/auth-flow";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /**
  * The last step of a forgotten password, or of setting up an account for
@@ -27,7 +28,18 @@ export default function CreatePasswordScreen() {
   const hint = password ? passwordProblem(password, confirm) : null;
   const ready = !passwordProblem(password, confirm) && password === confirm && (!isNew || name.trim().length > 0);
 
-  async function save() {
+  const guard = useInFlight();
+
+  // Ignores a second tap (or the keyboard's Go) while the first is on its way.
+
+  function save() {
+
+    return guard(() => saveOnce());
+
+  }
+
+
+  async function saveOnce() {
     if (saving || !ready) return;
     setSaving(true);
     setError(null);

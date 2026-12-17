@@ -84,7 +84,7 @@ export function StaticField({ label, value, icon }: { label: string; value: stri
       <Label>{label}</Label>
       <View style={[INPUT, { flexDirection: "row", alignItems: "center", gap: 8 }]}>
         {icon && <Ionicons name={icon} size={16} color={colors.muted} />}
-        <Text style={{ color: colors.muted, fontSize: 16, flex: 1 }}>{value || "—"}</Text>
+        <Text style={{ color: colors.muted, fontSize: 16, flex: 1 }}>{value || "Not given"}</Text>
       </View>
     </View>
   );
@@ -323,7 +323,7 @@ export function PhoneRow({
         />
       </View>
       <FieldError>{error}</FieldError>
-      <OptionSheet visible={open} title={`${label} — country code`} options={codes.map((c) => ({ value: c, label: c }))} value={code} onPick={onCode} onClose={() => setOpen(false)} />
+      <OptionSheet visible={open} title={`${label}: country code`} options={codes.map((c) => ({ value: c, label: c }))} value={code} onPick={onCode} onClose={() => setOpen(false)} />
     </View>
   );
 }

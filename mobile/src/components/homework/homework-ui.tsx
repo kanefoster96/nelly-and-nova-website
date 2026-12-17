@@ -10,6 +10,7 @@ import { completeToday, MAX_VIDEO_SECONDS, type CompleteResult, type Homework, t
 import { HOMEWORK_TARGET_DAYS } from "@/data/reports";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors, glass, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -84,6 +85,7 @@ export function CompleteSheet({
   const [stage, setStage] = useState<"idle" | "uploading" | "saving">("idle");
   const [error, setError] = useState<string | null>(null);
   const slide = useRef(new Animated.Value(0)).current;
+  const guard = useInFlight();
 
   useEffect(() => {
     if (!homework) return;
@@ -126,7 +128,7 @@ export function CompleteSheet({
       const a = r.assets[0];
       if (a.duration && a.duration > (MAX_VIDEO_SECONDS + 0.5) * 1000) {
         hapticWarning();
-        setError("Videos can be up to 30 seconds — please trim it in Photos and try again.");
+        setError("Videos can be up to 30 seconds. Please trim it in Photos and try again.");
         return;
       }
       hapticSelection();
@@ -137,9 +139,15 @@ export function CompleteSheet({
     }
   }
 
-  async function save(withExtras: boolean) {
+  // Save and Skip extras share one guard: a day is only ever sent once, however fast the taps.
+  function save(withExtras: boolean) {
+    return guard(() => saveOnce(withExtras));
+  }
+
+  async function saveOnce(withExtras: boolean) {
     if (!homework) return;
     setError(null);
+    setStage(withExtras && video ? "uploading" : "saving");
     try {
       const result = await completeToday(homework, {
         note: withExtras ? note : undefined,

@@ -31,7 +31,7 @@ export function RequestDetail({
   }, [onClose]);
 
   const mailto = request.email
-    ? `mailto:${request.email}?subject=${encodeURIComponent("Re: your enquiry — Nelly & Nova")}`
+    ? `mailto:${request.email}?subject=${encodeURIComponent("Re: your enquiry | Nelly & Nova")}`
     : null;
 
   return (

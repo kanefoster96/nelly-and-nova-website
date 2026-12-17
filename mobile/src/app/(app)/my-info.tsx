@@ -13,6 +13,7 @@ import { FormScrollView, LoadingState, PrimaryButton } from "@/components/ui";
 import { getMyProfile, removeMyAvatar, saveMyProfile, uploadMyAvatar, type MyProfile } from "@/data/my-records";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 type Form = Pick<MyProfile, "ownerName" | "phone" | "address" | "city" | "postcode" | "emergencyContact1" | "emergencyContact2">;
 
@@ -31,6 +32,9 @@ export default function MyInfoScreen() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [avatar, setAvatar] = useState<string | null | undefined>(undefined);
+  // One save, and one photo change, at a time.
+  const guard = useInFlight();
+  const photoGuard = useInFlight();
 
   useEffect(() => {
     getMyProfile()
@@ -48,7 +52,11 @@ export default function MyInfoScreen() {
     setSaveState("idle");
   };
 
-  async function save() {
+  function save() {
+    return guard(() => saveOnce());
+  }
+
+  async function saveOnce() {
     if (!form) return;
     if (!form.ownerName.trim()) {
       hapticWarning();
@@ -69,7 +77,11 @@ export default function MyInfoScreen() {
     }
   }
 
-  async function pick(from: "camera" | "library") {
+  function pick(from: "camera" | "library") {
+    return photoGuard(() => pickOnce(from));
+  }
+
+  async function pickOnce(from: "camera" | "library") {
     try {
       if (from === "camera") {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -98,7 +110,11 @@ export default function MyInfoScreen() {
     }
   }
 
-  async function remove() {
+  function remove() {
+    return photoGuard(() => removeOnce());
+  }
+
+  async function removeOnce() {
     setPhotoBusy(true);
     try {
       await removeMyAvatar();

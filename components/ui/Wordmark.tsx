@@ -46,7 +46,7 @@ export function Wordmark({
       <Link
         href={href}
         className={`inline-flex items-center ${className}`}
-        aria-label={`${site.name} — home`}
+        aria-label={`${site.name} home`}
       >
         {img}
       </Link>

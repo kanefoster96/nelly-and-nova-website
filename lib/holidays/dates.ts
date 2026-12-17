@@ -51,9 +51,9 @@ export function addDaysISO(iso: string, n: number): string {
 export function formatRange(p: Period): string {
   const s = parseISO(p.start);
   const e = parseISO(p.end);
-  if (s.y === e.y && s.m === e.m) return `${s.d}–${e.d} ${MONTHS_SHORT[s.m]} ${s.y}`;
-  if (s.y === e.y) return `${s.d} ${MONTHS_SHORT[s.m]} – ${e.d} ${MONTHS_SHORT[e.m]} ${s.y}`;
-  return `${s.d} ${MONTHS_SHORT[s.m]} ${s.y} – ${e.d} ${MONTHS_SHORT[e.m]} ${e.y}`;
+  if (s.y === e.y && s.m === e.m) return `${s.d} to ${e.d} ${MONTHS_SHORT[s.m]} ${s.y}`;
+  if (s.y === e.y) return `${s.d} ${MONTHS_SHORT[s.m]} to ${e.d} ${MONTHS_SHORT[e.m]} ${s.y}`;
+  return `${s.d} ${MONTHS_SHORT[s.m]} ${s.y} to ${e.d} ${MONTHS_SHORT[e.m]} ${e.y}`;
 }
 
 /** Full-month label, e.g. "March 2026". */

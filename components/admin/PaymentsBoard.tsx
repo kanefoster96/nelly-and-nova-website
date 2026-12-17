@@ -278,7 +278,7 @@ function RefundModal({
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Session cancelled — holiday"
+              placeholder="e.g. Session cancelled, holiday"
               className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-paper placeholder:text-paper-dim focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
             />
           </div>

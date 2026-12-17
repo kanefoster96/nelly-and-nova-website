@@ -10,6 +10,7 @@ import { ErrorText, FieldLabel, FormScrollView, PrimaryButton, TextField } from 
 import { EMAIL_RE, lookupAccount } from "@/lib/auth-flow";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /**
  * The app's front door, email first (like Kanvas Academy's app 1.1): one box,
@@ -28,7 +29,18 @@ export default function SignInScreen() {
   );
   const [loading, setLoading] = useState(false);
 
-  async function handleContinue() {
+  const guard = useInFlight();
+
+  // Ignores a second tap (or the keyboard's Go) while the first is on its way.
+
+  function handleContinue() {
+
+    return guard(() => handleContinueOnce());
+
+  }
+
+
+  async function handleContinueOnce() {
     const trimmed = email.trim();
     if (loading) return;
     if (!EMAIL_RE.test(trimmed)) {

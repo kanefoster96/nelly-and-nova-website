@@ -18,7 +18,7 @@ export default function NoAccountScreen() {
   return (
     <AuthScreen
       title="No account yet"
-      subtitle={`We couldn't find an account for ${email}. New owners start with a free meet & greet — tell us about your dog and we'll be in touch.`}
+      subtitle={`We couldn't find an account for ${email}. New owners start with a free meet & greet. Tell us about your dog and we'll be in touch.`}
     >
       <View style={{ gap: 12 }}>
         <PrimaryButton title="Book a Free Meet & Greet" onPress={() => Linking.openURL(new URL("/book", config.siteUrl).toString())} />

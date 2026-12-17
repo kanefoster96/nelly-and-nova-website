@@ -66,6 +66,7 @@ export function WaiverForm() {
   const [saved, setSaved] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const initRef = useRef(false);
+  const submittingRef = useRef(false);
 
   // Restore a saved draft, or prefill from the signed-in account. Runs on mount
   // and again if the session arrives late; only fills fields still empty.
@@ -195,7 +196,7 @@ export function WaiverForm() {
         }
         break;
       case 3: // Vaccinations
-        if (vaccUploading) e.vaccFile = "Still uploading — one moment.";
+        if (vaccUploading) e.vaccFile = "Still uploading, one moment.";
         else if (!data.vaccPath) e.vaccFile = "Please upload the vaccination record.";
         if (!data.vaccConfirmed) e.vaccConfirmed = "Please confirm.";
         if (!data.kennelCough) e.kennelCough = "Please choose one.";
@@ -255,6 +256,7 @@ export function WaiverForm() {
   }
 
   async function submit() {
+    if (submittingRef.current) return;
     for (let s = 0; s < STEPS.length; s++) {
       const e = validate(s);
       if (Object.keys(e).length) {
@@ -264,6 +266,7 @@ export function WaiverForm() {
         return;
       }
     }
+    submittingRef.current = true;
     setStatus("submitting");
     setSubmitError("");
     // Stamp the signing date with the moment they click "Sign & submit",
@@ -275,9 +278,13 @@ export function WaiverForm() {
       dogId = await submitWaiver(signedData);
     } catch (err) {
       // Keep everything (the draft is still saved) so they can try again.
+      // If the dog was created before the error, keep its id so the retry
+      // doesn't add a second dog.
+      submittingRef.current = false;
+      setData(signedData);
+      saveDraft({ step, completed, data: signedData });
       setStatus("idle");
       setSubmitError((err as Error).message);
-      persist(step, completed);
       return;
     }
     // Flip the onboarding waiver gate the coach sees, keyed to this dog.
@@ -307,7 +314,7 @@ export function WaiverForm() {
         <CheckCircleIcon width={44} height={44} className="mx-auto text-accent" />
         <h2 className="mt-4 text-3xl font-semibold tracking-tight text-paper">Waiver signed</h2>
         <p className="mx-auto mt-3 max-w-md text-paper/75">
-          Thank you, {data.firstName || "there"} — your consent &amp; waiver for{" "}
+          Thank you, {data.firstName || "there"}! Your consent &amp; waiver for{" "}
           {data.dogName || "your dog"} is saved to your account. We&apos;ll be in touch
           to confirm your place.
         </p>

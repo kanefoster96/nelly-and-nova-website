@@ -21,7 +21,7 @@ export const ACCOUNT_DOG_PROFILES: Record<string, DogProfile> = {
       day: "Thursdays",
       dayId: "thu",
       cadence: "weekly",
-      note: "Collection 8:00–10:00am · Drop off 4:00–6:00pm",
+      note: "Collection 7:30 to 9:00am · Drop off 4:00 to 5:30pm",
     },
     skills: [
       { label: "Engagement", level: 4, of: 5 },
@@ -42,7 +42,7 @@ export const ACCOUNT_DOG_PROFILES: Record<string, DogProfile> = {
       day: "Tuesdays",
       dayId: "tue",
       cadence: "weekly",
-      note: "Collection 8:00–10:00am · Drop off 4:00–6:00pm",
+      note: "Collection 7:30 to 9:00am · Drop off 4:00 to 5:30pm",
     },
     skills: [
       { label: "Engagement", level: 2, of: 5 },

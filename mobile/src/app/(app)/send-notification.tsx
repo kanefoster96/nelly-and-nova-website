@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -22,6 +22,7 @@ import {
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useAsync } from "@/lib/useAsync";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const ICON = require("../../../assets/icon.png");
 const ANY_EMOJI = /\p{Extended_Pictographic}/u;
@@ -46,6 +47,8 @@ export default function SendNotificationScreen() {
   const [path, setPath] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useInFlight();
+  const sent = useRef(false);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -65,18 +68,25 @@ export default function SendNotificationScreen() {
         : null;
   const who = audience === "everyone" ? `all ${recipientCount} owners` : `${recipientCount} ${recipientCount === 1 ? "owner" : "owners"}`;
 
-  async function submit() {
+  // Sent once: a second tap while it goes out (or after) never sends it again.
+  function submit() {
+    return guard(() => submitOnce());
+  }
+
+  async function submitOnce() {
+    if (sent.current) return;
     setSending(true);
     setError(null);
     try {
       const result = await sendNotification({ title, body: body.trim(), audience, recipientIds: chosen, path });
+      sent.current = true;
       hapticSuccess();
       Alert.alert("Sent", `Delivered to ${result.sent} ${result.sent === 1 ? "owner" : "owners"} · ${result.pushed} on the app with notifications on.`, [
         { text: "Done", onPress: () => router.back() },
       ]);
     } catch (err) {
       hapticError();
-      setError(err instanceof Error ? err.message : "Couldn't send that — please try again.");
+      setError(err instanceof Error ? err.message : "Couldn't send that. Please try again.");
     } finally {
       setSending(false);
     }
@@ -84,7 +94,7 @@ export default function SendNotificationScreen() {
 
   /** Sending goes straight out to everyone chosen, so it's asked once. */
   function confirmAndSubmit() {
-    if (missing || sending) return;
+    if (missing || sending || sent.current) return;
     hapticWarning();
     Alert.alert(`Send to ${who} now?`, "It goes out straight away and can't be taken back.", [
       { text: "Not yet", style: "cancel" },
@@ -127,7 +137,7 @@ export default function SendNotificationScreen() {
               <TextInput
                 value={titleText}
                 onChangeText={(t) => setTitleText(t.slice(0, TITLE_MAX - 3))}
-                placeholder="Title, e.g. Closed on Friday"
+                placeholder="Title, e.g. Closed on Monday"
                 placeholderTextColor={colors.muted}
                 style={{ flex: 1, color: colors.foreground, fontSize: 17, fontWeight: "600", paddingVertical: 14 }}
               />

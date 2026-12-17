@@ -62,7 +62,7 @@ export function SkillsTracker({ dogId, dogName }: { dogId: string; dogName: stri
                         type="button"
                         onClick={() => toggleSkill(dogId, drill.id)}
                         aria-pressed={on}
-                        title={on ? "Learnt — tap to unset" : "To learn — tap to mark learnt"}
+                        title={on ? "Learnt. Tap to unset" : "To learn. Tap to mark learnt"}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                           on
                             ? "bg-accent text-accent-ink"

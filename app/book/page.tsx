@@ -4,9 +4,9 @@ import { Footer } from "@/components/Footer";
 import { BookingForm } from "@/components/BookingForm";
 
 export const metadata: Metadata = {
-  title: "Book a Free Meet & Greet",
+  title: "Find the Right Training",
   description:
-    "Get started with Nelly & Nova — Full Day Training (with a free meet & greet), 1-1 or Online Training. Tell us about your dog and we'll be in touch.",
+    "Get started with Nelly & Nova: Full Day Training (with a free meet & greet), book a 1-1 slot, or start Online Training. Tell us about your dog and we'll be in touch.",
 };
 
 export default function BookPage() {
@@ -22,7 +22,7 @@ export default function BookPage() {
                 Tell us about your dog
               </h1>
               <p className="mx-auto mt-3 max-w-md text-sm text-paper-dim">
-                Four quick steps. No payment, no commitment — we&apos;ll be in touch. Rather just
+                Four quick steps. No payment, no commitment. We&apos;ll be in touch. Rather just
                 ask a question?{" "}
                 <a href="/contact" className="underline underline-offset-2 hover:text-paper">
                   Contact us

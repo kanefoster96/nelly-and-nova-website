@@ -22,7 +22,7 @@ export default function OnboardingPage() {
             </Link>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-paper sm:text-4xl">Onboarding</h1>
             <p className="mt-3 text-paper/75">
-              Every enquiry from the website — the contact form and the meet &amp; greet form. Book a
+              Every enquiry from the website: the contact form and the meet &amp; greet form. Book a
               meet &amp; greet from either, then move them through to onboarding.
             </p>
             <RequireAdmin>

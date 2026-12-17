@@ -61,7 +61,7 @@ export function CommunityFeed() {
 
       <div className="mt-6 flex flex-col divide-y divide-white/10">
         {(posts ?? []).length === 0 ? (
-          <p className="py-12 text-center text-paper-dim">No posts yet — be the first to share something.</p>
+          <p className="py-12 text-center text-paper-dim">No posts yet. Be the first to share something.</p>
         ) : (
           (posts ?? []).map((post) => (
             <div key={post.id} id={`post-${post.id}`} className="scroll-mt-20 py-6 first:pt-0">

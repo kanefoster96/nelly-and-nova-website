@@ -38,14 +38,14 @@ export async function POST(request: Request) {
   const helpOther = clip(d.helpOther, 1000);
 
   if (!firstName || !lastName || !email || !phone || !postcode || dogs.length === 0 || !service) {
-    return Response.json({ error: "Some details are missing — please go back and check each step." }, { status: 400 });
+    return Response.json({ error: "Some details are missing. Please go back and check each step." }, { status: 400 });
   }
   if (!EMAIL_RE.test(email)) {
     return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 
   const pc = checkPostcode(postcode);
-  const coverage = pc.status === "covered" ? `Yes — ${pc.area}` : pc.status === "outside" ? `Not usually (${pc.outward}) — check` : "Couldn't tell — check";
+  const coverage = pc.status === "covered" ? `Yes, ${pc.area}` : pc.status === "outside" ? `Not usually (${pc.outward}), check` : "Couldn't tell, check";
   const serviceLabel = meetGreetServiceLabel(service);
   const helpLabels = meetGreetHelpLabels(help, helpOther);
   const dogNames = dogs.map((x) => x.name).join(", ");
@@ -54,18 +54,18 @@ export async function POST(request: Request) {
   const text = [
     `New request from the ${site.name} website`,
     "",
-    "— OWNER —",
+    "OWNER",
     line("Name", `${firstName} ${lastName}`),
     line("Email", email),
     line("Phone", phone),
     line("Postcode", pc.formatted ?? postcode),
     line("In our area?", coverage),
     "",
-    "— WHAT THEY'RE AFTER —",
+    "WHAT THEY'RE AFTER",
     line("Interested in", serviceLabel),
     line("Help with", helpLabels.join(", ")),
     "",
-    ...dogs.flatMap((x, i) => [dogs.length > 1 ? `— DOG ${i + 1} —` : "— DOG —", line("Name", x.name), line("Breed", x.breed), line("Age", x.age), ""]),
+    ...dogs.flatMap((x, i) => [dogs.length > 1 ? `DOG ${i + 1}` : "DOG", line("Name", x.name), line("Breed", x.breed), line("Age", x.age), ""]),
   ].join("\n");
 
   const stored = await saveEnquiry({
