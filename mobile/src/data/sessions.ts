@@ -70,6 +70,8 @@ export function mondayOf(iso: string): string {
 // ---------------------------------------------------------------------------
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed" | "waived";
+/** Pay by bank (a one-off 1-1): none, a link made and not paid yet (open), paid by bank (fulfilled), cancelled or failed. */
+export type PayByBankStatus = "none" | "open" | "fulfilled" | "cancelled" | "failed";
 
 export type DogSession = {
   date: string;
@@ -81,6 +83,10 @@ export type DogSession = {
   cancelled: boolean;
   notes: string | null;
   paymentStatus: PaymentStatus | null;
+  /** A 1-1 booked on its own (not part of a membership): paid by bank. */
+  oneOff?: boolean;
+  amountPence?: number | null;
+  payByBank?: PayByBankStatus | null;
 };
 
 export type Placement = { id: string; day: Weekday; cadence: "weekly" | "alternating"; startOn: string; endOn: string | null };
@@ -89,16 +95,55 @@ export type Placement = { id: string; day: Weekday; cadence: "weekly" | "alterna
 export async function getDogSessions(dogId: string, from: string, to: string): Promise<DogSession[]> {
   const { data, error } = await supabase.rpc("nn_dog_sessions", { p_dog_id: dogId, p_from: from, p_to: to });
   if (error) throw new Error(error.message);
-  return ((data ?? []) as { on_date: string; kind: DogSession["kind"]; start_time: string | null; placement_id: string | null; booking_id: string | null; cancelled: boolean; notes: string | null; payment_status: PaymentStatus | null }[]).map((r) => ({
-    date: String(r.on_date).slice(0, 10),
-    kind: r.kind,
-    startTime: r.start_time ?? null,
-    placementId: r.placement_id,
-    bookingId: r.booking_id,
-    cancelled: !!r.cancelled,
-    notes: r.notes,
-    paymentStatus: r.payment_status,
-  }));
+  const rows = (data ?? []) as { on_date: string; kind: DogSession["kind"]; start_time: string | null; placement_id: string | null; booking_id: string | null; cancelled: boolean; notes: string | null; payment_status: PaymentStatus | null }[];
+  const extra = await oneToOneDetails(rows.filter((r) => r.kind === "one_to_one" && r.booking_id).map((r) => r.booking_id as string));
+  return rows.map((r) => {
+    const x = r.booking_id ? extra[r.booking_id] : undefined;
+    return {
+      date: String(r.on_date).slice(0, 10),
+      kind: r.kind,
+      startTime: r.start_time ?? null,
+      placementId: r.placement_id,
+      bookingId: r.booking_id,
+      cancelled: !!r.cancelled,
+      notes: r.notes,
+      paymentStatus: r.payment_status,
+      ...(x ? { oneOff: x.oneOff, amountPence: x.amountPence, payByBank: x.payByBank } : {}),
+    };
+  });
+}
+
+/** For 1-1 bookings: one-off or a membership's, the amount, and pay by bank. Empty if it can't be read. */
+async function oneToOneDetails(ids: string[]): Promise<Record<string, { oneOff: boolean; amountPence: number | null; payByBank: PayByBankStatus | null }>> {
+  const out: Record<string, { oneOff: boolean; amountPence: number | null; payByBank: PayByBankStatus | null }> = {};
+  if (ids.length === 0) return out;
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const read = (columns: string) => supabase.from("bookings").select(columns).in("id", chunk);
+    let res = await read("id, placement_id, amount_pence, pay_by_bank_status");
+    // Before the database update: no pay by bank yet.
+    if (res.error && /pay_by_bank_status/.test(res.error.message)) res = await read("id, placement_id, amount_pence");
+    if (res.error) continue;
+    for (const b of (res.data ?? []) as unknown as { id: string; placement_id: string | null; amount_pence: number | null; pay_by_bank_status?: PayByBankStatus | null }[]) {
+      out[b.id] = { oneOff: !b.placement_id, amountPence: b.amount_pence, payByBank: b.pay_by_bank_status ?? null };
+    }
+  }
+  return out;
+}
+
+/** An owner can pay this one by bank now: a one-off 1-1, not cancelled, still to pay. */
+export function canPayByBank(s: DogSession): boolean {
+  return s.kind === "one_to_one" && !!s.bookingId && !!s.oneOff && !s.cancelled && (s.paymentStatus === "unpaid" || s.paymentStatus === "failed");
+}
+
+/** "Paid", "Payment pending", "Unpaid": a 1-1's payment, for the owner. Null when there's nothing to say. */
+export function oneToOnePaymentWord(s: DogSession): string | null {
+  if (s.kind !== "one_to_one" || s.cancelled) return null;
+  if (s.paymentStatus === "paid") return s.payByBank === "fulfilled" ? "Paid by bank" : "Paid";
+  if (s.paymentStatus === "pending") return "Payment pending";
+  if (s.paymentStatus === "waived") return null;
+  if ((s.paymentStatus === "unpaid" || s.paymentStatus === "failed") && s.oneOff) return s.paymentStatus === "failed" ? "Payment didn't go through" : "Unpaid";
+  return null;
 }
 
 /** A dog's regular Full Day places still running (1-1 and Online memberships: data/memberships.ts). */
@@ -497,18 +542,26 @@ export type UnpaidSession = {
   paymentStatus: PaymentStatus;
   amountPence: number | null;
   notes: string | null;
+  /** Pay by bank: "open" while the owner has a link they haven't paid. */
+  payByBank: PayByBankStatus | null;
+  /** A one-off (not a membership's session): the owner can pay it by bank. */
+  oneOff: boolean;
 };
 
 /** Trainer: one-offs still to pay (or whose payment failed). */
 export async function listUnpaid(): Promise<UnpaidSession[]> {
-  const { data, error } = await supabase
-    .from("bookings")
-    .select("id, kind, on_date, account_id, dog_id, payment_status, amount_pence, notes, dogs(name)")
-    .in("payment_status", ["unpaid", "failed"])
-    .is("cancelled_at", null)
-    .or(UNPAID_DUE())
-    .order("on_date")
-    .limit(200);
+  const query = (columns: string) =>
+    supabase
+      .from("bookings")
+      .select(columns)
+      .in("payment_status", ["unpaid", "failed"])
+      .is("cancelled_at", null)
+      .or(UNPAID_DUE())
+      .order("on_date")
+      .limit(200);
+  let { data, error } = await query("id, kind, on_date, account_id, dog_id, payment_status, amount_pence, notes, placement_id, pay_by_bank_status, dogs(name)");
+  // Before the database update: no pay by bank yet.
+  if (error && /pay_by_bank_status/.test(error.message)) ({ data, error } = await query("id, kind, on_date, account_id, dog_id, payment_status, amount_pence, notes, placement_id, dogs(name)"));
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as {
     id: string;
@@ -519,6 +572,8 @@ export async function listUnpaid(): Promise<UnpaidSession[]> {
     payment_status: PaymentStatus;
     amount_pence: number | null;
     notes: string | null;
+    placement_id: string | null;
+    pay_by_bank_status?: PayByBankStatus | null;
     dogs: { name: string } | { name: string }[] | null;
   }[];
   const owners = await ownerNames(rows.map((r) => r.account_id ?? ""));
@@ -535,6 +590,8 @@ export async function listUnpaid(): Promise<UnpaidSession[]> {
       paymentStatus: r.payment_status,
       amountPence: r.amount_pence,
       notes: r.notes,
+      payByBank: r.pay_by_bank_status ?? null,
+      oneOff: !r.placement_id,
     };
   });
 }
@@ -574,17 +631,64 @@ export async function chargeSession(bookingId: string, amountPence: number): Pro
 
 /**
  * Mark paid / Waive: only while it's still to pay (unpaid or failed), never
- * over a Direct Debit payment already on its way or one that's gone through.
+ * over a Direct Debit payment already on its way or one that's gone through,
+ * and never while the owner has a pay by bank link open (cancel it first).
  */
 export async function setPaymentStatus(bookingId: string, status: "paid" | "waived" | "unpaid"): Promise<void> {
-  const { data, error } = await supabase
-    .from("bookings")
-    .update({ payment_status: status })
-    .eq("id", bookingId)
-    .in("payment_status", ["unpaid", "failed"])
-    .select("id");
+  const update = (withBank: boolean) => {
+    const q = supabase.from("bookings").update({ payment_status: status }).eq("id", bookingId).in("payment_status", ["unpaid", "failed"]);
+    return (withBank ? q.in("pay_by_bank_status", ["none", "cancelled", "failed"]) : q).select("id");
+  };
+  let { data, error } = await update(true);
+  // Before the database update: no pay by bank yet.
+  if (error && /pay_by_bank_status/.test(error.message)) ({ data, error } = await update(false));
   if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error("That session has already been charged, paid or waived. The list has been refreshed.");
+  if (!data?.length) throw new Error("That session has already been charged, paid or waived, or the owner has a bank payment link open. The list has been refreshed.");
+}
+
+// ---------------------------------------------------------------------------
+// Pay by bank (a one-off 1-1), through the website (it holds the GoCardless key)
+// ---------------------------------------------------------------------------
+
+/** Where GoCardless's page hands back to (the website's /pay-by-bank/done). */
+export const PAY_BY_BANK_RETURN = "nellyandnova://dog";
+
+async function payByBankCall<T>(bookingId: string, action: "open" | "refresh" | "cancel"): Promise<T> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Please sign in again.");
+  let res: Response;
+  try {
+    res = await fetch(new URL("/api/sessions/pay-by-bank", config.siteUrl).toString(), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ bookingId, action, from: "app" }),
+    });
+  } catch {
+    throw new Error("Couldn't reach Nelly & Nova. Check your connection and try again.");
+  }
+  const json = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw new Error(json.error || "Something went wrong. Please try again.");
+  return json;
+}
+
+/** GoCardless's secure page to pay this 1-1 by bank, or done: true when there's nothing to pay. */
+export function openPayByBank(bookingId: string): Promise<{ url?: string; done?: boolean; paymentStatus?: string; amountPence?: number }> {
+  return payByBankCall(bookingId, "open");
+}
+
+/** Ask GoCardless where it's got to (back from their page). Never throws. */
+export async function refreshPayByBank(bookingId: string): Promise<{ paymentStatus: PaymentStatus | null; payByBank: PayByBankStatus | null } | null> {
+  try {
+    return await payByBankCall(bookingId, "refresh");
+  } catch {
+    return null;
+  }
+}
+
+/** Trainer: cancel an owner's unpaid pay by bank link, so the session can be charged, marked paid or waived. */
+export async function cancelPayByBank(bookingId: string): Promise<void> {
+  await payByBankCall(bookingId, "cancel");
 }
 
 // ---------------------------------------------------------------------------
@@ -610,7 +714,7 @@ export async function getOneToOneSlots(from?: string, to?: string): Promise<Reco
   return out;
 }
 
-/** Book a free slot: confirmed at once, £120 (or £90 for members), unpaid until we charge it. The trainers are told. */
+/** Book a free slot: confirmed at once, £120 (or £90 for members), unpaid until it's paid by bank. The trainers are told. */
 export async function bookOneToOne(dogId: string, date: string, time: SlotTime, note?: string): Promise<{ id: string; amountPence: number; member: boolean }> {
   const { data, error } = await supabase.rpc("nn_one_to_one_book", { p_dog_id: dogId, p_date: date, p_time: time, p_note: note?.trim() || null });
   if (error) throw new Error(error.message);

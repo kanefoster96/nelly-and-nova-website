@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Text, TextInput, View } from "react-native";
 
 import { Pressable } from "@/components/pressable";
 import {
+  cancelPayByBank,
   chargeSession,
   decideRequest,
   defaultSessionPrice,
@@ -297,6 +298,10 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
  * Trainer: a one-off session still to be paid. Charge takes it by Direct
  * Debit (only when tapped; the amount is editable and starts at the
  * session price, the member price for members). Or Mark paid / Waive.
+ * A one-off 1-1 the owner has opened Pay by bank for shows LINK SENT
+ * instead: Charge, Mark paid and Waive wait while the link is open (so
+ * nobody pays twice), and Cancel link ends it. Once the owner pays by
+ * bank it drops off this list (pending, then paid).
  */
 export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; onChanged: (message?: string) => void }) {
   const [member, setMember] = useState<boolean | null>(null);
@@ -318,6 +323,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
   }, [s.accountId, s.amountPence, s.kind]);
 
   const pence = Math.round(Number(amount) * 100);
+  const linkOpen = s.payByBank === "open";
 
   // One payment action at a time (Charge, Mark paid or Waive): while one is
   // on its way every button is off, and a second tap is ignored. Either
@@ -345,8 +351,8 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
         <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "700", flex: 1 }}>
           {s.dogName ?? "Dog"} · {s.kind === "one_to_one" ? "1-1" : "Full Day"} · {shortDate(s.date)}
         </Text>
-        <Text style={{ color: s.paymentStatus === "failed" ? colors.danger : colors.warning, fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>
-          {s.paymentStatus === "failed" ? "FAILED" : "UNPAID"}
+        <Text style={{ color: linkOpen ? colors.foreground : s.paymentStatus === "failed" ? colors.danger : colors.warning, fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>
+          {linkOpen ? "LINK SENT" : s.paymentStatus === "failed" ? "FAILED" : "UNPAID"}
         </Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
@@ -354,6 +360,39 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
         {s.notes ? ` · ${s.notes}` : ""}
         {member !== null ? ` · ${pounds(defaultSessionPrice(s.kind, member))}${member ? " · member price" : ""}` : ""}
       </Text>
+      {s.kind === "one_to_one" && s.oneOff && (
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6 }}>
+          {linkOpen
+            ? "The owner has opened Pay by bank and hasn't paid yet. It shows as paid by bank once they do."
+            : s.payByBank === "failed"
+              ? "Their bank payment didn't go through. They can try again in the app."
+              : "The owner can pay this by bank in the app."}
+        </Text>
+      )}
+      {linkOpen ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
+          <SmallButton
+            disabled={locked}
+            label="Cancel link"
+            tone={colors.muted}
+            busy={busy === "cancel-link"}
+            onPress={() =>
+              Alert.alert("Cancel the bank payment link?", `${s.ownerName ?? "The owner"} won't be able to pay with it. You can then charge, mark paid or waive this session.`, [
+                { text: "Keep it", style: "cancel" },
+                {
+                  text: "Cancel link",
+                  style: "destructive",
+                  onPress: () =>
+                    run("cancel-link", async () => {
+                      await cancelPayByBank(s.id);
+                      return "Link cancelled.";
+                    }),
+                },
+              ])
+            }
+          />
+        </View>
+      ) : (
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
         <View style={{ flexDirection: "row", alignItems: "center", height: 40, borderWidth: 1, borderColor: colors.border, borderRadius: 20, paddingHorizontal: 12 }}>
           <Text style={{ color: colors.foreground, fontSize: 15 }}>£</Text>
@@ -407,6 +446,7 @@ export function UnpaidCard({ session: s, onChanged }: { session: UnpaidSession; 
           }
         />
       </View>
+      )}
     </View>
   );
 }

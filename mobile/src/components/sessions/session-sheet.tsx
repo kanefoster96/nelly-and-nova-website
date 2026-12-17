@@ -8,8 +8,10 @@ import { Pressable } from "@/components/pressable";
 import { PrimaryButton } from "@/components/ui";
 import {
   bookOneToOne,
+  canPayByBank,
   cancelSessions,
   createRequest,
+  defaultSessionPrice,
   getAvailability,
   getOneToOneSlots,
   longDate,
@@ -32,6 +34,7 @@ import { useInFlight } from "@/lib/use-in-flight";
 import { colors, GLASS_BORDER } from "@/theme";
 
 import { DateGrid, WeekdayPicker } from "./date-grid";
+import { PayByBankButton } from "./pay-by-bank-button";
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
@@ -194,6 +197,9 @@ export function SessionSheet({
   const [placementId, setPlacementId] = useState<string | null>(null);
   const [switchWhen, setSwitchWhen] = useState<"week" | "permanent">("permanent");
   const [moveFrom, setMoveFrom] = useState<DogSession | null>(null);
+  // A 1-1 just booked: "Pay now by bank" before closing.
+  const [booked, setBooked] = useState<{ id: string; amountPence: number; member: boolean; message: string } | null>(null);
+  const [payNote, setPayNote] = useState<string | null>(null);
 
   const upcoming = useMemo(() => sessions.filter((s) => !s.cancelled && s.date > today), [sessions, today]);
 
@@ -216,6 +222,8 @@ export function SessionSheet({
     setPlacementId(session?.placementId ?? placements[0]?.id ?? null);
     setSwitchWhen(session?.placementId ? "week" : "permanent");
     setMoveFrom(session?.placementId && !session.cancelled ? session : null);
+    setBooked(null);
+    setPayNote(null);
     let live = true;
     getAvailability(tomorrow, plusDays(tomorrow, 7 * 8))
       .then((a) => live && setAvailability(a))
@@ -279,10 +287,25 @@ export function SessionSheet({
   function submitOneOff() {
     if (service === "one_to_one") {
       if (!slot) return Alert.alert("Pick a time");
-      return run(async () => {
-        const r = await bookOneToOne(dog.id, slot.date, slot.time, note);
-        const label = ONE_TO_ONE_SLOTS.find((s) => s.time === slot.time)?.label ?? slot.time;
-        return `Booked! ${dog.name}'s 1-1 is on ${longDate(slot.date)}, ${label}. ${pounds(r.amountPence)}${r.member ? " (member price)" : ""}, taken by Direct Debit.`;
+      // Booked straight away; the sheet then offers "Pay now by bank".
+      return guard(async () => {
+        setBusy(true);
+        try {
+          const r = await bookOneToOne(dog.id, slot.date, slot.time, note);
+          const label = ONE_TO_ONE_SLOTS.find((s) => s.time === slot.time)?.label ?? slot.time;
+          hapticSuccess();
+          setBooked({
+            id: r.id,
+            amountPence: r.amountPence,
+            member: r.member,
+            message: `Booked! ${dog.name}'s 1-1 is on ${longDate(slot.date)}, ${label}. ${pounds(r.amountPence)}${r.member ? " (member price)" : ""}. You can pay by bank from your Schedule.`,
+          });
+        } catch (err) {
+          hapticError();
+          Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+        } finally {
+          setBusy(false);
+        }
       });
     }
     if (!date[0]) return Alert.alert("Pick a day");
@@ -317,8 +340,12 @@ export function SessionSheet({
     });
   }
 
-  const title =
-    mode === "menu"
+  // Closing after booking a 1-1 still reloads the schedule.
+  const close = () => (booked ? onDone(booked.message) : onClose());
+
+  const title = booked
+    ? "1-1 booked"
+    : mode === "menu"
       ? session
         ? longDate(session.date)
         : `${dog.name}'s sessions`
@@ -335,10 +362,10 @@ export function SessionSheet({
   const placementSessions = upcoming.filter((s) => s.placementId === placementId);
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
-          {mode !== "menu" && initialMode === "menu" ? (
+          {!booked && mode !== "menu" && initialMode === "menu" ? (
             <GlassButton onPress={() => setMode("menu")} accessibilityRole="button" accessibilityLabel="Back">
               <Ionicons name="chevron-back" size={22} color={colors.foreground} />
             </GlassButton>
@@ -346,7 +373,7 @@ export function SessionSheet({
           <Text style={{ flex: 1, color: colors.foreground, fontSize: 22, fontWeight: "800" }} numberOfLines={1}>
             {title}
           </Text>
-          <GlassButton onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+          <GlassButton onPress={close} accessibilityRole="button" accessibilityLabel="Close">
             <Ionicons name="close" size={22} color={colors.foreground} />
           </GlassButton>
         </View>
@@ -356,13 +383,49 @@ export function SessionSheet({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 32 }}
         >
-          {mode === "menu" && (
+          {booked && (
+            <View style={{ gap: 14 }}>
+              <Text style={{ color: colors.foreground, fontSize: 16, lineHeight: 23 }}>{booked.message.replace(" You can pay by bank from your Schedule.", "")}</Text>
+              <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
+                Pay now by bank: you approve it in your banking app and it&apos;s done in moments. No card needed. Or pay later from your Schedule.
+              </Text>
+              <PayByBankButton
+                bookingId={booked.id}
+                amountPence={booked.amountPence}
+                member={booked.member}
+                onChanged={(status, message) => {
+                  if (status === "paid" || status === "pending") onDone(message ?? booked.message);
+                  else setPayNote(message);
+                }}
+              />
+              {payNote && <Text style={{ color: colors.muted, fontSize: 13 }}>{payNote}</Text>}
+              <Pressable onPress={() => onDone(booked.message)} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 12 }}>
+                <Text style={{ color: colors.muted, fontSize: 15, fontWeight: "600" }}>Pay later</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {!booked && mode === "menu" && (
             <View style={{ gap: 10 }}>
               {session && (
                 <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 6 }}>
                   {sessionLabel(session)}
                   {session.cancelled ? " · Cancelled" : ""}
                 </Text>
+              )}
+              {session && canPayByBank(session) && (
+                <View style={{ marginBottom: 6 }}>
+                  <PayByBankButton
+                    bookingId={session.bookingId!}
+                    amountPence={session.amountPence}
+                    member={session.amountPence === defaultSessionPrice("one_to_one", true)}
+                    onChanged={(status, message) => {
+                      if (status === "paid" || status === "pending") onDone(message ?? "Thank you!");
+                      else setPayNote(message);
+                    }}
+                  />
+                  {payNote && <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>{payNote}</Text>}
+                </View>
               )}
               {(!session || (!session.cancelled && session.date > today)) && (
                 <OptionPill icon="close-circle-outline" label={session ? "Cancel this session" : "Cancel a session or a holiday"} hint="No refund · lets us know not to collect" onPress={() => setMode("cancel")} />
@@ -427,7 +490,7 @@ export function SessionSheet({
             </View>
           )}
 
-          {mode === "cancel" && (
+          {!booked && mode === "cancel" && (
             <View>
               <View style={{ borderRadius: 14, borderWidth: 1, borderColor: "rgba(245,158,11,0.4)", backgroundColor: "rgba(245,158,11,0.08)", padding: 14 }}>
                 <Text style={{ color: colors.foreground, fontSize: 14, lineHeight: 20 }}>
@@ -497,7 +560,7 @@ export function SessionSheet({
             </View>
           )}
 
-          {mode === "one_off" && (
+          {!booked && mode === "one_off" && (
             <View>
               <Toggle
                 value={service}
@@ -513,7 +576,7 @@ export function SessionSheet({
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
                 {service === "full_day"
                   ? "We'll take this by Direct Debit once we've confirmed your session."
-                  : "Pick a free time and it's booked straight away. We take it by Direct Debit."}
+                  : "Pick a free time and it's booked straight away. Then pay securely by bank, now or later."}
               </Text>
               {service === "one_to_one" ? (
                 <>
@@ -534,7 +597,7 @@ export function SessionSheet({
             </View>
           )}
 
-          {mode === "add_regular" && (
+          {!booked && mode === "add_regular" && (
             <View>
               <Label>Which day?</Label>
               <WeekdayPicker value={day} onChange={setDay} availability={availability} />
@@ -556,7 +619,7 @@ export function SessionSheet({
             </View>
           )}
 
-          {mode === "switch" && (
+          {!booked && mode === "switch" && (
             <View>
               {placements.length === 0 ? (
                 <Text style={{ color: colors.muted, fontSize: 14 }}>{dog.name} doesn&apos;t have a regular day yet.</Text>

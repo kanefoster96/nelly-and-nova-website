@@ -13,7 +13,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * the booking (a 1-1 membership's sessions are £90), else the session price
  * (lib/sessions/prices.ts) for that kind of membership. Uses only a mandate this site saved in
  * payment_mandates for that account. The booking goes to "pending" with
- * the GoCardless payment id; the webhook marks it paid or failed.
+ * the GoCardless payment id; the webhook marks it paid or failed. Refused
+ * while the owner has a pay by bank link open, or has paid by bank.
  * Signed in by cookie (website) or a Bearer token (the app). Trainers only.
  */
 export async function POST(request: Request) {
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
   const { data: booking, error } = await supabase
     .from("bookings")
-    .select("id, kind, on_date, account_id, dog_id, cancelled_at, payment_status, amount_pence, gc_payment_id, charged_at, dogs(name)")
+    .select("id, kind, on_date, account_id, dog_id, cancelled_at, payment_status, amount_pence, gc_payment_id, charged_at, pay_by_bank_status, dogs(name)")
     .eq("id", bookingId)
     .maybeSingle();
   if (error || !booking) return Response.json({ error: "Session not found." }, { status: 404 });
@@ -37,6 +38,11 @@ export async function POST(request: Request) {
     return Response.json({ error: booking.payment_status === "paid" ? "That session is already paid." : "A payment for that session is already on its way." }, { status: 409 });
   }
   if (booking.payment_status === "waived") return Response.json({ error: "That session was waived." }, { status: 409 });
+  // Pay by bank (app/api/sessions/pay-by-bank): never both for one session.
+  if (booking.pay_by_bank_status === "open") {
+    return Response.json({ error: "The owner has a pay by bank link open for this session. Cancel the link first to charge it by Direct Debit." }, { status: 409 });
+  }
+  if (booking.pay_by_bank_status === "fulfilled") return Response.json({ error: "That session has been paid by bank." }, { status: 409 });
   // A GoCardless payment already taken for it: only a failed one may be retried.
   if (booking.gc_payment_id && booking.payment_status !== "failed") {
     return Response.json({ error: "A payment for that session is already on its way." }, { status: 409 });
@@ -81,6 +87,7 @@ export async function POST(request: Request) {
     .update({ payment_status: "pending", charged_at: claimedAt })
     .eq("id", bookingId)
     .or("payment_status.is.null,payment_status.in.(unpaid,failed)")
+    .in("pay_by_bank_status", ["none", "cancelled", "failed"])
     .select("id");
   if (claimError) return Response.json({ error: "Couldn't charge that session. Please try again." }, { status: 500 });
   if (!claimed?.length) return Response.json({ error: "A payment for that session is already on its way." }, { status: 409 });
@@ -98,7 +105,7 @@ export async function POST(request: Request) {
     });
     const { error: saveError } = await supabase
       .from("bookings")
-      .update({ payment_status: "pending", gc_payment_id: payment.id, amount_pence: amountPence, charged_at: claimedAt })
+      .update({ payment_status: "pending", gc_payment_id: payment.id, amount_pence: amountPence, charged_at: claimedAt, payment_method: "direct_debit" })
       .eq("id", bookingId);
     if (saveError) console.error("sessions/charge: saved payment but not the booking", payment.id, saveError.message);
     return Response.json({ ok: true, paymentId: payment.id, amountPence, chargeDate: payment.charge_date ?? null });

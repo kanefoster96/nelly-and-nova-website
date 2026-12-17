@@ -317,7 +317,14 @@ export default function DogScreen() {
               </Pressable>
               {s.cancelled && <Tag label="Cancelled" />}
               {!s.cancelled && s.kind !== "full_day" && <Tag label={s.kind === "one_to_one" ? "1-1" : "One-off"} tone={s.kind === "one_to_one" ? KIND_COLOR.one_to_one : KIND_COLOR.full_day_one_off} />}
-              {(s.paymentStatus === "unpaid" || s.paymentStatus === "failed") && <Tag label="Unpaid" tone={colors.warning} />}
+              {!s.cancelled && s.payByBank === "open" && (s.paymentStatus === "unpaid" || s.paymentStatus === "failed") ? (
+                <Tag label="Link sent" />
+              ) : (
+                (s.paymentStatus === "unpaid" || s.paymentStatus === "failed") && <Tag label="Unpaid" tone={colors.warning} />
+              )}
+              {!s.cancelled && s.payByBank === "fulfilled" && (s.paymentStatus === "paid" || s.paymentStatus === "pending") && (
+                <Tag label={s.paymentStatus === "paid" ? "Paid by bank" : "Bank payment pending"} />
+              )}
             </View>
           ))}
           {dog.owner && (

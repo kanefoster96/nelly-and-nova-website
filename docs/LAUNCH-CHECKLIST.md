@@ -22,10 +22,8 @@ Tick each box when it's done. Order matters: section 1 first, the domain move la
   - Until this is done, every email only reaches charlotte@nellyandnova.co.uk, including app log-in links, request confirmations and reminders.
   - Resend → Domains → Add domain `nellyandnova.co.uk` (region Ireland) → add the DNS records it shows **in Wix for now** → Verify.
   - Then change `CONTACT_FROM_EMAIL` in Vercel to `Nelly & Nova <hello@nellyandnova.co.uk>` and redeploy.
-- [ ] **GoCardless webhook.**
-  - Without it, Direct Debit and payment statuses never update on their own.
-  - GoCardless → Developers → Webhook endpoints → Create, URL `https://nelly-and-nova-website.vercel.app/api/webhooks/gocardless`.
-  - Copy the secret into Vercel as `GOCARDLESS_WEBHOOK_SECRET` (Production, Sensitive) → redeploy.
+- [x] **GoCardless webhook.** Endpoint `WE00002F0D2WMD` posts to `https://nelly-and-nova-website.vercel.app/api/webhooks/gocardless`; `GOCARDLESS_WEBHOOK_SECRET` is in Vercel (Production and Preview). Instant Bank Pay is switched on for the account.
+- [ ] **Apply `supabase/migrations/20261218000000_pay_by_bank.sql`** (Pay by bank and webhook retries), then run `docs/tests/pay_by_bank_test.sql` in the SQL Editor ("All pay_by_bank checks passed"; it rolls itself back). Apply it **before** deploying the branch: the Charge button and the webhook read its new columns.
 - [ ] **Supabase Authentication settings:**
   - **Emails → SMTP:** host `smtp.resend.com`, port 465, user `resend`, password = the Resend API key, sender `hello@nellyandnova.co.uk`, name `Nelly & Nova` (after Resend is verified).
   - **URL Configuration:** Site URL and Redirect URLs include `https://nelly-and-nova-website.vercel.app/auth/confirm`.
@@ -39,8 +37,25 @@ Tick each box when it's done. Order matters: section 1 first, the domain move la
 - [ ] `GOOGLE_PLACES_API_KEY` in Vercel: real Google reviews on the homepage and a working "Leave a review" link (sample reviews show until then; hide them if it isn't done).
 - [ ] Real photos for the homepage cards (`config/media.ts`).
 - [ ] Add `sitemap.xml` and `robots.txt` (both missing; Claude can add them).
-- [ ] GoCardless webhook hardening: if handling an event fails, a resend is currently skipped (Claude can fix this with one small database function).
+- [x] GoCardless webhook hardening: an event is claimed, marked done only once handled, and marked failed (with a 500 reply) otherwise, so GoCardless's resend handles it again; done events are skipped. In the 18 Dec migration above.
 - [ ] Check the Vercel plan allows the 3 daily crons (register reminders 9am, request reminders 8am, evening reminders 6pm UTC).
+
+## Pay by bank for one-off 1-1s (how it works)
+
+Full Day and Online memberships, and a 1-1 membership's sessions, stay on Direct Debit (the trainer's Charge). A 1-1 booked on its own (£120, or £90 at the member price) is paid by bank with GoCardless Instant Bank Pay:
+
+1. The owner books a 1-1 slot in the app. The sheet then shows **Pay now by bank** with the amount (or **Pay later**). The button stays on the session in Schedule and Profile (and on the website's Upcoming sessions) until it's paid.
+2. Tapping it asks the website (`/api/sessions/pay-by-bank`) for GoCardless's secure page. The database locks the booking first, so a double tap, a second phone or a retry never makes a second payment request; an open request is reused. The amount always comes from the booking, never the phone.
+3. The owner picks their bank and approves the payment in their banking app. GoCardless sends them to `/pay-by-bank/done`, which checks with GoCardless straight away and hands back to the app.
+4. The booking goes **Payment pending**, then **Paid** when GoCardless confirms it (the webhook). Trainers get "💷 1-1 paid: <dog>". If it fails, the owner is told and can try again.
+5. Trainers: the unpaid card shows **LINK SENT** while the owner has a link open. Charge, Mark paid and Waive wait until it's paid or the trainer taps **Cancel link** (so nobody can pay twice). A session charged by Direct Debit can't be paid by bank, and the other way round.
+
+**First real one (check these):**
+- [ ] Book a 1-1 with a real owner account and tap Pay now by bank: GoCardless's page shows "Nelly & Nova", the right amount and "1-1 Training, <dog> <date>".
+- [ ] After paying, the app shows Payment pending or Paid within a minute, and trainers get the 💷 notification.
+- [ ] In GoCardless the payment shows under Payments with metadata `source: nelly-and-nova-website` and the booking id.
+- [ ] In Supabase the booking has `pay_by_bank_status = fulfilled`, `payment_method = pay_by_bank` and the `PM...` id. Developers → Events in GoCardless show the webhook answered 204.
+- [ ] Close GoCardless's page without paying once: the app says nothing was paid and the button is still there.
 
 ## 3. Moving nellyandnova.co.uk from Wix (do last)
 

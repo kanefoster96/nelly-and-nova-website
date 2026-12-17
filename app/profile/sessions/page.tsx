@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { UpcomingSessions } from "@/components/profile/UpcomingSessions";
+import { OneToOnePayments } from "@/components/profile/OneToOnePayments";
 import { getDogProfile } from "@/lib/reports/data";
 import { getWeekSchedule } from "@/lib/schedule/data";
 
@@ -34,6 +35,7 @@ export default async function SessionsPage() {
               Upcoming sessions
             </h1>
             <div className="mt-6">
+              <OneToOnePayments todayISO={todayISO} />
               {profile.plan ? (
                 <UpcomingSessions
                   todayISO={todayISO}

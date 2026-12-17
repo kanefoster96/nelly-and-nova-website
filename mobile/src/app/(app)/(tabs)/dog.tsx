@@ -14,6 +14,7 @@ import { PageTitle } from "@/components/page-title";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
 import { RequestCard } from "@/components/sessions/request-card";
+import { PayByBankButton } from "@/components/sessions/pay-by-bank-button";
 import { OptionPill, SessionSheet, type SheetMode } from "@/components/sessions/session-sheet";
 import { CARD, LoadingState, Tag } from "@/components/ui";
 import { ageFrom, getHomeworkDays, getMyDogDetails, getTrainerHighlights, type DogDetails } from "@/data/dog-profile";
@@ -21,11 +22,15 @@ import { formatDate } from "@/data/inbox";
 import { getMyMemberships, membershipPrice, membershipSchedule, SERVICE_LABEL, type Membership, type MyMemberships } from "@/data/memberships";
 import { getDogProgress, getReportCards, HOMEWORK_TARGET_DAYS, type DogProgress, type ReportCard } from "@/data/reports";
 import {
+  canPayByBank,
+  clockTime,
+  defaultSessionPrice,
   getDogSessions,
   getPlacements,
   hasMembership,
   listRequests,
   longDate,
+  oneToOnePaymentWord,
   plural,
   plusDays,
   sessionLabel,
@@ -282,6 +287,15 @@ function DogPageView({
   const age = ageFrom(dog.dateOfBirth);
   const attended = sessions.filter((s) => !s.cancelled && s.date < today).length;
   const next = sessions.find((s) => !s.cancelled && s.date >= today) ?? null;
+  // One-off 1-1s to pay, on their way, or paid and still to come.
+  const payments = sessions.filter(
+    (s) =>
+      s.kind === "one_to_one" &&
+      s.oneOff &&
+      !!s.bookingId &&
+      !s.cancelled &&
+      (s.paymentStatus === "unpaid" || s.paymentStatus === "failed" || s.paymentStatus === "pending" || (s.paymentStatus === "paid" && s.date >= today)),
+  );
   const openRequests = requests.filter((r) => r.status === "pending" || r.status === "offered");
   const shown = [...openRequests, ...requests.filter((r) => r.status !== "pending" && r.status !== "offered")].slice(0, 5);
   let i = 0;
@@ -339,6 +353,31 @@ function DogPageView({
             <Text style={BOX_LABEL}>{next.date === today ? "Today's session" : "Next session"}</Text>
             <Text style={{ color: colors.foreground, fontSize: 16, fontWeight: "600", marginTop: 4 }}>{longDate(next.date)}</Text>
             <Text style={{ color: colors.muted, fontSize: 14, marginTop: 2 }}>{sessionLabel(next)}</Text>
+          </View>
+        )}
+
+        {payments.length > 0 && (
+          <View style={[BOX, { gap: 14 }]}>
+            <Text style={BOX_LABEL}>1-1 payments</Text>
+            {payments.map((s) => (
+              <View key={s.bookingId} style={{ gap: 10 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "600", flex: 1 }}>
+                    {longDate(s.date)}
+                    {s.startTime ? `, ${clockTime(s.startTime)}` : ""}
+                  </Text>
+                  <Text style={{ color: canPayByBank(s) ? colors.foreground : colors.muted, fontSize: 13, fontWeight: canPayByBank(s) ? "700" : "500" }}>{oneToOnePaymentWord(s)}</Text>
+                </View>
+                {canPayByBank(s) && (
+                  <PayByBankButton
+                    bookingId={s.bookingId!}
+                    amountPence={s.amountPence}
+                    member={s.amountPence === defaultSessionPrice("one_to_one", true)}
+                    onChanged={(_status, message) => onChanged(message ?? undefined)}
+                  />
+                )}
+              </View>
+            ))}
           </View>
         )}
 
