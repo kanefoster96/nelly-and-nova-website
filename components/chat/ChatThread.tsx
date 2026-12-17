@@ -185,7 +185,9 @@ function AttachmentContent({
       <div className="flex h-32 w-48 items-center justify-center rounded-lg bg-white/5 text-xs text-paper-dim">
         {message.attachmentUrl === null
           ? message.attachmentPath.startsWith(HOMEWORK_VIDEO_PREFIX)
-            ? "Video removed, homework completed"
+            ? message.card?.kind === "checkin"
+              ? "Video removed after 90 days"
+              : "Video removed, homework completed"
             : "Couldn't load this file"
           : "Loading…"}
       </div>

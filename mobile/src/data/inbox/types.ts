@@ -41,8 +41,10 @@ export type Attachment = {
   type: "image" | "video" | "file";
   /** A signed URL for a sent file, or the local file:// URI while sending. */
   url: string;
-  /** A homework video ("homework-videos/…") deleted once the homework was completed. */
+  /** A homework or check-in video ("homework-videos/…") that has been deleted. */
   removed?: boolean;
+  /** What to show in its place. */
+  removedNote?: string;
   /** Set when picking a file to send (used for the upload). */
   mimeType?: string;
 };

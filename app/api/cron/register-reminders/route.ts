@@ -4,6 +4,7 @@ import { registerReminder } from "@/lib/email/templates";
 import { notifyAccount } from "@/lib/notifications/send";
 import { sweepCompletedHomeworkVideos } from "@/lib/homework/cleanup";
 import { sweepOldDayPhotos } from "@/lib/day-photos/cleanup";
+import { sweepOldCheckinVideos } from "@/lib/online/checkin-cleanup";
 
 /**
  * Daily (vercel.json): owners in onboarding whose first session is coming up
@@ -15,7 +16,8 @@ import { sweepOldDayPhotos } from "@/lib/day-photos/cleanup";
  * Also the daily safety sweep for homework videos: any homework that's
  * complete (3 of 3) but still has videos (the app's own clean-up call
  * didn't happen) has them deleted (lib/homework/cleanup.ts). And photos
- * from a dog's day older than 90 days are deleted (lib/day-photos/cleanup.ts).
+ * from a dog's day older than 90 days are deleted (lib/day-photos/cleanup.ts),
+ * and so are Online Training check-in videos (lib/online/checkin-cleanup.ts).
  */
 const REMIND_AT = [7, 3, 1];
 
@@ -41,6 +43,10 @@ export async function GET(request: Request) {
   });
   const photosRemoved = await sweepOldDayPhotos(admin).catch((err) => {
     console.error("register-reminders: day photo sweep failed", err);
+    return 0;
+  });
+  const checkinVideosRemoved = await sweepOldCheckinVideos(admin).catch((err) => {
+    console.error("register-reminders: check-in video sweep failed", err);
     return 0;
   });
   const today = londonToday();
@@ -98,5 +104,5 @@ export async function GET(request: Request) {
     // Nothing reached them: give the claim back so tomorrow's run tries again.
     else await admin.from("enquiries").update({ register_reminders_sent: already }).eq("id", e.id);
   }
-  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved });
+  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved });
 }

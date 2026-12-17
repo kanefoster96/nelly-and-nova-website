@@ -101,6 +101,8 @@ export async function toMessages(rows: MessageRow[]): Promise<Message[]> {
               name: r.attachment_name ?? "File",
               url: urls[r.attachment_path] ?? "",
               removed: r.attachment_path.startsWith(HOMEWORK_VIDEO_PREFIX) && !urls[r.attachment_path],
+              // Check-in videos go after 90 days; homework videos once the homework is complete.
+              removedNote: r.kind === "checkin" ? "Video removed after 90 days" : "Video removed, homework completed",
             }
           : undefined,
       card: toCard(r.kind, r.meta),

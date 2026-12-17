@@ -224,7 +224,7 @@ export default function CheckinScreen() {
                       <BigButton icon="images-outline" label="Choose" variant="outline" onPress={() => pick("library")} style={{ flex: 1, minHeight: 44 }} />
                     </View>
                   )}
-                  <Text style={{ color: colors.muted, fontSize: 12 }}>A short video (up to 30 seconds) if you&apos;d like us to see something.</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12 }}>A short video (up to 30 seconds) if you&apos;d like us to see something. Videos are kept for 90 days, then deleted.</Text>
                 </View>
 
                 <BigButton
