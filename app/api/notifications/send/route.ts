@@ -50,6 +50,6 @@ export async function POST(request: Request) {
     kind: "announcement",
     sentByName: BUSINESS_SENDER,
   });
-  if (result.error) return Response.json({ error: "Couldn't send that — please try again." }, { status: 500 });
+  if (result.error) return Response.json({ error: "Couldn't send that. Please try again." }, { status: 500 });
   return Response.json({ ok: true, sent: result.saved, pushed: result.pushed });
 }

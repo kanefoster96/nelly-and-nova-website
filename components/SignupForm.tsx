@@ -76,6 +76,7 @@ export function SignupForm() {
   const score = passwordScore(password);
 
   async function create() {
+    if (status === "submitting") return;
     const e: Record<string, string> = {};
     if (!firstName.trim()) e.firstName = "Please enter your first name.";
     if (!EMAIL_RE.test(email.trim())) e.email = "Enter a valid email address.";
@@ -161,7 +162,7 @@ export function SignupForm() {
         <p className="mx-auto mt-3 max-w-sm text-paper/75">
           Your account is ready.{" "}
           {dogs.length ? `${dogs.map((d) => d.name).join(" & ")} ${dogs.length > 1 ? "are" : "is"} on it already. ` : "Add your dog from your profile, "}
-          and complete your consent &amp; waiver whenever you like — it all saves as you go.
+          and complete your consent &amp; waiver whenever you like. It all saves as you go.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           {next ? (
@@ -198,7 +199,7 @@ export function SignupForm() {
       <div>
         <AvatarUpload value={photo} onSelect={setPhoto} size={96} />
         <p className="mt-2 text-center text-sm text-paper-dim">
-          {photo ? "Looking good — that's your account picture." : "Add a photo of your dog (optional)"}
+          {photo ? "Looking good! That's your account picture." : "Add a photo of your dog (optional)"}
         </p>
       </div>
 

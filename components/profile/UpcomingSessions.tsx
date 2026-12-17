@@ -89,7 +89,7 @@ export function UpcomingSessions({
       return false;
     }
     if (spaceOnDate(toDate, merged, reschedules, true) > 0) return true;
-    setFullNote("Sorry — that day just filled up. Please pick another.");
+    setFullNote("Sorry, that day just filled up. Please pick another.");
     window.setTimeout(() => setFullNote(null), 4000);
     setOpenDate(null);
     setBookingExtra(false);
@@ -100,7 +100,7 @@ export function UpcomingSessions({
   const notHoliday = (iso: string) => holidayCoveringDate(holidays, iso) != null;
 
   async function acceptWithConfirm(r: RescheduleRequest) {
-    const price = r.kind === "extra" ? extraSessionPrice(r.service ?? "") : 0;
+    const price = r.kind === "extra" ? extraSessionPrice(r.service ?? "", true) : 0;
     const ok = await confirm({
       title: "Accept this date?",
       message: (
@@ -136,12 +136,12 @@ export function UpcomingSessions({
   return (
     <>
       <p className="text-sm text-paper/70">
-        {plan.service} · {plan.day} — your sessions for the next month. Can&apos;t
+        {plan.service} · {plan.day}: your sessions for the next month. Can&apos;t
         make one? Request a swap to another available day.
       </p>
       <p className="mt-2 rounded-xl bg-white/[0.03] px-4 py-2.5 text-xs text-paper-dim ring-1 ring-white/5">
         {describeChargeSchedule(plan.dayId, plan.cadence)} Rescheduling a session
-        doesn&apos;t change this — only extra sessions are charged separately.
+        doesn&apos;t change this. Only extra sessions are charged separately.
       </p>
 
       <button
@@ -211,7 +211,7 @@ export function UpcomingSessions({
                     {formatSessionDate(s.date)}
                   </p>
                   <p className="mt-0.5 text-xs text-paper-dim">
-                    No session — we&apos;re closed ({formatRange(holiday)})
+                    No session, we&apos;re closed ({formatRange(holiday)})
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-paper-dim">
@@ -293,7 +293,7 @@ export function UpcomingSessions({
               message: (
                 <>
                   Move your session from <b className="text-paper">{formatSessionDate(openSession.date)}</b> to{" "}
-                  <b className="text-paper">{formatSessionDate(toDate)}</b>? We&apos;ll confirm it with you — your
+                  <b className="text-paper">{formatSessionDate(toDate)}</b>? We&apos;ll confirm it with you, and your
                   regular payment doesn&apos;t change.
                 </>
               ),
@@ -318,7 +318,7 @@ export function UpcomingSessions({
           onSubmit={async (service, toDay) => {
             const toDate = nextDateForDay(today, toDay);
             if (!guard(toDate)) return;
-            const price = extraSessionPrice(service);
+            const price = extraSessionPrice(service, true);
             const ok = await confirm({
               title: "Book this extra session?",
               message: (

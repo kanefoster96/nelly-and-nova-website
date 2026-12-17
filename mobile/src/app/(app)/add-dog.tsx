@@ -34,6 +34,7 @@ import { firstName } from "@/lib/contact";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 type Mode = "dog" | "one_to_one" | "meet_greet";
 type Plan = "one_off" | "weekly" | "alternating";
@@ -135,6 +136,8 @@ export default function AddDogScreen() {
   const [notify, setNotify] = useState(true);
   const [emailThem, setEmailThem] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Booked once: a second tap while it saves never books (or tells the owner) twice.
+  const guard = useInFlight();
 
   // Straight to choosing who, once the page has slid in (a sheet can't open mid-push on iOS).
   useEffect(() => {
@@ -192,7 +195,11 @@ export default function AddDogScreen() {
     return accountId ? " The notification didn't go, so let them know yourself." : " They don't have the app yet, so it'll show once they sign up.";
   }
 
-  async function save() {
+  function save() {
+    return guard(() => saveOnce());
+  }
+
+  async function saveOnce() {
     if (saving) return;
     setSaving(true);
     try {
@@ -236,7 +243,7 @@ export default function AddDogScreen() {
         hapticSuccess();
         const sentBy = [result.emailed ? "by email" : null, result.messaged ? "in their chat" : null].filter(Boolean).join(" and ");
         Alert.alert(
-          "Link sent — their place is held",
+          "Link sent, their place is held",
           `${sentBy ? `${picked.request.name} has the join link ${sentBy}.` : `The link didn't go out automatically${result.joinUrl ? `: send them ${result.joinUrl}` : ""}.`} Their ${pluralDay(weekday!)} place is held from ${formatShortDay(date)}${plan === "alternating" ? ", every other week" : ""}, and ${picked.request.dogNames || "their dog"} fills in once they register.`,
           [{ text: "Done", onPress: () => router.back() }],
         );

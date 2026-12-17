@@ -44,9 +44,17 @@ export async function registerToken(userId: string): Promise<void> {
   await supabase.from("profiles").update({ push_token: token }).eq("id", userId);
 }
 
+// Each tapped notification opens once: the launch one is read again whenever
+// the signed-in part of the app mounts (after signing out and in, say).
+const opened = new Set<string>();
+
 function openFromNotification(response: Notifications.NotificationResponse | null) {
-  const path = response?.notification.request.content.data?.path;
-  if (typeof path === "string" && path.startsWith("/")) router.push(path as never);
+  if (!response) return;
+  const id = response.notification.request.identifier;
+  if (opened.has(id)) return;
+  opened.add(id);
+  const path = response.notification.request.content.data?.path;
+  if (typeof path === "string" && path.startsWith("/") && !path.startsWith("//")) router.push(path as never);
 }
 
 /** Call once, inside the signed-in part of the app. */

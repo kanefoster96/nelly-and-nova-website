@@ -572,9 +572,19 @@ export async function chargeSession(bookingId: string, amountPence: number): Pro
   return body.amountPence ?? amountPence;
 }
 
+/**
+ * Mark paid / Waive: only while it's still to pay (unpaid or failed), never
+ * over a Direct Debit payment already on its way or one that's gone through.
+ */
 export async function setPaymentStatus(bookingId: string, status: "paid" | "waived" | "unpaid"): Promise<void> {
-  const { error } = await supabase.from("bookings").update({ payment_status: status }).eq("id", bookingId);
+  const { data, error } = await supabase
+    .from("bookings")
+    .update({ payment_status: status })
+    .eq("id", bookingId)
+    .in("payment_status", ["unpaid", "failed"])
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That session has already been charged, paid or waived. The list has been refreshed.");
 }
 
 // ---------------------------------------------------------------------------
@@ -582,8 +592,8 @@ export async function setPaymentStatus(bookingId: string, status: "paid" | "waiv
 // ---------------------------------------------------------------------------
 
 export const ONE_TO_ONE_SLOTS = [
-  { time: "12:00", label: "12–1pm" },
-  { time: "13:00", label: "1–2pm" },
+  { time: "12:00", label: "12 to 1pm" },
+  { time: "13:00", label: "1 to 2pm" },
 ] as const;
 export type SlotTime = (typeof ONE_TO_ONE_SLOTS)[number]["time"];
 export const slotLabel = (time: string | null | undefined): string => ONE_TO_ONE_SLOTS.find((s) => time?.startsWith(s.time))?.label ?? clockTime(time);

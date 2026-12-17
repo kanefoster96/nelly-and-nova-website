@@ -237,7 +237,7 @@ export async function createDog(patch: DogPatch & { name: string }): Promise<Dog
 async function fileBytes(file: PickedFile): Promise<ArrayBuffer> {
   const res = await fetch(file.uri);
   const bytes = await res.arrayBuffer();
-  if (bytes.byteLength > MAX_BYTES) throw new Error("That file is over 10 MB — please choose a smaller one.");
+  if (bytes.byteLength > MAX_BYTES) throw new Error("That file is over 10 MB. Please choose a smaller one.");
   return bytes;
 }
 
@@ -284,7 +284,7 @@ export async function uploadDocument(
 ): Promise<{ path: string; fileName: string; contentType: string }> {
   const owner = await currentUserId();
   const bytes = "bytes" in file ? file.bytes : await fileBytes(file);
-  if (bytes.byteLength > MAX_BYTES) throw new Error("That file is over 10 MB — please choose a smaller one.");
+  if (bytes.byteLength > MAX_BYTES) throw new Error("That file is over 10 MB. Please choose a smaller one.");
   const fileName = file.name || `${opts.kind}.bin`;
   const contentType = file.mimeType || "application/octet-stream";
   const path = `${owner}/${opts.dogId ?? "pending"}/${Date.now()}-${slug(fileName)}`;

@@ -21,7 +21,7 @@ export type DeleteAccountResult = { success: true } | { success: false; error: s
 export async function deleteAccountFor(admin: Admin, userId: string): Promise<DeleteAccountResult> {
   const { data: profile } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
   if (profile?.role === "admin") {
-    return { success: false, error: "Trainer accounts can't be deleted from here — please ask Charlotte to remove your access." };
+    return { success: false, error: "Trainer accounts can't be deleted from here. Please ask Charlotte to remove your access." };
   }
 
   const { data: mandates } = await admin
@@ -32,20 +32,20 @@ export async function deleteAccountFor(admin: Admin, userId: string): Promise<De
   for (const m of mandates ?? []) {
     if (["cancelled", "failed", "expired", "consumed"].includes(m.status as string)) continue;
     if (!gocardlessConfigured()) {
-      return { success: false, error: "We couldn't cancel your Direct Debit just now — please contact us so nothing keeps collecting." };
+      return { success: false, error: "We couldn't cancel your Direct Debit just now. Please contact us so nothing keeps collecting." };
     }
     try {
       await cancelMandate(m.mandate_id as string);
     } catch (err) {
       console.error("deleteAccountFor: Direct Debit cancel failed", err);
-      return { success: false, error: "We couldn't cancel your Direct Debit — please contact us so nothing keeps collecting." };
+      return { success: false, error: "We couldn't cancel your Direct Debit. Please contact us so nothing keeps collecting." };
     }
   }
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) {
     console.error("deleteAccountFor: delete failed", error);
-    return { success: false, error: "We couldn't close the account — please try again, or contact us." };
+    return { success: false, error: "We couldn't close the account. Please try again, or contact us." };
   }
   return { success: true };
 }

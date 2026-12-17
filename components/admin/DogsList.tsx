@@ -50,7 +50,7 @@ export function DogsList({ dogs }: { dogs: DogRow[] }) {
       title: `Reset ${d.name}'s homework to 100%?`,
       message: (
         <>
-          Use this when {d.owner} books a 1-1 — it clears any missed homework
+          Use this when {d.owner} books a 1-1. It clears any missed homework
           {percent < 100 ? ` (currently ${percent}%)` : ""} so their completion
           starts fresh at 100%.
         </>

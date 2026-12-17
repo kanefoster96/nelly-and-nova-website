@@ -16,7 +16,7 @@ export const sampleDog: DogProfile = {
     day: "Thursdays",
     dayId: "thu",
     cadence: "weekly",
-    note: "Collection 8:00–10:00am · Drop off 4:00–6:00pm",
+    note: "Collection 8:00 to 10:00am · Drop off 4:00 to 6:00pm",
   },
   skills: [
     { label: "Engagement", level: 4, of: 5 },

@@ -20,6 +20,7 @@ import {
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors, glass, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 type StepState = "done" | "todo" | "waiting" | "problem";
 
@@ -74,7 +75,13 @@ export function OnboardingChecklist({ onChanged }: { onChanged?: () => void }) {
     return () => sub.remove();
   }, [load]);
 
-  async function setUpDirectDebit() {
+  // One billing request at a time: a double tap never opens GoCardless twice.
+  const ddGuard = useInFlight();
+  function setUpDirectDebit() {
+    return ddGuard(setUpDirectDebitOnce);
+  }
+
+  async function setUpDirectDebitOnce() {
     setDdError(null);
     setDdBusy(true);
     try {
@@ -191,14 +198,14 @@ export function OnboardingChecklist({ onChanged }: { onChanged?: () => void }) {
       ? {
           key: "day",
           title: "Your weekly homework",
-          body: `Each week your homework for ${dogLabel} arrives in the Homework tab, and on Sunday evenings we'll ask how it went. Message us any time — we reply within 12 hours.`,
+          body: `Each week your homework for ${dogLabel} arrives in the Homework tab, and on Sunday evenings we'll ask how it went. Message us any time, we reply within 12 hours.`,
           state: met ? "done" : "waiting",
         }
       : isOneToOne
         ? {
             key: "day",
             title: "Your 1-1s",
-            body: "Book a 1-1 from your Profile: Monday to Thursday, 12–1pm or 1–2pm. £120, or £90 for members.",
+            body: "Book a 1-1 from your Profile: Monday to Thursday, 12 to 1pm or 1 to 2pm. £120, or £90 for members.",
             state: met ? "done" : "waiting",
           }
         : {

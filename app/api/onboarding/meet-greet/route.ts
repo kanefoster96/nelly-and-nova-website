@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   if (profile?.id) {
     await notifyAccount(supabase, profile.id, {
       title: "📅 Your meet & greet is booked",
-      body: `${whenLabel} — we're looking forward to meeting you.`,
+      body: `${whenLabel}. We're looking forward to meeting you.`,
       path: "/schedule",
       kind: "meet_greet",
     });

@@ -73,7 +73,7 @@ export function bookingConfirmation(d: {
     "",
     `Speak soon, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `We'll be in touch — ${BRAND}`, html, text, replyTo: undefined };
+  return { to: d.email, subject: `We'll be in touch | ${BRAND}`, html, text, replyTo: undefined };
 }
 
 // --- Team: new booking request --------------------------------------------
@@ -93,7 +93,7 @@ export function bookingOwnerNotification(d: {
   `);
   return {
     to: d.to,
-    subject: `New request — ${who} (${d.serviceLabel ?? "enquiry"})`,
+    subject: `New request: ${who} (${d.serviceLabel ?? "enquiry"})`,
     html,
     text: d.detailsText,
     replyTo: d.email,
@@ -117,7 +117,7 @@ export function paymentFailed(d: {
     <p>Hi ${escape(name)},</p>
     <p>The payment for ${escape(d.dogName || "your dog")}'s session on <strong>${escape(d.dateLabel)}</strong> didn't go through. This is usually a temporary issue with the bank.</p>
     ${cta}
-    <p>Your session is safe for now — resubmitting keeps everything on track. Any questions, just reply.</p>
+    <p>Your session is safe for now. Resubmitting keeps everything on track. Any questions, just reply.</p>
     <p style="margin-top:20px;">Thanks,<br/>The ${escape(BRAND)} team</p>
   `);
   const text = [
@@ -127,11 +127,11 @@ export function paymentFailed(d: {
     "",
     d.retryUrl ? `Resubmit payment: ${d.retryUrl}` : "Reply to this email and we'll send a secure link to resubmit.",
     "",
-    "Your session is safe for now — resubmitting keeps everything on track.",
+    "Your session is safe for now. Resubmitting keeps everything on track.",
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `Action needed: payment for ${d.dogName || "your dog"}'s session — ${BRAND}`, html, text };
+  return { to: d.email, subject: `Action needed: payment for ${d.dogName || "your dog"}'s session | ${BRAND}`, html, text };
 }
 
 // --- Customer: placement confirmed (day + first start date) ----------------
@@ -148,14 +148,14 @@ export function placementConfirmed(d: {
   const name = (d.ownerName || "there").split(" ")[0];
   const cadence = d.cadenceLabel ? ` (${d.cadenceLabel})` : "";
   const paymentLine = d.chargeDayLabel
-    ? `${d.chargeDayLabel}s${cadence} — the day before each session`
+    ? `${d.chargeDayLabel}s${cadence}, the day before each session`
     : "";
   const paymentRow = paymentLine
     ? `<tr><td style="padding:6px 0;color:#8c8c8c;">Payment</td><td style="padding:6px 0 6px 16px;color:#ffffff;font-weight:600;">${escape(paymentLine)}</td></tr>`
     : "";
   const html = layout("You're all booked in", `
     <p>Hi ${escape(name)},</p>
-    <p>Great news — ${escape(d.dogName || "your dog")}'s place is confirmed. Here are the details:</p>
+    <p>Great news! ${escape(d.dogName || "your dog")}'s place is confirmed. Here are the details:</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0;">
       <tr><td style="padding:6px 0;color:#8c8c8c;">Training day</td><td style="padding:6px 0 6px 16px;color:#ffffff;font-weight:600;">${escape(d.dayLabel)}${escape(cadence)}</td></tr>
       <tr><td style="padding:6px 0;color:#8c8c8c;">First session</td><td style="padding:6px 0 6px 16px;color:#ffffff;font-weight:600;">${escape(d.startDateLabel)}</td></tr>
@@ -167,7 +167,7 @@ export function placementConfirmed(d: {
   const text = [
     `Hi ${name},`,
     "",
-    `Great news — ${d.dogName || "your dog"}'s place is confirmed.`,
+    `Great news! ${d.dogName || "your dog"}'s place is confirmed.`,
     "",
     `Training day: ${d.dayLabel}${cadence}`,
     `First session: ${d.startDateLabel}`,
@@ -177,7 +177,7 @@ export function placementConfirmed(d: {
     "",
     `See you soon, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `You're all booked in — ${BRAND}`, html, text };
+  return { to: d.email, subject: `You're all booked in | ${BRAND}`, html, text };
 }
 
 // --- Customer: holiday closure notice (sent to everyone when a holiday is set)
@@ -207,7 +207,7 @@ export function holidayClosureNotice(d: {
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `We're closed ${d.rangeLabel} — ${BRAND}`, html, text };
+  return { to: d.email, subject: `We're closed ${d.rangeLabel} | ${BRAND}`, html, text };
 }
 
 // --- Customer: reminder one week before a closure --------------------------
@@ -218,22 +218,22 @@ export function holidayWeekBeforeReminder(d: {
   rangeLabel: string;
 }): EmailMessage {
   const name = (d.ownerName || "there").split(" ")[0];
-  const html = layout("One week to go — we're closed soon", `
+  const html = layout("One week to go, we're closed soon", `
     <p>Hi ${escape(name)},</p>
-    <p>Just a reminder that ${escape(BRAND)} is closed from next week — <strong>${escape(d.rangeLabel)}</strong>. No sessions or collections will run during that time.</p>
+    <p>Just a reminder that ${escape(BRAND)} is closed from next week: <strong>${escape(d.rangeLabel)}</strong>. No sessions or collections will run during that time.</p>
     <p>Everything resumes as normal the following week. See you then!</p>
     <p style="margin-top:20px;">Thanks,<br/>The ${escape(BRAND)} team</p>
   `);
   const text = [
     `Hi ${name},`,
     "",
-    `Just a reminder that ${BRAND} is closed from next week — ${d.rangeLabel}. No sessions or collections will run during that time.`,
+    `Just a reminder that ${BRAND} is closed from next week: ${d.rangeLabel}. No sessions or collections will run during that time.`,
     "",
     "Everything resumes as normal the following week. See you then!",
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `Reminder: we're closed ${d.rangeLabel} — ${BRAND}`, html, text };
+  return { to: d.email, subject: `Reminder: we're closed ${d.rangeLabel} | ${BRAND}`, html, text };
 }
 
 // --- Customer: day-before reminder that this session isn't on --------------
@@ -245,22 +245,22 @@ export function holidaySessionSkipped(d: {
   dateLabel: string; // e.g. "Thursday 5 March"
 }): EmailMessage {
   const name = (d.ownerName || "there").split(" ")[0];
-  const html = layout("No session tomorrow — we're closed", `
+  const html = layout("No session tomorrow, we're closed", `
     <p>Hi ${escape(name)},</p>
-    <p>A reminder that ${escape(d.dogName || "your dog")}'s usual session on <strong>${escape(d.dateLabel)}</strong> <strong>isn't on</strong> — we're closed for our holiday this week.</p>
+    <p>A reminder that ${escape(d.dogName || "your dog")}'s usual session on <strong>${escape(d.dateLabel)}</strong> <strong>isn't on</strong>. We're closed for our holiday this week.</p>
     <p>Your place is safe and your normal session returns next week. Enjoy the week off!</p>
     <p style="margin-top:20px;">Thanks,<br/>The ${escape(BRAND)} team</p>
   `);
   const text = [
     `Hi ${name},`,
     "",
-    `A reminder that ${d.dogName || "your dog"}'s usual session on ${d.dateLabel} isn't on — we're closed for our holiday this week.`,
+    `A reminder that ${d.dogName || "your dog"}'s usual session on ${d.dateLabel} isn't on. We're closed for our holiday this week.`,
     "",
     "Your place is safe and your normal session returns next week. Enjoy the week off!",
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `No session ${d.dateLabel} — we're closed — ${BRAND}`, html, text };
+  return { to: d.email, subject: `No session ${d.dateLabel}, we're closed | ${BRAND}`, html, text };
 }
 
 // --- Customer: severe heat day — earlier collection / drop-off -------------
@@ -273,7 +273,7 @@ export function heatDayNotice(d: {
   dropoffLabel: string; // e.g. "Drop-off from 2:00pm"
 }): EmailMessage {
   const name = (d.ownerName || "there").split(" ")[0];
-  const html = layout("Hot day — earlier collection & drop-off", `
+  const html = layout("Hot day: earlier collection & drop-off", `
     <p>Hi ${escape(name)},</p>
     <p><strong>${escape(d.dateLabel)}</strong> is forecast to be very hot, so to keep the dogs safe we're walking early and avoiding the midday heat.</p>
     <p>For that day only, the times change:</p>
@@ -294,7 +294,7 @@ export function heatDayNotice(d: {
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `Hot day ${d.dateLabel} — earlier times — ${BRAND}`, html, text };
+  return { to: d.email, subject: `Hot day ${d.dateLabel}, earlier times | ${BRAND}`, html, text };
 }
 
 // --- Customer: meet & greet booked ----------------------------------------
@@ -338,12 +338,12 @@ export function onboardingStarted(d: {
   const dog = d.dogNames || "your dog";
   const html = layout("Let's get you set up", `
     <p>Hi ${escape(first)},</p>
-    <p>It was lovely meeting ${escape(dog)} — we're really looking forward to working together!</p>
+    <p>It was lovely meeting ${escape(dog)}, we're really looking forward to working together!</p>
     <p>There are three quick things to do before your first session, all from one page:</p>
     <ol style="padding-left:20px;margin:12px 0;">
-      <li style="margin:6px 0;"><b style="color:#ffffff;">Set up your Direct Debit</b> with GoCardless (it's their secure page — we never see your bank details)</li>
+      <li style="margin:6px 0;"><b style="color:#ffffff;">Set up your Direct Debit</b> with GoCardless (it's their secure page, so we never see your bank details)</li>
       <li style="margin:6px 0;"><b style="color:#ffffff;">Create your account</b>, if you haven't already</li>
-      <li style="margin:6px 0;"><b style="color:#ffffff;">Register ${escape(dog)}</b> — their health and vet details, and the consent &amp; waiver</li>
+      <li style="margin:6px 0;"><b style="color:#ffffff;">Register ${escape(dog)}</b>: their health and vet details, and the consent &amp; waiver</li>
     </ol>
     <p><a href="${escape(d.joinUrl)}" style="display:inline-block;background:${ACCENT};color:#000000;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600;">Get started</a></p>
     <p>We'll confirm your training day with you directly. Any questions, just reply to this email.</p>
@@ -352,12 +352,12 @@ export function onboardingStarted(d: {
   const text = [
     `Hi ${first},`,
     "",
-    `It was lovely meeting ${dog} — we're really looking forward to working together!`,
+    `It was lovely meeting ${dog}, we're really looking forward to working together!`,
     "",
     "Three quick things to do before your first session, all from one page:",
-    "1. Set up your Direct Debit with GoCardless (their secure page — we never see your bank details)",
+    "1. Set up your Direct Debit with GoCardless (their secure page, so we never see your bank details)",
     "2. Create your account, if you haven't already",
-    `3. Register ${dog} — their health and vet details, and the consent & waiver`,
+    `3. Register ${dog}: their health and vet details, and the consent & waiver`,
     "",
     `Get started: ${d.joinUrl}`,
     "",
@@ -365,7 +365,7 @@ export function onboardingStarted(d: {
     "",
     `See you soon, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `Next steps for ${dog} — ${BRAND}`, html, text };
+  return { to: d.email, subject: `Next steps for ${dog} | ${BRAND}`, html, text };
 }
 
 // --- App log in: set up account / reset password ---------------------------
@@ -401,7 +401,7 @@ export function registerReminder(d: {
   const when = d.daysToGo <= 0 ? "today" : d.daysToGo === 1 ? "tomorrow" : `on ${d.firstSessionLabel}`;
   const html = layout(`Register ${dog} before ${d.daysToGo <= 1 ? "tomorrow" : "their first session"}`, `
     <p>Hi ${escape(first)},</p>
-    <p>${escape(dog)}'s first session is ${escape(when)} — we can't wait! Before we can collect them, we need them registered: their health and vet details, emergency contacts, and the consent &amp; waiver.</p>
+    <p>${escape(dog)}'s first session is ${escape(when)}. We can't wait! Before we can collect them, we need them registered: their health and vet details, emergency contacts, and the consent &amp; waiver.</p>
     <p>It only takes a few minutes:</p>
     <p><a href="${escape(d.joinUrl)}" style="display:inline-block;background:${ACCENT};color:#000000;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600;">Register ${escape(dog)}</a></p>
     <p>If it isn't done before the session, we won't be able to pick ${escape(dog)} up. Any questions, just reply to this email.</p>
@@ -410,7 +410,7 @@ export function registerReminder(d: {
   const text = [
     `Hi ${first},`,
     "",
-    `${dog}'s first session is ${when} — we can't wait! Before we can collect them, we need them registered: their health and vet details, emergency contacts, and the consent & waiver.`,
+    `${dog}'s first session is ${when}. We can't wait! Before we can collect them, we need them registered: their health and vet details, emergency contacts, and the consent & waiver.`,
     "",
     `Register ${dog}: ${d.joinUrl}`,
     "",
@@ -418,7 +418,7 @@ export function registerReminder(d: {
     "",
     `See you soon, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `Register ${dog} before ${d.daysToGo <= 1 ? "tomorrow" : "their first session"} — ${BRAND}`, html, text };
+  return { to: d.email, subject: `Register ${dog} before ${d.daysToGo <= 1 ? "tomorrow" : "their first session"} | ${BRAND}`, html, text };
 }
 
 // --- Customer: a new report card after a session ----------------------------
@@ -461,5 +461,5 @@ export function reportCardPublished(d: {
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
-  return { to: d.email, subject: `${dog}'s report card is ready — ${BRAND}`, html, text };
+  return { to: d.email, subject: `${dog}'s report card is ready | ${BRAND}`, html, text };
 }

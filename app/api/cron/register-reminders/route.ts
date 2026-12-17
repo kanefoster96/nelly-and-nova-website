@@ -67,22 +67,36 @@ export async function GET(request: Request) {
       if ((dogs ?? []).length > 0 && (dogs ?? []).every((d) => d.waiver_signed_at)) continue;
     }
 
+    // Claim this reminder before sending (only if nobody else has), so a
+    // second run of the cron can't send it again.
+    const { data: claimed } = await admin
+      .from("enquiries")
+      .update({ register_reminders_sent: [...already, ...due] })
+      .eq("id", e.id)
+      .eq("register_reminders_sent", JSON.stringify(already))
+      .select("id");
+    if (!claimed?.length) continue;
+
     const dogNames = String(e.dog_names ?? "").replace(/, ([^,]*)$/, " & $1");
     const joinUrl = `${origin}/join/${e.onboarding_token}`;
     const firstSessionLabel = new Date(`${e.first_session_on}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
     const emailed = await sendEmail(registerReminder({ name: e.name, email: e.email, dogNames, firstSessionLabel, daysToGo, joinUrl }));
+    let notified = false;
     if (e.account_id) {
-      await notifyAccount(admin, e.account_id as string, {
+      const { saved, pushed } = await notifyAccount(admin, e.account_id as string, {
         kind: "register_reminder",
         title: `📝 Register ${dogNames || "your dog"}`,
-        body: daysToGo <= 1 ? "Their first session is tomorrow — register them so we can collect them." : `Their first session is ${firstSessionLabel}. It only takes a few minutes.`,
+        body:
+          daysToGo <= 1
+            ? `Their first session is ${daysToGo <= 0 ? "today" : "tomorrow"}. Register them so we can collect them.`
+            : `Their first session is ${firstSessionLabel}. It only takes a few minutes.`,
         path: "/register",
       });
+      notified = saved || pushed;
     }
-    if (emailed) {
-      sent++;
-      await admin.from("enquiries").update({ register_reminders_sent: [...already, ...due] }).eq("id", e.id);
-    }
+    if (emailed || notified) sent++;
+    // Nothing reached them: give the claim back so tomorrow's run tries again.
+    else await admin.from("enquiries").update({ register_reminders_sent: already }).eq("id", e.id);
   }
   return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved });
 }

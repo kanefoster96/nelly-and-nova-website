@@ -164,7 +164,7 @@ export function pickedAddress(p: Picked): string | null {
   return p.type === "customer" ? p.customer.address : p.request.address;
 }
 
-/** "Sam Taylor — Biscuit": what a held place or booking shows until they register. */
+/** "Sam Taylor, Biscuit": what a held place or booking shows until they register. */
 export function holderNameFor(r: OpenRequest): string {
-  return r.dogNames ? `${r.name} — ${r.dogNames}` : r.name;
+  return r.dogNames ? `${r.name}, ${r.dogNames}` : r.name;
 }

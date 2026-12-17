@@ -93,7 +93,7 @@ export function CompleteHomework({
                   {todo > 0
                     ? `${todo} to do today · one day each`
                     : cards.length > 0
-                      ? "All done for today — come back tomorrow"
+                      ? "All done for today, come back tomorrow"
                       : "Nothing to complete right now"}
                 </p>
               </div>

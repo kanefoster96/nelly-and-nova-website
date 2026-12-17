@@ -55,13 +55,13 @@ export default async function DeleteAccountPage({ searchParams }: { searchParams
                 <p className="font-semibold text-paper">What this removes</p>
                 <ul className="mt-3 grid gap-2 text-paper/70">
                   <li>• Your login and profile.</li>
-                  <li>• Your dogs&apos; records — details, health and vet information, documents, consent &amp; waivers, report cards and homework.</li>
+                  <li>• Your dogs&apos; records: details, health and vet information, documents, consent &amp; waivers, report cards and homework.</li>
                   <li>• Your messages, community posts and comments, and your training places.</li>
                 </ul>
                 <p className="mt-6 font-semibold text-paper">Your Direct Debit</p>
                 <p className="mt-2 text-paper/70">
                   Any Direct Debit set up with us is cancelled straight away, so nothing collects again. This can&apos;t be
-                  undone — coming back later means starting again.
+                  undone. Coming back later means starting again.
                 </p>
                 <p className="mt-6 font-semibold text-paper">What we keep</p>
                 <p className="mt-2 text-paper/70">

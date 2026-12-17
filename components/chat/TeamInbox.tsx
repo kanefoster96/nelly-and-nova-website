@@ -103,7 +103,7 @@ export function TeamInbox({
       setConversations(list);
       setError(null);
     } catch {
-      setError("Couldn't load the inbox — please refresh.");
+      setError("Couldn't load the inbox. Please refresh.");
       setConversations((c) => c ?? []);
     }
   }, []);

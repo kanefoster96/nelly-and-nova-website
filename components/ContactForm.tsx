@@ -72,7 +72,7 @@ export function ContactForm() {
         <p className={`mt-8 ${eyebrowClass}`}>Contact</p>
         <h1 className="display-heading mt-3 text-3xl text-paper sm:text-4xl">Message sent!</h1>
         <p className="mt-4 text-paper/70">
-          Thanks for getting in touch — we&apos;ll get back to you about your dog as soon as we can.
+          Thanks for getting in touch! We&apos;ll get back to you about your dog as soon as we can.
         </p>
         <Link
           href="/"
@@ -95,7 +95,7 @@ export function ContactForm() {
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-paper/70">
           Got a question about your dog, or want to book a free meet &amp; greet? We come to you across
-          Tynemouth, Backworth and the North East — send a message below and we&apos;ll get back to you.
+          Tynemouth, Backworth and the North East. Send a message below and we&apos;ll get back to you.
         </p>
       </div>
 
@@ -113,7 +113,7 @@ export function ContactForm() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-paper-dim">
-          Not on the list? Ask us — we may still be able to help.
+          Not on the list? Ask us, we may still be able to help.
         </p>
       </div>
 

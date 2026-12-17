@@ -34,6 +34,7 @@ import { hapticError, hapticSelection, hapticSuccess, hapticTap, hapticWarning }
 import { animateListChange } from "@/lib/layout-animation";
 import { useAsync } from "@/lib/useAsync";
 import { colors, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /** Who has this conversation open — the same presence channel as the website's chat. */
 type ChatPresence = { role: "member" | "staff"; name: string; typing: boolean };
@@ -148,7 +149,7 @@ export function ChatThread({
   viewerIsStaff,
   locked = false,
   lockedMessage,
-  emptyLabel = "No messages yet — say hello!",
+  emptyLabel = "No messages yet. Say hello!",
   bottomInset = 0,
   owner,
   memberLastReadAt,
@@ -361,6 +362,8 @@ export function ChatThread({
 
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const sendGuard = useInFlight();
+  const linkGuard = useInFlight();
   const [attachSheetOpen, setAttachSheetOpen] = useState(false);
   const [staged, setStaged] = useState<StagedAttachment[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -411,7 +414,12 @@ export function ChatThread({
    * with the typed text as the first one's caption. Whatever doesn't go is
    * put back to try again: files in the tray, words in the box.
    */
-  async function handleSend() {
+  // One send at a time: a double tap before the button greys out would otherwise post the same message twice.
+  function handleSend() {
+    return sendGuard(handleSendOnce);
+  }
+
+  async function handleSendOnce() {
     const body = draft.trim();
     if (sending || (!body && staged.length === 0)) return;
     const items = staged;
@@ -458,7 +466,7 @@ export function ChatThread({
       hapticError();
       if (failed.length > 0) setStaged((prev) => [...failed, ...prev].slice(0, MAX_STAGED));
       if (textFailed) setDraft((current) => current || body);
-      setError(failed.length > 1 ? `Could not send ${failed.length} files — please try again.` : "Could not send that — please try again.");
+      setError(failed.length > 1 ? `Could not send ${failed.length} files. Please try again.` : "Could not send that. Please try again.");
     }
     setSending(false);
   }
@@ -466,7 +474,7 @@ export function ChatThread({
   function openAttachSheet() {
     if (staged.length >= MAX_STAGED) {
       hapticWarning();
-      setError(`You can add up to ${MAX_STAGED} at a time — send these first.`);
+      setError(`You can add up to ${MAX_STAGED} at a time. Send these first.`);
       return;
     }
     Keyboard.dismiss();
@@ -478,7 +486,7 @@ export function ChatThread({
     const room = MAX_STAGED - staged.length;
     animateListChange();
     setStaged((prev) => [...prev, ...items].slice(0, MAX_STAGED));
-    setError(items.length > room ? `You can add up to ${MAX_STAGED} at a time — ${items.length - room} of those weren't added.` : null);
+    setError(items.length > room ? `You can add up to ${MAX_STAGED} at a time, so ${items.length - room} of those weren't added.` : null);
   }
 
   function removeStaged(key: string) {
@@ -502,10 +510,12 @@ export function ChatThread({
         {
           text: "Send",
           onPress: () => {
-            sendOnboardingLink(enquiryId).then(hapticSuccess, (err: unknown) => {
-              hapticError();
-              setError(err instanceof Error ? err.message : "Couldn't send the onboarding link.");
-            });
+            void linkGuard(() =>
+              sendOnboardingLink(enquiryId).then(hapticSuccess, (err: unknown) => {
+                hapticError();
+                setError(err instanceof Error ? err.message : "Couldn't send the onboarding link.");
+              }),
+            );
           },
         },
       ]);

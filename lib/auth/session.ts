@@ -253,7 +253,7 @@ export async function signUpNewAccount(input: {
   // Supabase hides "this email already has an account" when confirmation is
   // on: it answers as if it worked but with no identities on the user.
   if (data.user && (data.user.identities?.length ?? 0) === 0) {
-    return { error: "An account with this email already exists — please log in instead.", needsConfirmation: false };
+    return { error: "An account with this email already exists. Please log in instead.", needsConfirmation: false };
   }
 
   const needsConfirmation = !data.session;
@@ -271,11 +271,11 @@ export async function signUpNewAccount(input: {
 
 /** Supabase's sign-up errors, in plain English. */
 function friendlySignUpError(message: string): string {
-  if (/already registered|already exists/i.test(message)) return "An account with this email already exists — please log in instead.";
-  if (/rate limit|too many/i.test(message)) return "Too many sign-ups just now — please try again in a few minutes.";
+  if (/already registered|already exists/i.test(message)) return "An account with this email already exists. Please log in instead.";
+  if (/rate limit|too many/i.test(message)) return "Too many sign-ups just now. Please try again in a few minutes.";
   if (/password/i.test(message)) return "Please choose a stronger password (at least 8 characters).";
   if (/invalid.*email|email.*invalid/i.test(message)) return "Please check your email address.";
-  if (/fetch|network/i.test(message)) return "Couldn't reach us just now — check your connection and try again.";
+  if (/fetch|network/i.test(message)) return "Couldn't reach us just now. Check your connection and try again.";
   return message;
 }
 

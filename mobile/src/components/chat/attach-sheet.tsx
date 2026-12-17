@@ -23,7 +23,7 @@ import { colors, GLASS_BORDER } from "@/theme";
 
 /** Chat videos are kept short, as the community composer's are: easier to send and to watch. */
 const MAX_VIDEO_SECONDS = 60;
-const TOO_LONG = "Videos can be up to 60 seconds — please trim it in Photos and try again.";
+const TOO_LONG = "Videos can be up to 60 seconds. Please trim it in Photos and try again.";
 /** Compressed before upload, the same as the community composer. */
 const COMPRESS = { quality: 0.7, videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080 } as const;
 
@@ -122,7 +122,7 @@ export function AttachSheet({
     } catch {
       setBusy(false);
       hapticError();
-      setMessage("Couldn't open the camera — please try again.");
+      setMessage("Couldn't open the camera. Please try again.");
     }
   }
 
@@ -157,7 +157,7 @@ export function AttachSheet({
     } catch {
       setBusy(false);
       hapticError();
-      setMessage("Couldn't open your photos — please try again.");
+      setMessage("Couldn't open your photos. Please try again.");
     }
   }
 
@@ -174,7 +174,7 @@ export function AttachSheet({
     } catch {
       setBusy(false);
       hapticError();
-      setMessage("Couldn't open Files — please try again.");
+      setMessage("Couldn't open Files. Please try again.");
     }
   }
 

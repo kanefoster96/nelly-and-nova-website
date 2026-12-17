@@ -8,6 +8,7 @@ import { config } from "@/lib/config";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /**
  * Delete my account — Apple requires it in any app you can sign up through
@@ -17,8 +18,14 @@ import { colors } from "@/theme";
 export default function DeleteAccountScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useInFlight();
 
-  async function remove() {
+  // One request at a time, however many times Delete is confirmed.
+  function remove() {
+    return guard(() => removeOnce());
+  }
+
+  async function removeOnce() {
     setBusy(true);
     setError(null);
     try {
@@ -70,7 +77,7 @@ export default function DeleteAccountScreen() {
         <View style={{ gap: 6 }}>
           <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: 15 }}>What this removes</Text>
           {line("Your login and profile.")}
-          {line("Your dogs' records — details, health and vet information, documents, consent & waivers, report cards and homework.")}
+          {line("Your dogs' records: details, health and vet information, documents, consent & waivers, report cards and homework.")}
           {line("Your messages, community posts and comments, and your training places.")}
         </View>
         <View style={{ gap: 6 }}>

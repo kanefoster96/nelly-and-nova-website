@@ -292,7 +292,7 @@ export function PersonPicker({
                   })}
                 </ListBox>
                 {customers.length > shownCustomers.length && !query.trim() && (
-                  <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Showing the first {shownCustomers.length} A–Z. Search to find the rest.</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Showing the first {shownCustomers.length} A to Z. Search to find the rest.</Text>
                 )}
               </>
             ))}

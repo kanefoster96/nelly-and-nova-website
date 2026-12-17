@@ -28,6 +28,7 @@ import {
   type Weekday,
 } from "@/data/sessions";
 import { hapticError, hapticSelection, hapticSuccess } from "@/lib/haptics";
+import { useInFlight } from "@/lib/use-in-flight";
 import { colors, GLASS_BORDER } from "@/theme";
 
 import { DateGrid, WeekdayPicker } from "./date-grid";
@@ -172,6 +173,7 @@ export function SessionSheet({
   const [mode, setMode] = useState<SheetMode>(initialMode);
   const [availability, setAvailability] = useState<Availability>({});
   const [busy, setBusy] = useState(false);
+  const guard = useInFlight();
   const [note, setNote] = useState("");
   // Cancel
   const [cancelKind, setCancelKind] = useState<"one" | "holiday">("one");
@@ -229,18 +231,21 @@ export function SessionSheet({
 
   const placement = placements.find((p) => p.id === placementId) ?? null;
 
-  async function run(action: () => Promise<string>) {
-    setBusy(true);
-    try {
-      const message = await action();
-      hapticSuccess();
-      onDone(message);
-    } catch (err) {
-      hapticError();
-      Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
+  // One at a time: a second tap while a cancel, request or booking is on its way is ignored.
+  function run(action: () => Promise<string>) {
+    return guard(async () => {
+      setBusy(true);
+      try {
+        const message = await action();
+        hapticSuccess();
+        onDone(message);
+      } catch (err) {
+        hapticError();
+        Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+      } finally {
+        setBusy(false);
+      }
+    });
   }
 
   function submitCancel() {
@@ -400,7 +405,7 @@ export function SessionSheet({
                   <OptionPill
                     icon="person-outline"
                     label="Book a 1-1"
-                    hint={`Monday to Thursday, 12–1pm or 1–2pm · ${priceLine("one_to_one", oneToOnePrice)}`}
+                    hint={`Monday to Thursday, 12 to 1pm or 1 to 2pm · ${priceLine("one_to_one", oneToOnePrice)}`}
                     onPress={() => {
                       setService("one_to_one");
                       setMode("one_off");
@@ -426,7 +431,7 @@ export function SessionSheet({
             <View>
               <View style={{ borderRadius: 14, borderWidth: 1, borderColor: "rgba(245,158,11,0.4)", backgroundColor: "rgba(245,158,11,0.08)", padding: 14 }}>
                 <Text style={{ color: colors.foreground, fontSize: 14, lineHeight: 20 }}>
-                  Sessions aren&apos;t refunded — this just lets us know not to collect {dog.name}. You can cancel up to the day before.
+                  Sessions aren&apos;t refunded. This just lets us know not to collect {dog.name}. You can cancel up to the day before.
                 </Text>
               </View>
               {!session && (
@@ -542,7 +547,7 @@ export function SessionSheet({
                   { value: "alternating", label: "Every other week" },
                 ]}
               />
-              <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 10 }}>Green days are best — we&apos;ll confirm or suggest another day.</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 10 }}>Green days are best. We&apos;ll confirm or suggest another day.</Text>
               <Label>Anything to tell us? (optional)</Label>
               <Note value={note} onChange={setNote} placeholder="e.g. From next month" />
               <View style={{ marginTop: 20 }}>

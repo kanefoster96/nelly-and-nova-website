@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/auth/AuthProvider";
@@ -14,6 +14,7 @@ import { getCard } from "@/data/trainer-reports";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const INPUT = { borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, color: colors.foreground, fontSize: 15, backgroundColor: colors.surface } as const;
 const MULTILINE = { ...INPUT, minHeight: 90, textAlignVertical: "top" } as const;
@@ -39,6 +40,8 @@ export default function OnlineWeekScreen() {
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copying, setCopying] = useState(false);
+  const guard = useInFlight();
+  const sent = useRef(false);
 
   if (!isTrainer) return <Redirect href="/community" />;
 
@@ -73,11 +76,18 @@ export default function OnlineWeekScreen() {
     }
   }
 
-  async function send() {
+  // Sent once: a second tap while it's sending (or after it has) doesn't publish a second card or tell the owner twice.
+  function send() {
+    return guard(sendOnce);
+  }
+
+  async function sendOnce() {
+    if (sent.current) return;
     if (drills.length === 0) return Alert.alert("Add at least one drill");
     setBusy(true);
     try {
       await sendWeekHomework({ dogId, drills, notes, review });
+      sent.current = true;
       hapticSuccess();
       Alert.alert("Homework sent", `${name}'s homework for this week is in their Homework tab, and they've been told.`, [{ text: "OK", onPress: () => router.back() }]);
     } catch (err) {

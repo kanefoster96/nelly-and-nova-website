@@ -52,7 +52,8 @@ export const booking = {
       desc: "In-person training",
       icon: "handshake",
       bookingTypes: [
-        { value: "session", label: "1-1 Session", desc: "One hour with you and your dog", base: gbp(sessionPrices.oneToOneMember), unit: "session" },
+        { value: "session", label: "1-1 Session", desc: "One hour with you and your dog", base: gbp(sessionPrices.oneToOne), unit: "session" },
+        { value: "membership", label: "1-1 Membership", desc: "Every week or every other week", base: gbp(sessionPrices.oneToOneMember), unit: "session" },
       ],
     },
     {
@@ -80,11 +81,11 @@ export const booking = {
     { value: "no", label: "No" },
   ],
 
-  fullDay: { collection: "8:00 – 10:00 am", dropoff: "4:00 – 6:00 pm" },
+  fullDay: { collection: "7:30 to 9:00 am", dropoff: "4:00 to 5:30 pm" },
 
   copy: {
     intro:
-      "Book your free meet & greet. It only takes a couple of minutes — tell us a bit about you, your booking and your dog, and we'll be in touch to arrange a visit.",
+      "Book your free meet & greet. It only takes a couple of minutes. Tell us a bit about you, your booking and your dog, and we'll be in touch to arrange a visit.",
     areasIntro: "We currently cover these areas:",
     areasNote:
       "Don't see your area? Just leave your full address / postcode and we'll check for you.",
@@ -92,12 +93,12 @@ export const booking = {
     dogIntro:
       "Once we confirm your booking we'll need a few more details (like an emergency contact and health info). For now, we just want to get an idea of your dog's behaviour and personality.",
     toolsNote:
-      "At Nelly & Nova, we only recommend tools and methods (including prong or e-collars where appropriate) when we believe they'll make your dog safer and improve their quality of life — and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
+      "At Nelly & Nova, we only recommend tools and methods (including prong or e-collars where appropriate) when we believe they'll make your dog safer and improve their quality of life, and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
     trustQuestion:
       "Are you happy to trust our training guidance and commit to following our recommendations?",
     meetGreet: [
       "We need to meet you and your dog before we can confirm any services, to make sure we can help.",
-      "Visits take 15–30 minutes, and it's the perfect time to hand over house keys etc. if you're booking a membership. We can optionally shadow you on a walk to get a sense of your dog's walking habits too.",
+      "Visits take 15 to 30 minutes, and it's the perfect time to hand over house keys etc. if you're booking a membership. We can optionally shadow you on a walk to get a sense of your dog's walking habits too.",
       "Once we've got your form, we'll be in touch to book this in ASAP so we can help get your walks back on track!",
     ],
   },
@@ -217,7 +218,7 @@ export function requestNextSteps(service: string, dog: string): { kicker: string
     case "full-day-training":
       return {
         kicker: "Free meet & greet",
-        body: `We'll read through everything you've told us about ${dog}, give you a call or message with a few questions, and book a day that suits you to meet ${dog} — completely free.`,
+        body: `We'll read through everything you've told us about ${dog}, give you a call or message with a few questions, and book a day that suits you to meet ${dog}, completely free.`,
       };
     case "one-to-one":
       return {

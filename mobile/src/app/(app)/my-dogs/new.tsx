@@ -9,6 +9,7 @@ import { FormScrollView, PrimaryButton } from "@/components/ui";
 import { createDog } from "@/data/my-records";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /** Add a dog to the account (the website's AddDogForm), then open its record to fill in. */
 export default function AddMyDogScreen() {
@@ -17,8 +18,14 @@ export default function AddMyDogScreen() {
   const [breed, setBreed] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  // Added once: a second tap before the page moves on never makes a second dog.
+  const guard = useInFlight();
 
-  async function add() {
+  function add() {
+    return guard(() => addOnce());
+  }
+
+  async function addOnce() {
     if (!name.trim()) {
       hapticWarning();
       return setError("What's your dog called?");

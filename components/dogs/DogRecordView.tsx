@@ -321,7 +321,7 @@ function DocumentsCard({ dog }: { dog: DogRecord }) {
   return (
     <div className={card}>
       <h2 className="text-lg font-semibold text-paper">Documents</h2>
-      <p className="mt-1 text-sm text-paper-dim">Vaccination records, insurance and vet letters — kept privately on your account.</p>
+      <p className="mt-1 text-sm text-paper-dim">Vaccination records, insurance and vet letters, kept privately on your account.</p>
 
       {docs === null ? (
         <p className="mt-4 text-sm text-paper-dim">Loading…</p>
@@ -425,7 +425,7 @@ function WaiverCard({ dog, mode }: { dog: DogRecord; mode: "owner" | "trainer" }
         </div>
       ) : (
         <div className="mt-4">
-          <p className="text-sm text-paper-dim">Not signed yet — this is needed before {dog.name}&apos;s first session.</p>
+          <p className="text-sm text-paper-dim">Not signed yet. This is needed before {dog.name}&apos;s first session.</p>
           {mode === "owner" && (
             <div className="mt-4">
               <Button href={`/waiver?dog=${dog.id}`} radius="xl">

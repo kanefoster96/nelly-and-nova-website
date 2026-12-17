@@ -97,7 +97,7 @@ export function CommunityFeedScreen() {
       }
       ListEmptyComponent={
         <View style={{ padding: 32 }}>
-          <Text style={{ color: colors.muted, textAlign: "center" }}>No posts yet — be the first to share something.</Text>
+          <Text style={{ color: colors.muted, textAlign: "center" }}>No posts yet. Be the first to share something.</Text>
         </View>
       }
       renderItem={({ item, index }) => (

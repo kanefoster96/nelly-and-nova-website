@@ -81,13 +81,13 @@ export function NotificationComposer() {
         body: JSON.stringify({ title, body: body.trim(), audience, recipientIds: chosen, path }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Couldn't send that — please try again.");
+      if (!res.ok) throw new Error(data.error || "Couldn't send that. Please try again.");
       setSent({ sent: data.sent, pushed: data.pushed });
       setTitleText("");
       setBody("");
       setChosen([]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't send that — please try again.");
+      setError(err instanceof Error ? err.message : "Couldn't send that. Please try again.");
     } finally {
       setSending(false);
     }
@@ -156,7 +156,7 @@ export function NotificationComposer() {
           value={body}
           onChange={(e) => setBody(e.target.value.slice(0, BODY_MAX))}
           rows={4}
-          placeholder="What do they need to know? (No emojis here — the title has one.)"
+          placeholder="What do they need to know? (No emojis here, the title has one.)"
           aria-label="Message"
           className="mt-3 w-full resize-none rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-[16px] text-paper placeholder:text-paper-dim focus:border-accent focus:outline-none sm:text-sm"
         />

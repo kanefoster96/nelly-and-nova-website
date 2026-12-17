@@ -13,6 +13,7 @@ import { formatDay, todayISO } from "@/data/trainer-schedule";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /**
  * Trainer: write a dog's report card, or attach homework (from the dog's
@@ -36,6 +37,8 @@ export default function ReportCardScreen() {
   const draft = useReportDraft({ dogId, date, cardId: params.cardId ? String(params.cardId) : null });
   const [showMore, setShowMore] = useState(!homeworkFirst);
   const [busy, setBusy] = useState<"draft" | "send" | "delete" | null>(null);
+  // Save, Send and Delete share one guard: one at a time, so nothing is created or sent twice.
+  const guard = useInFlight();
 
   const { dog, card, sent } = draft;
   if (!draft.loaded || !dog) {
@@ -48,7 +51,11 @@ export default function ReportCardScreen() {
   }
   const written = showMore || !!draft.summary || draft.wins.some((w) => w.trim());
 
-  async function save(send: boolean) {
+  function save(send: boolean) {
+    return guard(() => saveOnce(send));
+  }
+
+  async function saveOnce(send: boolean) {
     const missing = send || sent ? draft.problem(homeworkFirst) : null;
     if (missing) {
       hapticWarning();
@@ -117,19 +124,20 @@ export default function ReportCardScreen() {
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          setBusy("delete");
-          try {
-            await draft.remove();
-            hapticSuccess();
-            router.back();
-          } catch (err) {
-            hapticError();
-            Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
-          } finally {
-            setBusy(null);
-          }
-        },
+        onPress: () =>
+          guard(async () => {
+            setBusy("delete");
+            try {
+              await draft.remove();
+              hapticSuccess();
+              router.back();
+            } catch (err) {
+              hapticError();
+              Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+            } finally {
+              setBusy(null);
+            }
+          }),
       },
     ]);
   }

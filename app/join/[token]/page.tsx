@@ -98,10 +98,10 @@ export default async function JoinPage({
     status.directDebit === "active"
       ? "Your Direct Debit is active."
       : ddDone
-        ? "Done — your bank is confirming it (this takes a few working days)."
+        ? "Done! Your bank is confirming it (this takes a few working days)."
         : ddBad
           ? "That didn't go through. Send us a message and we'll sort out a new link."
-          : "On GoCardless's secure page — we never see your bank details. Nothing is taken now: we'll confirm your price and dates with you first.";
+          : "On GoCardless's secure page, so we never see your bank details. Nothing is taken now: we'll confirm your price and dates with you first.";
 
   return (
     <Shell>
@@ -113,7 +113,7 @@ export default async function JoinPage({
         <p className="mx-auto mt-4 max-w-md text-paper/70">
           {everythingDone
             ? `Thanks ${status.firstName}! We'll confirm ${dogLabel}'s training day with you and see you soon.`
-            : `Hi ${status.firstName}! Three quick steps before ${dogLabel}'s first session — you can stop and come back to this page any time.`}
+            : `Hi ${status.firstName}! Three quick steps before ${dogLabel}'s first session. You can stop and come back to this page any time.`}
         </p>
       </div>
 
@@ -149,7 +149,7 @@ export default async function JoinPage({
           done={linked}
           body={
             linked
-              ? "Signed in — this is saved to your account."
+              ? "Signed in. This is saved to your account."
               : otherAccount
                 ? "This link belongs to a different account. Log out and log in with the email we have for you."
                 : "So you can see report cards, message us and keep everything in one place."

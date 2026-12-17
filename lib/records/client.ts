@@ -157,7 +157,7 @@ export async function uploadDocument(
   file: Blob & { name?: string },
   opts: { kind: DocumentKind; dogId?: string | null; accountId?: string; record?: boolean }
 ): Promise<DogDocument | { path: string; fileName: string; contentType: string }> {
-  if (file.size > 10 * 1024 * 1024) throw new Error("That file is over 10 MB — please choose a smaller one.");
+  if (file.size > 10 * 1024 * 1024) throw new Error("That file is over 10 MB. Please choose a smaller one.");
   const owner = opts.accountId ?? (await currentUserId());
   const fileName = file.name || `${opts.kind}.bin`;
   const path = `${owner}/${opts.dogId ?? "pending"}/${Date.now()}-${slug(fileName)}`;

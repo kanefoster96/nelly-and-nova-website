@@ -12,7 +12,7 @@ import { useBarInset, useTopBarInset } from "@/lib/floating-bar";
 import { useAsync } from "@/lib/useAsync";
 import { colors } from "@/theme";
 
-const ONE_CHANNEL = "Message us here for anything — we reply in the app, and you'll get a notification when we do.";
+const ONE_CHANNEL = "Message us here for anything. We reply in the app, and you'll get a notification when we do.";
 
 function MemberChat() {
   const { data: conversation, error } = useAsync(getMyConversation);

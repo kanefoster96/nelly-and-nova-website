@@ -22,7 +22,7 @@ export default function BookPage() {
                 Tell us about your dog
               </h1>
               <p className="mx-auto mt-3 max-w-md text-sm text-paper-dim">
-                Four quick steps. No payment, no commitment — we&apos;ll be in touch. Rather just
+                Four quick steps. No payment, no commitment. We&apos;ll be in touch. Rather just
                 ask a question?{" "}
                 <a href="/contact" className="underline underline-offset-2 hover:text-paper">
                   Contact us

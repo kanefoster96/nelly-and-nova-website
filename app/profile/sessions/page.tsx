@@ -47,7 +47,7 @@ export default async function SessionsPage() {
                 />
               ) : (
                 <p className="rounded-2xl bg-white/[0.04] p-5 text-sm text-paper/70 ring-1 ring-white/10">
-                  No training day set yet — we&apos;ll confirm this once you&apos;re
+                  No training day set yet. We&apos;ll confirm this once you&apos;re
                   onboarded.
                 </p>
               )}

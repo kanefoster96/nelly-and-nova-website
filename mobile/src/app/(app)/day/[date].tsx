@@ -29,6 +29,7 @@ import {
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 function Section({ children }: { children: React.ReactNode }) {
   return <View style={{ borderWidth: 1, ...GLASS_BORDER, backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 4 }}>{children}</View>;
@@ -51,6 +52,8 @@ export default function DayScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // One change at a time: a second confirm never cancels or ends a place twice.
+  const guard = useInFlight();
   // That day's requests (asked for, offered, or a session moving from it) and cancellations.
   const [requests, setRequests] = useState<SessionRequest[]>([]);
   const [cancellations, setCancellations] = useState<DayCancellation[]>([]);
@@ -77,7 +80,11 @@ export default function DayScreen() {
     }, [load]),
   );
 
-  async function run(key: string, action: () => Promise<void>) {
+  function run(key: string, action: () => Promise<void>) {
+    return guard(() => runOnce(key, action));
+  }
+
+  async function runOnce(key: string, action: () => Promise<void>) {
     setBusy(key);
     try {
       await action();

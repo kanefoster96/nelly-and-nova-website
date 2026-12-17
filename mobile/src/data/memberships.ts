@@ -43,11 +43,11 @@ export const SERVICE_LABEL: Record<MembershipService, string> = {
   online: "Online Training",
 };
 
-/** "£60 a day", "£90 a session", "£25 a week". */
+/** "£60 a week", "£90 a session", "£25 a week". */
 export function membershipPrice(service: MembershipService): string {
   if (service === "online") return `${pounds(onlineWeeklyPence)} a week`;
   if (service === "one_to_one") return `${pounds(sessionPrices.oneToOneMember)} a session`;
-  return `${pounds(sessionPrices.fullDayMember)} a day`;
+  return `${pounds(sessionPrices.fullDayMember)} a week`;
 }
 
 /** "Tuesdays, every week", "Thursdays 12–1pm, every other week", "Homework every week". */
@@ -126,7 +126,7 @@ export function hasOnline(m: MyMemberships | null): boolean {
 }
 
 /** Online members' chat promise. */
-export const REPLY_PROMISE = "Message us any time — we reply within 12 hours.";
+export const REPLY_PROMISE = "Message us any time, we reply within 12 hours.";
 
 // ---------------------------------------------------------------------------
 // The trainer: starting and ending

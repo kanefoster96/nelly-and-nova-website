@@ -72,6 +72,8 @@ export function BookingForm() {
   const [saved, setSaved] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const savedTimer = useRef<number | undefined>(undefined);
+  // Blocks a second send while one is on its way (a double tap).
+  const sendingRef = useRef(false);
 
   // Pick up a saved draft on first load; otherwise a service chosen by the
   // page they came from (/book?service=online-training).
@@ -133,7 +135,7 @@ export function BookingForm() {
         if (!dog.age.trim()) e[`dog${i}_age`] = "Please add their age.";
       });
     }
-    if (s === 1 && !data.service) e.service = "Please choose one — “Not sure yet” is fine.";
+    if (s === 1 && !data.service) e.service = "Please choose one. “Not sure yet” is fine.";
     if (s === 2) {
       if (data.help.length === 0) e.help = "Pick at least one.";
       if (data.help.includes("other") && !data.helpOther.trim()) e.helpOther = "Tell us a little about it.";
@@ -143,7 +145,9 @@ export function BookingForm() {
       if (!data.lastName.trim()) e.lastName = "Please add your last name.";
       if (!EMAIL_RE.test(data.email.trim())) e.email = "Enter a valid email address.";
       if (!PHONE_RE.test(data.phone.replace(/[\s\-()]/g, ""))) e.phone = "Enter a valid phone number.";
-      if (checkPostcode(data.postcode).status === "invalid") e.postcode = "Enter your full postcode, e.g. NE30 4AA.";
+      // The full postcode: just the first half ("NE30") isn't enough to find them.
+      const pcCheck = checkPostcode(data.postcode);
+      if (pcCheck.status === "invalid" || !pcCheck.formatted?.includes(" ")) e.postcode = "Enter your full postcode, e.g. NE30 4AA.";
     }
     return e;
   }
@@ -168,11 +172,13 @@ export function BookingForm() {
   }
 
   async function submit() {
+    if (sendingRef.current) return;
     const e = validate(3);
     if (Object.keys(e).length) {
       setErrors(e);
       return;
     }
+    sendingRef.current = true;
     setStatus("submitting");
     setSubmitError("");
     const pc = checkPostcode(data.postcode);
@@ -188,6 +194,7 @@ export function BookingForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
+        sendingRef.current = false;
         setSubmitError(json.error || "Something went wrong. Please try again.");
         setStatus("idle");
         return;
@@ -196,6 +203,7 @@ export function BookingForm() {
       setStatus("success");
       scrollTop();
     } catch {
+      sendingRef.current = false;
       setSubmitError("Couldn't reach us just now. Please check your connection and try again.");
       setStatus("idle");
     }
@@ -244,7 +252,7 @@ export function BookingForm() {
         <div className="mx-auto mt-8 max-w-sm rounded-2xl bg-white/[0.05] p-5 text-left">
           <p className="font-semibold text-paper">Create your account</p>
           <p className="mt-1 text-sm text-paper/70">
-            Message us in the app, follow your request and get updates — just add a password.
+            Message us in the app, follow your request and get updates. Just add a password.
           </p>
           <Link
             href={createAccountHref}
@@ -386,7 +394,7 @@ export function BookingForm() {
               {pc.status === "covered" && (
                 <p className="mt-2 flex items-center gap-2 text-sm text-emerald-300">
                   <MapPinIcon width={16} height={16} />
-                  Great — we cover {pc.area}.
+                  Great, we cover {pc.area}.
                 </p>
               )}
               {pc.status === "outside" && data.service === "online-training" && (

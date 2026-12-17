@@ -44,7 +44,7 @@ export function HeatDayManager({
       message: (
         <>
           Walk <b className="text-paper">{formatSessionDate(date)}</b> as a severe
-          heat day — <b className="text-paper">{HEAT_COLLECTION}</b> and{" "}
+          heat day: <b className="text-paper">{HEAT_COLLECTION}</b> and{" "}
           <b className="text-paper">{HEAT_DROPOFF}</b>. This emails{" "}
           <b className="text-paper">{withEmail.length}</b> owner
           {withEmail.length === 1 ? "" : "s"} with a session that day.
@@ -67,7 +67,7 @@ export function HeatDayManager({
       }),
     });
 
-    setToast(`Heat day set — ${withEmail.length} owner${withEmail.length === 1 ? "" : "s"} notified.`);
+    setToast(`Heat day set. ${withEmail.length} owner${withEmail.length === 1 ? "" : "s"} notified.`);
     setDate("");
     setBusy(false);
     window.setTimeout(() => setToast(null), 4000);
@@ -84,7 +84,7 @@ export function HeatDayManager({
       <div className="mt-3 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
         <p className="text-sm text-paper/75">
           Too hot to walk in the midday sun? Mark the day and we&apos;ll walk
-          early — <b className="text-paper">{HEAT_COLLECTION.toLowerCase()}</b> and{" "}
+          early: <b className="text-paper">{HEAT_COLLECTION.toLowerCase()}</b> and{" "}
           <b className="text-paper">{HEAT_DROPOFF.toLowerCase()}</b>. Everyone with
           a session that day is emailed and it&apos;s flagged on their profile.
         </p>

@@ -296,7 +296,7 @@ export function ProfileView({
                 <span className="text-2xl leading-none" aria-hidden>{weather.emoji}</span>
                 <p className="text-sm text-paper/85">
                   <span className="font-semibold text-sky-200">{weather.label}</span> for{" "}
-                  {sessionLabel || "your next session"} — remember to pack a coat for{" "}
+                  {sessionLabel || "your next session"}. Remember to pack a coat for{" "}
                   {name}. {weather.emoji}
                 </p>
               </div>
@@ -318,7 +318,7 @@ export function ProfileView({
           </div>
         ) : (
           <div className="rounded-2xl bg-white/[0.04] p-5 text-sm text-paper/70 ring-1 ring-white/10">
-            No session day set yet — we&apos;ll confirm this once you&apos;re
+            No session day set yet. We&apos;ll confirm this once you&apos;re
             onboarded.
           </div>
         )}

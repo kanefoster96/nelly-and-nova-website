@@ -143,7 +143,7 @@ export function WizardNav({
 export function DraftRestored({ onStartOver }: { onStartOver: () => void }) {
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink-soft px-4 py-3 text-sm">
-      <p className="text-paper/80">We saved your progress — carry on where you left off.</p>
+      <p className="text-paper/80">We saved your progress. Carry on where you left off.</p>
       <button type="button" onClick={onStartOver} className="font-medium text-paper underline underline-offset-2">
         Start over
       </button>

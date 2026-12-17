@@ -41,7 +41,29 @@ export function emojiOnBody<T extends { title: string; body: string }>(n: T): T 
 }
 
 /** App paths a notification may open. Anything else isn't offered as a tap. */
-const APP_PATHS = ["/chat", "/schedule", "/homework", "/community", "/profile", "/notifications", "/registers", "/requests", "/dog", "/today", "/onboarding", "/conversation/", "/requests/", "/homework-detail/"];
+const APP_PATHS = [
+  "/chat",
+  "/schedule",
+  "/homework",
+  "/community",
+  "/profile",
+  "/notifications",
+  "/registers",
+  "/requests",
+  "/dog",
+  "/today",
+  "/onboarding",
+  // Sent by the website and the database too: the check-in reminder, the register reminder,
+  // a 1-1 booked (/day/<date>) and a signed waiver (/dog/<id>, the trainer's dog page).
+  "/checkin",
+  "/register",
+  "/conversation/",
+  "/requests/",
+  "/homework-detail/",
+  "/day/",
+  "/dog/",
+  "/register/",
+];
 function appHref(href: string | null): string | undefined {
   if (!href) return undefined;
   const path = href.split(/[?#]/)[0];
@@ -154,6 +176,6 @@ export async function sendNotification(input: {
     body: JSON.stringify(input),
   });
   const json = (await res.json().catch(() => ({}))) as { error?: string; sent?: number; pushed?: number };
-  if (!res.ok) throw new Error(json.error || "Couldn't send that — please try again.");
+  if (!res.ok) throw new Error(json.error || "Couldn't send that. Please try again.");
   return { sent: json.sent ?? 0, pushed: json.pushed ?? 0 };
 }

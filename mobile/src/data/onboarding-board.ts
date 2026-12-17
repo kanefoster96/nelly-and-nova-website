@@ -280,7 +280,7 @@ export async function setTrainingDay(e: Enquiry, day: Weekday, cadence: "weekly"
     start_on: firstOn,
     enquiry_id: e.id,
     account_id: e.accountId,
-    holder_name: [e.name, e.dogNames].filter(Boolean).join(" — "),
+    holder_name: [e.name, e.dogNames].filter(Boolean).join(", "),
     created_by: auth.session?.user.id ?? null,
   });
   if (error) throw new Error("Saved their training day, but couldn't hold their place on the calendar.");

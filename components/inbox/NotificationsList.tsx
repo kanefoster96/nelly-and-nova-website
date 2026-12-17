@@ -82,7 +82,7 @@ export function NotificationsList({ initial }: { initial: Notification[] }) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-6 w-6 text-paper-dim" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d={BELL.path} />
         </svg>
-        <p className="text-sm text-paper-dim">{error ? "Couldn't load your notifications — please refresh." : "No notifications yet."}</p>
+        <p className="text-sm text-paper-dim">{error ? "Couldn't load your notifications. Please refresh." : "No notifications yet."}</p>
       </div>
     );
   }

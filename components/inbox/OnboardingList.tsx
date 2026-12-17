@@ -162,7 +162,7 @@ export function OnboardingList({
                     : "Payment link sent"}
                 </p>
                 <p className="mt-1 text-xs text-paper-dim">
-                  GoCardless Direct Debit — only staff can send. The customer
+                  GoCardless Direct Debit. Only staff can send. The customer
                   sets it up and contacts us.
                 </p>
                 <div className="mt-2 flex items-center gap-2">

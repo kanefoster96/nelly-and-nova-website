@@ -16,6 +16,7 @@ import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { supabase } from "@/lib/supabase";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 type Outcome = "sent" | "skipped" | "draft";
 type QueueDog = { id: string; name: string; photoUrl: string | null; alreadySent: boolean };
@@ -76,6 +77,8 @@ function DogStep({
   const draft = useReportDraft({ dogId: dog.id, date });
   const [step, setStep] = useState<Step>("card");
   const [busy, setBusy] = useState<"next" | "send" | "skip" | null>(null);
+  // Next, Skip and Send share one guard: one save at a time, so a dog never gets two cards.
+  const guard = useInFlight();
 
   // Closing the page part way keeps what's written.
   useEffect(() => {
@@ -87,7 +90,11 @@ function DogStep({
   if (!draft.loaded || !draft.dog) return <ReportLoading draft={draft} />;
   const first = (draft.dog.name || "").trim();
 
-  async function next() {
+  function next() {
+    return guard(() => nextOnce());
+  }
+
+  async function nextOnce() {
     setBusy("next");
     try {
       if (draft.touched && draft.hasContent) await draft.saveDraft();
@@ -101,7 +108,11 @@ function DogStep({
     }
   }
 
-  async function skip() {
+  function skip() {
+    return guard(() => skipOnce());
+  }
+
+  async function skipOnce() {
     setBusy("skip");
     try {
       const keep = draft.hasContent && !draft.sent;
@@ -115,7 +126,11 @@ function DogStep({
     }
   }
 
-  async function send() {
+  function send() {
+    return guard(() => sendOnce());
+  }
+
+  async function sendOnce() {
     const missing = draft.problem();
     if (missing) {
       hapticWarning();

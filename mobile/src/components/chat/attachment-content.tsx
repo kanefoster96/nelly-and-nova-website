@@ -16,7 +16,7 @@ export function AttachmentContent({ attachment, mine }: { attachment: Attachment
     return (
       <View style={{ width: 208, minHeight: 72, borderRadius: 12, backgroundColor: "rgba(127,127,127,0.15)", alignItems: "center", justifyContent: "center", gap: 6, padding: 12 }}>
         <Ionicons name={attachment.type === "video" ? "videocam-off-outline" : "document-outline"} size={20} color={color} />
-        <Text style={{ color, fontSize: 13, textAlign: "center" }}>{attachment.removed ? "Video removed — homework completed" : "This file isn't available"}</Text>
+        <Text style={{ color, fontSize: 13, textAlign: "center" }}>{attachment.removed ? "Video removed, homework completed" : "This file isn't available"}</Text>
       </View>
     );
   }

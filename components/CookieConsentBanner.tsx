@@ -74,7 +74,7 @@ export function CookieConsentBanner() {
         </p>
         <p id="cookie-body" className="mt-2 text-sm leading-relaxed text-neutral-300">
           We&apos;d be grateful if you accepted. Cookies help us get our ads to the
-          right people — it&apos;s how we reach other local dog owners in Tynemouth,
+          right people. It&apos;s how we reach other local dog owners in Tynemouth,
           Backworth and around who haven&apos;t found us yet. You can read our cookie
           policy{" "}
           <Link href="/cookies" className="text-white underline underline-offset-2 hover:text-white/80">

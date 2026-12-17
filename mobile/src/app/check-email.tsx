@@ -7,6 +7,7 @@ import { AuthScreen } from "@/components/auth-screen";
 import { ErrorText, LinkButton } from "@/components/ui";
 import { sendLoginLink } from "@/lib/auth-flow";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /**
  * "Check your email": a button is emailed as the screen opens. Tapped on
@@ -32,7 +33,18 @@ export default function CheckEmailScreen() {
     });
   }, [email]);
 
-  async function send() {
+  const guard = useInFlight();
+
+  // Ignores a second tap (or the keyboard's Go) while the first is on its way.
+
+  function send() {
+
+    return guard(() => sendOnce());
+
+  }
+
+
+  async function sendOnce() {
     if (sending || !email) return;
     setSending(true);
     setError(null);

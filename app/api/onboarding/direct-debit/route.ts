@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   let status = await load();
   if (!status?.billingRequestId) {
     return Response.json(
-      { error: "Your Direct Debit isn't ready yet — we'll set it up after your meet & greet.", directDebit: status?.directDebit ?? "none" },
+      { error: "Your Direct Debit isn't ready yet. We'll set it up after your meet & greet.", directDebit: status?.directDebit ?? "none" },
       { status: 404 }
     );
   }

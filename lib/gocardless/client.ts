@@ -64,19 +64,27 @@ export type BillingRequest = {
 };
 
 /** A Direct Debit (Bacs, GBP) set-up request, nothing charged. */
-export async function createMandateRequest(opts: { enquiryId: string }): Promise<BillingRequest> {
-  const json = await gc<{ billing_requests: BillingRequest }>(
-    "POST",
-    "/billing_requests",
-    {
-      billing_requests: {
-        mandate_request: { scheme: "bacs", currency: "GBP" },
-        metadata: { ...SOURCE, enquiry_id: opts.enquiryId },
+export async function createMandateRequest(opts: { enquiryId: string; attempt: number }): Promise<BillingRequest> {
+  try {
+    const json = await gc<{ billing_requests: BillingRequest }>(
+      "POST",
+      "/billing_requests",
+      {
+        billing_requests: {
+          mandate_request: { scheme: "bacs", currency: "GBP" },
+          metadata: { ...SOURCE, enquiry_id: opts.enquiryId },
+        },
       },
-    },
-    `nn-brq-${opts.enquiryId}-${Date.now()}`
-  );
-  return json.billing_requests;
+      // One key per set-up attempt for this request (a new one only after an
+      // earlier set-up failed or was cancelled), so two taps can't make two.
+      `nn-brq-${opts.enquiryId}-${opts.attempt}`
+    );
+    return json.billing_requests;
+  } catch (err) {
+    const existing = conflictingResourceId(err);
+    if (!existing) throw err;
+    return getBillingRequest(existing);
+  }
 }
 
 /**
@@ -144,21 +152,39 @@ export async function createPayment(opts: {
   if (!Number.isInteger(opts.amountPence) || opts.amountPence < 100 || opts.amountPence > 100000) {
     throw new GoCardlessError("That amount doesn't look right.", 400);
   }
-  const json = await gc<{ payments: Payment }>(
-    "POST",
-    "/payments",
-    {
-      payments: {
-        amount: opts.amountPence,
-        currency: "GBP",
-        description: opts.description.slice(0, 100),
-        links: { mandate: opts.mandateId },
-        metadata: { ...SOURCE, booking_id: opts.bookingId },
+  try {
+    const json = await gc<{ payments: Payment }>(
+      "POST",
+      "/payments",
+      {
+        payments: {
+          amount: opts.amountPence,
+          currency: "GBP",
+          description: opts.description.slice(0, 100),
+          links: { mandate: opts.mandateId },
+          metadata: { ...SOURCE, booking_id: opts.bookingId },
+        },
       },
-    },
-    `nn-pay-${opts.bookingId}${opts.attempt ? `-${opts.attempt}` : ""}`
-  );
-  return json.payments;
+      `nn-pay-${opts.bookingId}${opts.attempt ? `-${opts.attempt}` : ""}`
+    );
+    return json.payments;
+  } catch (err) {
+    // Same key used before (a retry after a dropped connection): GoCardless
+    // already made that payment, so hand it back instead of failing.
+    const existing = conflictingResourceId(err);
+    if (!existing) throw err;
+    const json = await gc<{ payments: Payment }>("GET", `/payments/${encodeURIComponent(existing)}`);
+    return json.payments;
+  }
+}
+
+/** The resource an idempotency-key conflict (409) points at, if that's what this error is. */
+function conflictingResourceId(err: unknown): string | null {
+  if (!(err instanceof GoCardlessError) || err.status !== 409 || !Array.isArray(err.details)) return null;
+  for (const e of err.details as { reason?: string; links?: { conflicting_resource_id?: string } }[]) {
+    if (e?.reason === "idempotent_creation_conflict" && e.links?.conflicting_resource_id) return e.links.conflicting_resource_id;
+  }
+  return null;
 }
 
 /** The mandate a payment was taken on (read only). */

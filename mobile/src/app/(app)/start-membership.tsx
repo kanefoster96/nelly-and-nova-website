@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useAuth } from "@/auth/AuthProvider";
@@ -15,6 +15,7 @@ import { addDays, formatShortDay, pluralDay, todayISO, weekdayOf } from "@/data/
 import { supabase } from "@/lib/supabase";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 type Dog = { id: string; name: string; accountId: string | null; ownerName: string | null };
 
@@ -31,7 +32,7 @@ function nextOn(day: Weekday, from: string): { value: string; label: string }[] 
 
 const SERVICES: { value: MembershipService; title: string; icon: "paw-outline" | "person-outline" | "phone-portrait-outline"; hint: string }[] = [
   { value: "full_day", title: "Full Day Training", icon: "paw-outline", hint: `A regular day, Monday to Thursday · ${membershipPrice("full_day")}` },
-  { value: "one_to_one", title: "1-1 Training", icon: "person-outline", hint: `Every week or every other week, 12–1pm or 1–2pm · ${membershipPrice("one_to_one")}` },
+  { value: "one_to_one", title: "1-1 Training", icon: "person-outline", hint: `Every week or every other week, 12 to 1pm or 1 to 2pm · ${membershipPrice("one_to_one")}` },
   { value: "online", title: "Online Training", icon: "phone-portrait-outline", hint: `Homework from us every week · ${membershipPrice("online")}` },
 ];
 
@@ -62,6 +63,8 @@ export default function StartMembershipScreen() {
   const [startOn, setStartOn] = useState<string | null>(bookingDate && bookingDate >= today ? bookingDate : null);
   const [goals, setGoals] = useState<string[]>([""]);
   const [busy, setBusy] = useState(false);
+  const guard = useInFlight();
+  const started = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -98,8 +101,13 @@ export default function StartMembershipScreen() {
   const has = (s: MembershipService) => current.some((m) => m.service === s);
   const owner = dog.ownerName?.split(" ")[0] || "the owner";
 
-  async function start() {
-    if (!dog) return;
+  // Once only: a second tap while it's starting (or after it has) is ignored.
+  function start() {
+    return guard(startOnce);
+  }
+
+  async function startOnce() {
+    if (!dog || started.current) return;
     if (!dog.accountId) return Alert.alert("No owner's account yet", `${dog.name} needs to be on an owner's account first.`);
     if (service !== "online" && !startOn) return Alert.alert("Pick the first session");
     setBusy(true);
@@ -118,6 +126,7 @@ export default function StartMembershipScreen() {
         await startFullDayMembership({ dogId: dog.id, accountId: dog.accountId, startOn: startOn!, cadence });
         message = `${dog.name} is on Full Day Training, ${pluralDay(day)}${cadence === "alternating" ? " every other week" : ""}, from ${formatShortDay(startOn!)}.`;
       }
+      started.current = true;
       hapticSuccess();
       Alert.alert("Membership started", message, [{ text: "OK", onPress: () => router.back() }]);
     } catch (err) {

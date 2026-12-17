@@ -399,7 +399,7 @@ function DogPageView({
         {memberships.some((m) => m.service === "online") && (
           <OptionPill icon="clipboard-outline" label="Weekly check-in" hint="How this week's homework went · optional" onPress={() => onOpen("/checkin")} />
         )}
-        <OptionPill icon="person-outline" label="Book a 1-1" hint="Monday to Thursday, 12–1pm or 1–2pm · booked straight away" onPress={() => onManage("one_to_one")} />
+        <OptionPill icon="person-outline" label="Book a 1-1" hint="Monday to Thursday, 12 to 1pm or 1 to 2pm · booked straight away" onPress={() => onManage("one_to_one")} />
         <OptionPill icon="add-circle-outline" label="Book an extra Full Day" hint="We'll confirm or suggest another day" onPress={() => onManage("one_off")} />
         {placements.length > 0 && <OptionPill icon="repeat-outline" label="Switch my regular day" hint="Just once, or for good" onPress={() => onManage("switch")} />}
         <OptionPill icon="calendar-outline" label="Add a regular day" hint="Every week, or every other week" onPress={() => onManage("add_regular")} />

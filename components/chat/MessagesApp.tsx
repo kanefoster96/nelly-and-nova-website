@@ -75,7 +75,7 @@ export function MessagesApp({
 }
 
 /** One clear channel for owners: this chat, with a notification when we reply. */
-const ONE_CHANNEL = "Message us here for anything — we reply in the app, and you'll get a notification when we do.";
+const ONE_CHANNEL = "Message us here for anything. We reply in the app, and you'll get a notification when we do.";
 
 function OwnerMessages({
   userId,
@@ -195,7 +195,7 @@ function SignedOut() {
     <MessagesScreen title={`Chat with ${site.name}`}>
       <div className="flex-1 overflow-y-auto px-6 py-8">
         <p className="text-paper-dim">
-          Got a question about your dog? Log in and send us a message — the team will reply here.
+          Got a question about your dog? Log in and send us a message. The team will reply here.
         </p>
         <div className="mt-6 flex flex-col gap-3">
           <Link

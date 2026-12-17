@@ -86,7 +86,7 @@ export async function sendChatMessage(
   });
   if (error) {
     console.error("sendChatMessage failed", error);
-    return { success: false, error: "Could not send your message — please try again." };
+    return { success: false, error: "Could not send your message. Please try again." };
   }
   // A trainer's reply: let the owner know in the app (the route checks it's a trainer).
   if (notifyOwner) void fetch("/api/chat/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) }).catch(() => {});

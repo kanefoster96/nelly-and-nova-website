@@ -193,7 +193,7 @@ function DrawingPad({ onChange, invalid }: { onChange: (dataUrl: string) => void
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        aria-label="Signature pad — draw your signature with your finger or mouse"
+        aria-label="Signature pad. Draw your signature with your finger or mouse"
         role="img"
         className={`block h-44 w-full cursor-crosshair touch-none select-none overscroll-contain rounded-lg border bg-ink ${
           invalid ? "border-red-400/60" : "border-white/10"

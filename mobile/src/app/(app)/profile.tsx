@@ -155,7 +155,7 @@ export default function ProfileScreen() {
               onPress={async () => {
                 try {
                   const json = await exportMyData();
-                  await Share.share({ title: "Nelly & Nova — your data", message: json });
+                  await Share.share({ title: "Nelly & Nova: your data", message: json });
                 } catch (err) {
                   hapticError();
                   Alert.alert("Couldn't get your data", err instanceof Error ? err.message : "Please try again.");

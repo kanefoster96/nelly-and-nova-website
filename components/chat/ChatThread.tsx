@@ -185,7 +185,7 @@ function AttachmentContent({
       <div className="flex h-32 w-48 items-center justify-center rounded-lg bg-white/5 text-xs text-paper-dim">
         {message.attachmentUrl === null
           ? message.attachmentPath.startsWith(HOMEWORK_VIDEO_PREFIX)
-            ? "Video removed — homework completed"
+            ? "Video removed, homework completed"
             : "Couldn't load this file"
           : "Loading…"}
       </div>
@@ -372,7 +372,7 @@ export function ChatThread({
   viewerId,
   viewerRole,
   presenceName,
-  emptyLabel = "No messages yet — say hello!",
+  emptyLabel = "No messages yet. Say hello!",
   locked = false,
   lockedMessage,
   owner,
@@ -495,7 +495,7 @@ export function ChatThread({
       .catch(() => {
         if (!cancelled) {
           setMessages([]);
-          setError("Couldn't load the conversation — please refresh.");
+          setError("Couldn't load the conversation. Please refresh.");
         }
       });
     markChatRead(conversationId).catch(() => {});
@@ -681,7 +681,7 @@ export function ChatThread({
     setAttachMenuOpen(false);
     setError(null);
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setError("That file is too large — please keep it under 25MB.");
+      setError("That file is too large. Please keep it under 25MB.");
       return;
     }
     const caption = draft.trim();
@@ -698,7 +698,7 @@ export function ChatThread({
     const path = await uploadAttachment(conversationId, file);
     if (!path) {
       setSending(false);
-      setError("Could not upload that file — please try again.");
+      setError("Could not upload that file. Please try again.");
       dropOptimistic(tempId);
       setDraft(caption);
       return;

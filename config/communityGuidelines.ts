@@ -15,7 +15,7 @@ export const communityGuidelines: LegalDoc = {
       heading: "1. Be kind",
       blocks: [
         { ul: [
-          "Celebrate each other's dogs — every dog learns at their own pace.",
+          "Celebrate each other's dogs. Every dog learns at their own pace.",
           "No bullying, harassment, hate speech, threats or discrimination of any kind.",
           "Disagree politely. Training advice for your dog comes from our trainers, so please don't criticise other owners' methods.",
         ] },

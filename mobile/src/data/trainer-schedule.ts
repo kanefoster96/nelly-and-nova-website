@@ -87,13 +87,13 @@ export function formatShortDay(iso: string): string {
   return `${DAY_LABELS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${SHORT_MONTHS[d.getUTCMonth()]}`;
 }
 
-/** "2 – 6 Nov", "30 Nov – 4 Dec". */
+/** "2 to 5 Nov", "30 Nov to 3 Dec": Monday to Thursday. */
 export function formatWeekRange(monday: string): string {
   const a = toDate(monday);
-  const b = toDate(addDays(monday, 4));
+  const b = toDate(addDays(monday, 3));
   return a.getUTCMonth() === b.getUTCMonth()
-    ? `${a.getUTCDate()} – ${b.getUTCDate()} ${SHORT_MONTHS[b.getUTCMonth()]}`
-    : `${a.getUTCDate()} ${SHORT_MONTHS[a.getUTCMonth()]} – ${b.getUTCDate()} ${SHORT_MONTHS[b.getUTCMonth()]}`;
+    ? `${a.getUTCDate()} to ${b.getUTCDate()} ${SHORT_MONTHS[b.getUTCMonth()]}`
+    : `${a.getUTCDate()} ${SHORT_MONTHS[a.getUTCMonth()]} to ${b.getUTCDate()} ${SHORT_MONTHS[b.getUTCMonth()]}`;
 }
 
 /** "Mondays" for a weekday. */

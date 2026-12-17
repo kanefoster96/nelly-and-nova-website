@@ -48,8 +48,8 @@ export const priceText = {
 export const schedule = {
   days: "Monday to Thursday",
   fullDayDogsPerDay: 5,
-  // A word joiner after the dash keeps "1–2pm" from breaking across lines.
-  oneToOneSlots: ["12–\u20601pm", "1–\u20602pm"],
+  // Written with "to", never a dash (the copy has no dashes).
+  oneToOneSlots: ["12 to 1pm", "1 to 2pm"],
 } as const;
 
 /**
@@ -348,7 +348,7 @@ export const privacy = {
         { p: "We receive, collect, and store any information you enter on our website or provide in other ways. This may include:" },
         { ul: [
           "Personal details such as your name, address, email address, and contact number.",
-          "Information about your dog, including name, age, breed, behaviour history, and health information — collected only to help us tailor training sessions to your dog’s individual needs.",
+          "Information about your dog, including name, age, breed, behaviour history, and health information, collected only to help us tailor training sessions to your dog’s individual needs.",
           "Information related to your bookings, purchases, or payment details (including credit or debit card information, processed securely via our payment provider).",
           "Internet Protocol (IP) address, device information, and browsing activity for website analytics.",
           "Communications, messages, feedback, or reviews you provide.",
@@ -465,10 +465,10 @@ export const cookies = {
       heading: "3. Types of Cookies We Use",
       blocks: [
         { ul: [
-          "Essential cookies — required for the website and core features such as bookings and checkout to function. These cannot be switched off.",
-          "Functional cookies — remember your choices and preferences to give you a better experience.",
-          "Analytics cookies — help us understand how visitors use the site so we can improve it. These are only set with your consent.",
-          "Marketing cookies — used to measure the effectiveness of our advertising and social content. These are only set with your consent.",
+          "Essential cookies: required for the website and core features such as bookings and checkout to function. These cannot be switched off.",
+          "Functional cookies: remember your choices and preferences to give you a better experience.",
+          "Analytics cookies: help us understand how visitors use the site so we can improve it. These are only set with your consent.",
+          "Marketing cookies: used to measure the effectiveness of our advertising and social content. These are only set with your consent.",
         ] },
       ],
     },
@@ -807,7 +807,7 @@ export const faq = {
     {
       q: "How long does the training take?",
       a: [
-        'Training varies based on your dog and their specific behaviours. Promising results in set time periods requires lots of "punishment" - we believe in supporting dogs through their journey and rewarding their learning at their own pace. We work by telling your dog the answers first, before working on correcting their mistakes.',
+        'Training varies based on your dog and their specific behaviours. Promising results in set time periods requires lots of "punishment". We believe in supporting dogs through their journey and rewarding their learning at their own pace. We work by telling your dog the answers first, before working on correcting their mistakes.',
         "The homework provided each week is designed to help them progress more quickly, so the more you learn and ask us, the faster your dog will progress. Once you feel like they're ready, you can cancel anytime.",
       ],
     },
@@ -815,7 +815,7 @@ export const faq = {
       q: "Do I need a meet and greet?",
       a: [
         "For Full Day Training, yes, and it's free. Before we can collect your dog for training, they need to be familiar with us. We also like to know how your dog behaves with you, and chat in-person about your struggles and goals for their training.",
-        "There are no wrong answers. If you don't care about your dog jumping up but would just like to have them not pull on the lead - that's what we will help you with!",
+        "There are no wrong answers. If you don't care about your dog jumping up but would just like to have them not pull on the lead, that's what we will help you with!",
         "For 1-1 and Online Training, you don't need one. You can book a 1-1 slot or get started with Online Training straight from our request form.",
       ],
     },

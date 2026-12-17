@@ -24,6 +24,7 @@ import { ageFrom } from "@/data/dog-profile";
 import { callNumber, openDirections, openWhatsApp, sendEmail } from "@/lib/contact";
 import { hapticError } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 function Line({ label, value, onPress, icon = "open-outline", last }: { label: string; value: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>["name"]; last?: boolean }) {
   const body = (
@@ -71,6 +72,7 @@ export default function DogScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const [memberships, setMemberships] = useState<Membership[]>([]);
+  const guard = useInFlight();
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -105,15 +107,16 @@ export default function DogScreen() {
       {
         text: "End membership",
         style: "destructive",
-        onPress: async () => {
-          try {
-            await endMembership(m.id, m.startOn > last ? addDays(m.startOn, -1) : last);
-            load();
-          } catch (err) {
-            hapticError();
-            Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
-          }
-        },
+        onPress: () =>
+          guard(async () => {
+            try {
+              await endMembership(m.id, m.startOn > last ? addDays(m.startOn, -1) : last);
+              load();
+            } catch (err) {
+              hapticError();
+              Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
+            }
+          }),
       },
     ]);
   }

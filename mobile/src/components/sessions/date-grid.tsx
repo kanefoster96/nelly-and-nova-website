@@ -113,7 +113,7 @@ export function DateGrid({
         </View>
       ))}
       <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 4 }}>
-        {allowFull ? `Counts are dogs booked out of ${DAY_CAPACITY}.` : "Green days are best — we'll confirm or suggest another day. Orange has one space left; faded days are full."}
+        {allowFull ? `Counts are dogs booked out of ${DAY_CAPACITY}.` : "Green days are best. We'll confirm or suggest another day. Orange has one space left; faded days are full."}
       </Text>
     </View>
   );

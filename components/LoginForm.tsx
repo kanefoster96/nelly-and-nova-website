@@ -20,6 +20,7 @@ export function LoginForm() {
   const [status, setStatus] = useState<"idle" | "submitting">("idle");
 
   async function submit() {
+    if (status === "submitting") return;
     const e: Record<string, string> = {};
     if (!EMAIL_RE.test(email)) e.email = "Enter a valid email address.";
     if (!password) e.password = "Enter your password.";

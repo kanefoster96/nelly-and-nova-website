@@ -48,7 +48,7 @@ export default async function CreateAccountPage({
             {fromBooking && (
               <p className="glass mx-auto mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-paper hover:bg-white/[0.08]">
                 <CheckCircleIcon width={18} height={18} />
-                Request sent — we&apos;ve got your details.
+                Request sent, we&apos;ve got your details.
               </p>
             )}
             <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-paper/70">

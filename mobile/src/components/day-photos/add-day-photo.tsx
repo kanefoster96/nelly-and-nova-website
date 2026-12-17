@@ -12,6 +12,7 @@ import { todayLondon } from "@/data/sessions";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors, GLASS_BORDER } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /** JPEG quality for the upload: about a tenth of the original's size, still sharp on a phone. */
 const QUALITY = 0.5;
@@ -29,6 +30,8 @@ export function AddDayPhoto({ dogId, dogName }: { dogId: string; dogName: string
   const [photos, setPhotos] = useState<DayPhoto[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
+  // One batch at a time, and one delete: no photo goes up (or the owner hears) twice.
+  const guard = useInFlight();
 
   const load = useCallback(async () => {
     try {
@@ -44,7 +47,11 @@ export function AddDayPhoto({ dogId, dogName }: { dogId: string; dogName: string
     }, [load]),
   );
 
-  async function pick(from: "camera" | "library") {
+  function pick(from: "camera" | "library") {
+    return guard(() => pickOnce(from));
+  }
+
+  async function pickOnce(from: "camera" | "library") {
     try {
       if (from === "camera") {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -108,16 +115,17 @@ export function AddDayPhoto({ dogId, dogName }: { dogId: string; dogName: string
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteDayPhoto(photo);
-            animateListChange();
-            setPhotos((list) => list.filter((p) => p.id !== photo.id));
-          } catch (err) {
-            hapticError();
-            Alert.alert("Couldn't delete it", err instanceof Error ? err.message : "Please try again.");
-          }
-        },
+        onPress: () =>
+          void guard(async () => {
+            try {
+              await deleteDayPhoto(photo);
+              animateListChange();
+              setPhotos((list) => list.filter((p) => p.id !== photo.id));
+            } catch (err) {
+              hapticError();
+              Alert.alert("Couldn't delete it", err instanceof Error ? err.message : "Please try again.");
+            }
+          }),
       },
     ]);
   }

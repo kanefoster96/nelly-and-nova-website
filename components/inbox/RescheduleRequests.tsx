@@ -360,6 +360,7 @@ function UnpaidRow({ session: s, onDone, onError }: { session: UnpaidSession; on
   }, [s.accountId, s.amountPence, s.kind]);
 
   async function run(key: string, action: () => Promise<string>) {
+    if (busy) return;
     setBusy(key);
     try {
       onDone(await action());

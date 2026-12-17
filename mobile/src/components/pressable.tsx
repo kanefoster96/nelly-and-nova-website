@@ -121,9 +121,22 @@ export const Pressable = forwardRef<ElementRef<typeof RNPressable>, PressablePro
     ]).start();
   }
 
+  // A press whose handler is still working (it returned a promise) ignores
+  // further taps until it settles: no double saves, sends or charges.
+  const pending = useRef(false);
+
   function press(e: GestureResponderEvent) {
+    if (pending.current) return;
     const before = hapticsFired();
-    onPress?.(e);
+    const result = onPress?.(e) as unknown;
+    if (result && typeof (result as Promise<unknown>).then === "function") {
+      pending.current = true;
+      Promise.resolve(result as Promise<unknown>)
+        .catch(() => undefined)
+        .finally(() => {
+          pending.current = false;
+        });
+    }
     if (haptic === "light" && !quiet && hapticsFired() === before) hapticTap();
   }
 

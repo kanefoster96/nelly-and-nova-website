@@ -36,6 +36,11 @@ export async function POST(request: Request) {
   if (booking.payment_status === "paid" || booking.payment_status === "pending") {
     return Response.json({ error: booking.payment_status === "paid" ? "That session is already paid." : "A payment for that session is already on its way." }, { status: 409 });
   }
+  if (booking.payment_status === "waived") return Response.json({ error: "That session was waived." }, { status: 409 });
+  // A GoCardless payment already taken for it: only a failed one may be retried.
+  if (booking.gc_payment_id && booking.payment_status !== "failed") {
+    return Response.json({ error: "A payment for that session is already on its way." }, { status: 409 });
+  }
   if (!booking.account_id) return Response.json({ error: "That session isn't linked to an owner's account." }, { status: 409 });
 
   const { data: mandate } = await supabase
@@ -67,6 +72,21 @@ export async function POST(request: Request) {
   const day = new Date(`${booking.on_date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
   const description = `${kind === "one_to_one" ? "1-1" : "Full Day"} ${day}${dog?.name ? ` · ${dog.name}` : ""}`;
 
+  // Claim it first (only while still unpaid or failed), so two taps or two
+  // trainers at once can't both reach GoCardless. The idempotency key below
+  // is the second lock.
+  const claimedAt = new Date().toISOString();
+  const { data: claimed, error: claimError } = await supabase
+    .from("bookings")
+    .update({ payment_status: "pending", charged_at: claimedAt })
+    .eq("id", bookingId)
+    .or("payment_status.is.null,payment_status.in.(unpaid,failed)")
+    .select("id");
+  if (claimError) return Response.json({ error: "Couldn't charge that session. Please try again." }, { status: 500 });
+  if (!claimed?.length) return Response.json({ error: "A payment for that session is already on its way." }, { status: 409 });
+  const release = () =>
+    supabase.from("bookings").update({ payment_status: booking.payment_status ?? "unpaid", charged_at: booking.charged_at }).eq("id", bookingId).eq("charged_at", claimedAt);
+
   try {
     const payment = await createPayment({
       mandateId: mandate.mandate_id as string,
@@ -78,11 +98,15 @@ export async function POST(request: Request) {
     });
     const { error: saveError } = await supabase
       .from("bookings")
-      .update({ payment_status: "pending", gc_payment_id: payment.id, amount_pence: amountPence, charged_at: new Date().toISOString() })
+      .update({ payment_status: "pending", gc_payment_id: payment.id, amount_pence: amountPence, charged_at: claimedAt })
       .eq("id", bookingId);
     if (saveError) console.error("sessions/charge: saved payment but not the booking", payment.id, saveError.message);
     return Response.json({ ok: true, paymentId: payment.id, amountPence, chargeDate: payment.charge_date ?? null });
   } catch (err) {
+    // Put the session back so it can be tried again. If GoCardless did make
+    // the payment (a dropped connection), the retry's same idempotency key
+    // gets that payment back rather than a second one (lib/gocardless/client.ts).
+    await release();
     const message = err instanceof GoCardlessError ? err.message : "Couldn't reach GoCardless. Please try again.";
     return Response.json({ error: message }, { status: 502 });
   }

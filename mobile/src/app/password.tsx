@@ -7,6 +7,7 @@ import { AuthScreen } from "@/components/auth-screen";
 import { ErrorText, FieldLabel, LinkButton, PrimaryButton, TextField } from "@/components/ui";
 import { signInWithPassword } from "@/lib/auth-flow";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /** Log in, step two, for an address that has an account. "Forgot password?" emails a button. */
 export default function PasswordScreen() {
@@ -17,7 +18,18 @@ export default function PasswordScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin() {
+  const guard = useInFlight();
+
+  // Ignores a second tap (or the keyboard's Go) while the first is on its way.
+
+  function handleLogin() {
+
+    return guard(() => handleLoginOnce());
+
+  }
+
+
+  async function handleLoginOnce() {
     if (loading || !password) return;
     setError(null);
     setLoading(true);

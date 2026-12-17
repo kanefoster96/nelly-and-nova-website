@@ -13,6 +13,7 @@ import { MAX_VIDEO_SECONDS, type PickedVideo } from "@/data/homework/assigned";
 import { DRILL_RATINGS, getCheckinForms, OVERALL, OVERALL_LABEL, REPLY_PROMISE, submitCheckin, weekLabel, type CheckinForm, type DrillRating, type WeekOverall } from "@/data/memberships";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 const RATING_TONE: Record<DrillRating, string> = { great: colors.success, ok: colors.foreground, struggled: colors.warning };
 
@@ -59,6 +60,7 @@ export default function CheckinScreen() {
   const [note, setNote] = useState("");
   const [video, setVideo] = useState<PickedVideo | null>(null);
   const [stage, setStage] = useState<"idle" | "uploading" | "saving">("idle");
+  const guard = useInFlight();
 
   const load = useCallback(async () => {
     try {
@@ -122,7 +124,12 @@ export default function CheckinScreen() {
     }
   }
 
-  async function send() {
+  // Sent once: a second tap while it's uploading or saving is ignored.
+  function send() {
+    return guard(sendOnce);
+  }
+
+  async function sendOnce() {
     if (!form) return;
     if (!overall && !note.trim() && !video && Object.keys(ratings).length === 0) return Alert.alert("Tap how it went", "Or add a note.");
     try {

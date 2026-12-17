@@ -38,6 +38,7 @@ import { callNumber, openWhatsApp, sendEmail } from "@/lib/contact";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
 import { colors } from "@/theme";
+import { useInFlight } from "@/lib/use-in-flight";
 
 /** Full Day Training runs Monday to Thursday. */
 const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday"];
@@ -126,6 +127,8 @@ export default function OnboardingDetailScreen() {
   const [progress, setProgress] = useState<OnboardingProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // One action at a time: a second tap never sends a link, an email or a booking twice.
+  const guard = useInFlight();
   const [form, setForm] = useState<"meet" | "day" | "close" | null>(null);
   const [showAll, setShowAll] = useState(false);
 
@@ -177,7 +180,11 @@ export default function OnboardingDetailScreen() {
   const dogWords = enquiry.dogNames ? enquiry.dogNames.replace(/, ([^,]*)$/, " & $1") : "their dog";
   const link = joinUrl(enquiry, config.siteUrl);
 
-  async function act(key: string, run: () => Promise<string | void>) {
+  function act(key: string, run: () => Promise<string | void>) {
+    return guard(() => actOnce(key, run));
+  }
+
+  async function actOnce(key: string, run: () => Promise<string | void>) {
     setBusy(key);
     try {
       const message = await run();

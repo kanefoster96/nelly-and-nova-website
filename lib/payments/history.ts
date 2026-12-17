@@ -87,7 +87,7 @@ export function paymentHistory(
       service: r.service,
       sessionDate: r.toDate,
       chargeDate: r.createdAt.slice(0, 10),
-      amount: extraSessionPrice(r.service ?? ""),
+      amount: extraSessionPrice(r.service ?? "", true),
     });
   }
 

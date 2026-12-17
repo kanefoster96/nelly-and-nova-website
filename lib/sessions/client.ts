@@ -272,6 +272,14 @@ export async function chargeSession(bookingId: string, amountPence: number): Pro
 }
 
 export async function setPaymentStatus(bookingId: string, status: "paid" | "waived" | "unpaid"): Promise<void> {
-  const { error } = await sb().from("bookings").update({ payment_status: status }).eq("id", bookingId);
+  // Only an unpaid or failed session changes here: one with a Direct Debit
+  // payment on its way (or already paid) is left for GoCardless to settle.
+  const { data, error } = await sb()
+    .from("bookings")
+    .update({ payment_status: status })
+    .eq("id", bookingId)
+    .or("payment_status.is.null,payment_status.in.(unpaid,failed)")
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That session's payment has already changed. Refresh to see where it's got to.");
 }

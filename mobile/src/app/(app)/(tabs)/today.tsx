@@ -118,6 +118,9 @@ export default function TodayScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // Dogs (or 1-1s) with a change on its way: a second tap is ignored until it lands, so an
+  // owner is never told twice and the register is never written twice.
+  const inFlight = useRef(new Set<string>());
   const [dragging, setDragging] = useState(false);
   const loadingFor = useRef(date);
 
@@ -217,6 +220,8 @@ export default function TodayScreen() {
 
   async function changeStatus(dog: TodayDog, status: StopStatus, notify: false | "first" | "again", r: RouteRun = run) {
     const dogId = dog.entry.dogId!;
+    if (inFlight.current.has(dogId)) return;
+    inFlight.current.add(dogId);
     setBusy(dogId);
     try {
       const was = route[r].get(dogId)?.status;
@@ -252,11 +257,13 @@ export default function TodayScreen() {
       hapticError();
       Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
     } finally {
+      inFlight.current.delete(dogId);
       setBusy(null);
     }
   }
 
   function onRoute(dog: TodayDog) {
+    if (inFlight.current.has(dog.entry.dogId!)) return;
     const name = dog.entry.dogName || "their dog";
     const owner = firstName(dog.ownerName) || "the owner";
     const stop = runStops.get(dog.entry.dogId!);
@@ -287,6 +294,7 @@ export default function TodayScreen() {
   }
 
   function undo(dog: TodayDog) {
+    if (inFlight.current.has(dog.entry.dogId!)) return;
     const name = dog.entry.dogName || "This dog";
     hapticWarning();
     Alert.alert(`${name}: not ${DONE_LABEL[run].toLowerCase()} yet?`, "The stop goes back to waiting.", [
@@ -297,6 +305,8 @@ export default function TodayScreen() {
 
   async function setAbsent(dog: TodayDog, absent: boolean) {
     const dogId = dog.entry.dogId!;
+    if (inFlight.current.has(dogId)) return;
+    inFlight.current.add(dogId);
     setBusy(dogId);
     try {
       await markFullDay(date, dogId, absent ? "absent" : null);
@@ -307,6 +317,7 @@ export default function TodayScreen() {
       hapticError();
       Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
     } finally {
+      inFlight.current.delete(dogId);
       setBusy(null);
     }
   }
@@ -481,6 +492,8 @@ export default function TodayScreen() {
 
   async function markOne(d: TodayDog, mark: OneToOneMark | null) {
     const id = d.entry.refId;
+    if (inFlight.current.has(id)) return;
+    inFlight.current.add(id);
     setBusy(id);
     try {
       await markOneToOne(id, mark, d.entry.dogId);
@@ -496,6 +509,7 @@ export default function TodayScreen() {
       hapticError();
       Alert.alert("That didn't go through", err instanceof Error ? err.message : "Please try again.");
     } finally {
+      inFlight.current.delete(id);
       setBusy(null);
     }
   }
