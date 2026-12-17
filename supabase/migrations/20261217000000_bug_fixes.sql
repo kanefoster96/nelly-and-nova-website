@@ -151,3 +151,18 @@ update public.library_drill_blocks set text = 'Make the same movement with an em
 update public.library_drill_blocks set text = 'Say “sit” just as they begin to sit, then reward. This builds the word onto the action.' where text = 'Say “sit” just as they begin to sit, then reward — building the word onto the action.';
 update public.library_drill_blocks set text = 'Do a few seconds of tug, then ask for a sit to stop. Reward the “off switch”. This teaches your dog to come back down from excitement.' where text = 'Do a few seconds of tug, then ask for a sit to stop. Reward the “off switch” — this teaches your dog to come back down from excitement.';
 update public.library_drill_blocks set text = 'The moment your dog notices the trigger calmly, mark and reward, so it starts to predict good things.' where text = 'The moment your dog notices the trigger calmly, mark and reward — so it starts to predict good things.';
+
+-- ---------------------------------------------------------------------------
+-- Lock down internal functions the API exposed. These six are trigger
+-- functions (triggers still run without EXECUTE); nn_placement_on is only
+-- called from inside other functions, so signed-out visitors don't need it.
+-- Friday is already refused for new bookings, places and requests by the
+-- nn_guard_training_day triggers (20261120000000_memberships_online.sql).
+-- ---------------------------------------------------------------------------
+revoke execute on function public.nn_fill_places_from_dog() from public, anon, authenticated;
+revoke execute on function public.nn_fill_places_from_enquiry() from public, anon, authenticated;
+revoke execute on function public.nn_link_enquiries_to_account() from public, anon, authenticated;
+revoke execute on function public.nn_protect_profile_role() from public, anon, authenticated;
+revoke execute on function public.nn_profile_email() from public, anon, authenticated;
+revoke execute on function public.touch_conversation_last_message() from public, anon, authenticated;
+revoke execute on function public.nn_placement_on(uuid, date) from public, anon;
