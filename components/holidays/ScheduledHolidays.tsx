@@ -20,21 +20,25 @@ const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function ScheduledHolidays({
   heading,
-  year,
+  empty,
   configPeriods,
 }: {
   heading: string;
-  year: string;
+  /** Shown when no upcoming closures are planned. */
+  empty: string;
   configPeriods: Period[];
 }) {
   const holidays = useHolidays();
 
-  // Merge config + trainer-added, de-duplicate identical ranges, sort by start.
+  // Merge config + trainer-added, drop closures that have already ended,
+  // de-duplicate identical ranges and sort by start.
+  const now = new Date();
+  const today = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
   const seen = new Set<string>();
   const periods: Period[] = [];
   for (const p of [...configPeriods, ...holidays.map((h) => ({ start: h.start, end: h.end }))]) {
     const key = `${p.start}_${p.end}`;
-    if (seen.has(key)) continue;
+    if (seen.has(key) || isoToNum(p.end) < today) continue;
     seen.add(key);
     periods.push(p);
   }
@@ -84,7 +88,7 @@ export function ScheduledHolidays({
   return (
     <div className="mt-14">
       <h2 className="display-heading text-xl text-paper sm:text-2xl">{heading}</h2>
-      <p className="mt-2 text-paper-dim">{year}</p>
+      {periods.length === 0 && <p className="mt-4 rounded-3xl bg-white/[0.04] p-6 text-paper/80">{empty}</p>}
 
       {/* Prominent date cards */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -105,10 +109,12 @@ export function ScheduledHolidays({
           <MonthCalendar key={i} y={mm.y} m={mm.m} />
         ))}
       </div>
-      <div className="mt-4 flex items-center gap-2 text-sm text-paper-dim">
-        <span className="inline-block h-4 w-4 rounded-full bg-paper" />
-        Unavailable
-      </div>
+      {periods.length > 0 && (
+        <div className="mt-4 flex items-center gap-2 text-sm text-paper-dim">
+          <span className="inline-block h-4 w-4 rounded-full bg-paper" />
+          Unavailable
+        </div>
+      )}
     </div>
   );
 }

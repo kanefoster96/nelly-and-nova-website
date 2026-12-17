@@ -139,6 +139,7 @@ export const areas: string[] = [
   "Backworth",
   "Holywell",
   "Cramlington",
+  "Blyth",
 ];
 
 /** "Three ways we can help": the three services, as equal choices. */
@@ -338,7 +339,7 @@ export const walkTrainPage = {
 /** Privacy Policy page. Same block structure as the Terms page. */
 export const privacy = {
   heading: "Privacy Policy.",
-  updated: "26 Apr 2026",
+  updated: "17 Dec 2026",
   intro:
     "This Privacy Policy explains how Nelly & Nova collects, uses, and protects personal information provided by visitors, customers, and training clients. By using our website or services, you agree to the collection and use of information in accordance with this policy.",
   sections: [
@@ -349,8 +350,8 @@ export const privacy = {
         { ul: [
           "Personal details such as your name, address, email address, and contact number.",
           "Information about your dog, including name, age, breed, behaviour history, and health information, collected only to help us tailor training sessions to your dog’s individual needs.",
-          "Information related to your bookings, purchases, or payment details (including credit or debit card information, processed securely via our payment provider).",
-          "Internet Protocol (IP) address, device information, and browsing activity for website analytics.",
+          "Information related to your bookings and payments. Your bank details for Direct Debit are collected and held securely by GoCardless, our payment provider; we never see them.",
+          "Basic technical information such as your IP address and device type, which our hosting provider records to keep the website secure and working.",
           "Communications, messages, feedback, or reviews you provide.",
         ] },
       ],
@@ -360,7 +361,7 @@ export const privacy = {
       blocks: [
         { p: "We collect information when you:" },
         { ul: [
-          "Complete a booking or purchase through our website.",
+          "Make a booking or request through our website or app.",
           "Fill out a contact form, questionnaire, or sign-up form.",
           "Provide information directly through messages, email, or in person.",
         ] },
@@ -405,14 +406,13 @@ export const privacy = {
     {
       heading: "Cookies and Tracking Tools",
       blocks: [
-        { p: "We only use essential cookies to operate our website effectively." },
+        { p: "We only use essential cookies, which keep you signed in and remember your choices. We don’t use analytics or advertising cookies. See our [[Cookie Policy|/cookies]] for the details." },
         { p: "You can control or delete cookies through your browser settings at any time:" },
         { ul: [
           "[[Cookie settings in Chrome|https://support.google.com/chrome/answer/95647]]",
           "[[Cookie settings in Safari|https://support.apple.com/en-gb/guide/safari/sfri11471/mac]]",
           "[[Cookie settings in Firefox|https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer]]",
         ] },
-        { p: "To opt out of Google Analytics tracking across all websites, visit: [[tools.google.com/dlpage/gaoptout|https://tools.google.com/dlpage/gaoptout]]" },
       ],
     },
     {
@@ -444,45 +444,45 @@ export const privacy = {
 /** Cookie Policy page. Same block structure as the Terms page. */
 export const cookies = {
   heading: "Cookie Policy.",
-  updated: "27 Apr 2026",
+  updated: "17 Dec 2026",
   intro:
-    "This Cookie Policy explains how Charlotte Smallwood (“we,” “our,” or “us”) uses cookies and similar technologies on this website. It should be read alongside our [[Terms & Conditions|/terms]]. By using our website, you agree to our use of cookies as described below, except where your consent is required and not given.",
+    "This Cookie Policy explains how Charlotte Smallwood (“we,” “our,” or “us”) uses cookies and similar technologies on this website. It should be read alongside our [[Terms & Conditions|/terms]]. By using our website, you agree to our use of the essential cookies described below.",
   sections: [
     {
       heading: "1. What Are Cookies",
       blocks: [
         { p: "Cookies are small text files placed on your device when you visit a website. They are widely used to make websites work, to improve your experience, and to provide information to the site owner." },
-        { p: "Similar technologies such as local storage and pixels may also be used. In this policy, we refer to all of these as “cookies”." },
+        { p: "Similar technologies such as your browser’s local storage work in the same way. In this policy, we refer to all of these as “cookies”." },
       ],
     },
     {
       heading: "2. How We Use Cookies",
       blocks: [
-        { p: "We use cookies to keep the website working correctly, to remember your preferences, and to understand how the site is used so we can improve it. We may also use them to support bookings and payments." },
+        { p: "We only use cookies that the website needs to work. We don’t use analytics, advertising or tracking cookies, and we don’t share cookie information with advertisers." },
       ],
     },
     {
       heading: "3. Types of Cookies We Use",
       blocks: [
         { ul: [
-          "Essential cookies: required for the website and core features such as bookings and checkout to function. These cannot be switched off.",
-          "Functional cookies: remember your choices and preferences to give you a better experience.",
-          "Analytics cookies: help us understand how visitors use the site so we can improve it. These are only set with your consent.",
-          "Marketing cookies: used to measure the effectiveness of our advertising and social content. These are only set with your consent.",
+          "Sign in cookies: keep you signed in to your account securely while you use the website. These are only set when you log in.",
+          "Saved progress: if you start a form such as the request form or the registration form, your browser keeps your answers so you can finish later. This stays on your device.",
+          "Your cookie choice: remembers any choice you make about cookies, so we don’t ask again.",
         ] },
+        { p: "These are all essential, so they don’t need your consent and can’t be switched off on the website. If we ever add analytics or advertising cookies, we will update this policy and ask for your consent first." },
       ],
     },
     {
-      heading: "4. Third-Party Cookies",
+      heading: "4. Cookies From Other Services",
       blocks: [
-        { p: "Some cookies are set by third-party services we use, such as our payment and booking providers, embedded content, reviews, and social media platforms. These providers set their own cookies, which are governed by their own privacy and cookie policies." },
+        { p: "When you set up a Direct Debit, you do it on GoCardless’s own secure page, which sets its own cookies under its own privacy and cookie policies. Links to other websites, such as Google reviews, work the same way once you leave our site." },
       ],
     },
     {
       heading: "5. Managing Your Cookies",
       blocks: [
         { p: "You can control and delete cookies through your browser settings at any time. Most browsers let you refuse or remove cookies, though blocking essential cookies may affect how the website works." },
-        { p: "Where required, we will ask for your consent before setting non-essential cookies, and you can change your choice at any time by contacting us or updating your browser settings." },
+        { p: "If you have any questions about the cookies we use, just contact us." },
       ],
     },
     {
@@ -506,12 +506,12 @@ const fullDayYearlySaving = `£${(((sessionPrices.fullDay - sessionPrices.fullDa
 /** Holidays / planned closures page. Dates are inclusive ISO (yyyy-mm-dd). */
 export const holidays = {
   heading: "Holidays.",
-  updated: "27 Apr 2026",
+  updated: "17 Dec 2026",
   intro:
     "We run dog training year round and may close for up to four weeks per calendar year for holidays or unavoidable reasons. Planned closures will be listed here with at least 30 days notice where possible. If we need to close unexpectedly, we will inform you as soon as possible. All closures count towards the four week annual allowance.",
   value: {
     heading: "Membership Value.",
-    lead: "Our memberships are designed to reward commitment. Even with our four-week annual holiday allowance included, members make substantial savings while securing a guaranteed weekly space.",
+    lead: "Our memberships are designed to reward commitment. Even with our four week annual holiday allowance included, members make substantial savings while securing a guaranteed weekly space.",
     pricingHeading: "Full Day Sessions",
     pricing: [
       { label: "Membership", value: `${priceText.fullDayMember} per day` },
@@ -519,7 +519,7 @@ export const holidays = {
     ],
     // (one-off − member price) × 48 sessions a year (52 weeks less the four holiday weeks).
     savings: {
-      text: `This means full-day members save up to ${fullDayYearlySaving} per year based on 48 sessions per year.`,
+      text: `This means full day members save up to ${fullDayYearlySaving} per year based on 48 sessions per year.`,
       highlight: `members save up to ${fullDayYearlySaving} per year`,
     },
     paragraphs: [
@@ -528,13 +528,12 @@ export const holidays = {
       "We encourage all clients to review the listed dates and take them into account when joining us.",
     ],
   },
+  // Planned closures. Add each one as { start: "YYYY-MM-DD", end: "YYYY-MM-DD" };
+  // dates that have passed drop off the page by themselves.
   scheduled: {
     heading: "Scheduled Holidays.",
-    year: "2026",
-    periods: [
-      { start: "2026-03-02", end: "2026-03-09" },
-      { start: "2026-06-01", end: "2026-06-04" },
-    ],
+    periods: [] as { start: string; end: string }[],
+    empty: "No closures are planned yet. Any dates will be listed here with at least 30 days notice.",
   },
 };
 
@@ -543,25 +542,25 @@ export type TermsBlock = { p: string } | { ul: string[] };
 
 export const terms = {
   heading: "Terms & Conditions.",
-  updated: "20 Nov 2026",
+  updated: "17 Dec 2026",
   intro:
     "This website is owned and operated by Charlotte Smallwood (“we,” “our,” or “us”). These Terms set forth the conditions under which you may use our website and the services we provide. By accessing or using this website, you confirm that you have read, understood, and agree to be bound by these Terms.",
   sections: [
     {
-      heading: "1. Services and Products",
+      heading: "1. Our Services",
       blocks: [
-        { p: "This website offers visitors the ability to purchase dog accessories such as collars and leads, and to book professional dog training services including Full Day Training, 1-1 Training, and Online Training." },
-        { p: "By completing a booking or purchase, you agree that:" },
+        { p: "This website lets you find out about and book our professional dog training services: Full Day Training, 1-1 Training, and Online Training." },
+        { p: "By making a booking, you agree that:" },
         { ul: [
-          "You are responsible for reading all product or service details before placing an order or making a booking.",
-          "You enter into a legally binding agreement when you confirm your purchase or booking through our checkout or payment process.",
+          "You are responsible for reading the service details before making a booking.",
+          "You enter into a legally binding agreement when you confirm your booking and set up your payment.",
         ] },
       ],
     },
     {
       heading: "2. Fees and Payments",
       blocks: [
-        { p: "Prices for our products and training services are listed on our website. We reserve the right to adjust prices at any time and to correct any errors that may occur." },
+        { p: "Prices for our training services are listed on our website. We reserve the right to adjust prices at any time and to correct any errors that may occur." },
         { p: "Training fees are payable weekly, unless otherwise agreed in writing. Payments are due in advance of your scheduled session to confirm your booking. For recurring weekly sessions, payment will be due on an agreed set day each week." },
       ],
     },
@@ -639,30 +638,19 @@ export const terms = {
       ],
     },
     {
-      heading: "10. Product Sales",
-      blocks: [
-        { p: "All products are sold subject to availability." },
-        { ul: [
-          "We make every effort to ensure accurate descriptions and images, but slight variations may occur.",
-          "If a product is defective or damaged, please contact us within 14 days of receiving it for a replacement or refund.",
-          "Shipping times and rates are displayed at checkout. We are not responsible for courier delays once the item has been dispatched.",
-        ] },
-      ],
-    },
-    {
-      heading: "11. Liability Disclaimer",
+      heading: "10. Liability Disclaimer",
       blocks: [
         { p: "While we take every precaution to ensure safe and effective training, all dogs behave differently and results may vary. We cannot guarantee specific outcomes." },
-        { p: "To the maximum extent permitted by law, we are not liable for any indirect, incidental, or consequential damages, including but not limited to injury, loss, or damage arising from the use of our services or products." },
+        { p: "To the maximum extent permitted by law, we are not liable for any indirect, incidental, or consequential damages, including but not limited to injury, loss, or damage arising from the use of our services." },
         { p: "You agree to indemnify and hold Charlotte Smallwood harmless from any claims, losses, or expenses resulting from your use of our services or website." },
       ],
     },
     {
-      heading: "12. Changes to Services",
+      heading: "11. Changes to Services",
       blocks: [
         { p: "We may, without prior notice:" },
         { ul: [
-          "Modify or discontinue parts of our services or products.",
+          "Modify or discontinue parts of our services.",
           "Adjust session structures, timings, or pricing.",
           "Update these Terms as necessary.",
         ] },
@@ -670,14 +658,14 @@ export const terms = {
       ],
     },
     {
-      heading: "13. Communication",
+      heading: "12. Communication",
       blocks: [
         { p: "By using our services, you consent to receive booking confirmations, progress updates, and relevant communications about your sessions." },
         { p: "You may also receive occasional promotional emails or updates, which you can opt out of at any time by contacting us directly." },
       ],
     },
     {
-      heading: "14. Governing Law",
+      heading: "13. Governing Law",
       blocks: [
         { p: "These Terms are governed by the laws of England. Any disputes shall be handled exclusively by a court of competent jurisdiction within England." },
       ],
@@ -730,7 +718,7 @@ export const onlineTrainingPage = {
     eyebrow: "Train From Anywhere",
     titleLines: ["Online Training."],
     paragraphs: [
-      "Online Training is our low-maintenance option. It starts with you telling us all about your dog, and we find the main things you need help with. Then, every week, our trainers write custom homework just for you and your dog. It's never automated.",
+      "Online Training gives you expert support every single week, on your schedule, wherever you are. It starts with you telling us all about your dog, and together we find the main things to work on. Then, every week, our trainers write custom homework just for you and your dog, so you always know exactly what to practise next. It's never automated.",
       `It's ${priceText.online} a week, there's no travel involved, there's no limit on places, and it works wherever you live.`,
     ],
   },
@@ -907,10 +895,17 @@ export const marqueeWords: string[] = [
 
 export type SocialLink = { label: string; href: string; icon: "facebook" | "instagram" };
 
-export const socials: SocialLink[] = [
-  { label: "Facebook", href: "#", icon: "facebook" },
-  { label: "Instagram", href: "#", icon: "instagram" },
+/**
+ * Social profiles. Put the real page address in `href` (for example
+ * "https://www.instagram.com/…") and the icon shows in the footer and on the
+ * contact page; an empty `href` keeps it hidden, so there's never a dead link.
+ */
+const allSocials: SocialLink[] = [
+  { label: "Facebook", href: "", icon: "facebook" },
+  { label: "Instagram", href: "", icon: "instagram" },
 ];
+
+export const socials: SocialLink[] = allSocials.filter((s) => /^https:\/\//.test(s.href));
 
 // Footer quick links — repopulated as sections are built.
 export const footerLinks: NavLink[] = [];

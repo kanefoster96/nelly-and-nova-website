@@ -11,6 +11,8 @@ type SectionHeadingProps = {
   /** "md" for single-line section titles, "xl" for big stacked titles. */
   size?: "md" | "xl";
   className?: string;
+  /** Show straight away (the top of a page), with no fade. */
+  immediate?: boolean;
 };
 
 const sizes = {
@@ -26,10 +28,11 @@ export function SectionHeading({
   align = "left",
   size = "md",
   className = "",
+  immediate = false,
 }: SectionHeadingProps) {
   const Tag = as;
   return (
-    <Reveal className={`${align === "center" ? "text-center" : ""} ${className}`}>
+    <Reveal immediate={immediate} className={`${align === "center" ? "text-center" : ""} ${className}`}>
       {eyebrow && (
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-accent">
           {eyebrow}

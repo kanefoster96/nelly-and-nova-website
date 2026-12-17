@@ -8,6 +8,14 @@
  * Nothing on the site tracks yet. Anything added later must check this
  * cookie (server) or listen for CONSENT_GRANTED_EVENT (client) before it loads.
  */
+/**
+ * Whether anything on the site tracks (analytics, ads). While false, the
+ * consent banner and the footer's Cookie Settings link stay hidden, because
+ * the site only uses essential cookies (see the Cookie Policy). Turn it on in
+ * the same change that adds tracking, and update the Cookie Policy with it.
+ */
+export const TRACKING_ENABLED = false;
+
 export const CONSENT_COOKIE_NAME = "mc_consent";
 export const CONSENT_GRANTED = "granted";
 export const CONSENT_DENIED = "denied";

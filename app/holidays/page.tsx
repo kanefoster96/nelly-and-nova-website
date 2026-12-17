@@ -70,10 +70,10 @@ export default function HolidaysPage() {
               </div>
             </div>
 
-            {/* Scheduled holidays — static config + trainer-added closures */}
+            {/* Scheduled holidays: static config plus trainer-added closures */}
             <ScheduledHolidays
               heading={scheduled.heading}
-              year={scheduled.year}
+              empty={scheduled.empty}
               configPeriods={scheduled.periods}
             />
 

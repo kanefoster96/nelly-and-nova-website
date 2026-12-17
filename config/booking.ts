@@ -170,6 +170,7 @@ export const meetGreet = {
    */
   coverage: {
     NE23: "Cramlington",
+    NE24: "Blyth",
     NE25: "Whitley Bay & Holywell",
     NE26: "Whitley Bay",
     NE27: "Shiremoor & Backworth",

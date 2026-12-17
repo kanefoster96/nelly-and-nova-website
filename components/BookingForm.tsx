@@ -306,7 +306,8 @@ export function BookingForm() {
                   </div>
                 )}
                 <Field label="Dog's name" name={`dog${i}_name`} required value={dog.name} onChange={setDog(i, "name")} error={errors[`dog${i}_name`]} />
-                <div className="grid grid-cols-2 gap-4">
+                {/* Side by side from tablet up; stacked on phones so the placeholders fit. */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Breed" name={`dog${i}_breed`} required value={dog.breed} onChange={setDog(i, "breed")} error={errors[`dog${i}_breed`]} placeholder="e.g. Cocker Spaniel" />
                   <Field label="Age" name={`dog${i}_age`} required value={dog.age} onChange={setDog(i, "age")} error={errors[`dog${i}_age`]} placeholder="e.g. 18 months" />
                 </div>

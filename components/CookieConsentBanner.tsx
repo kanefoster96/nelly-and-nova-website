@@ -8,6 +8,7 @@ import {
   CONSENT_DENIED,
   CONSENT_GRANTED,
   CONSENT_GRANTED_EVENT,
+  TRACKING_ENABLED,
 } from "@/lib/cookie-consent";
 
 function getCookie(name: string): string | undefined {
@@ -42,7 +43,8 @@ export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (getCookie(CONSENT_COOKIE_NAME)) return;
+    // Nothing tracks, so there's nothing to ask about (essential cookies only).
+    if (!TRACKING_ENABLED || getCookie(CONSENT_COOKIE_NAME)) return;
     const timer = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
     return () => clearTimeout(timer);
   }, []);

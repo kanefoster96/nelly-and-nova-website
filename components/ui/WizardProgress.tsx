@@ -89,12 +89,12 @@ export function WizardHeading({
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-paper-dim">
+        <p className="min-w-0 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.18em] text-paper-dim sm:text-xs sm:tracking-[0.25em]">
           {kicker ? `${kicker} · ` : ""}Step {step + 1} of {total}
         </p>
         <span
           aria-live="polite"
-          className={`text-xs font-medium text-emerald-300 transition-opacity duration-300 ${saved ? "opacity-100" : "opacity-0"}`}
+          className={`shrink-0 whitespace-nowrap text-xs font-medium text-paper/70 transition-opacity duration-300 ${saved ? "opacity-100" : "opacity-0"}`}
         >
           Draft saved ✓
         </span>

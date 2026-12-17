@@ -22,6 +22,11 @@ type RevealProps = {
   /** Wrapper element tag. */
   as?: "div" | "section" | "li" | "span";
   className?: string;
+  /**
+   * Show straight away, with no fade. For content at the top of a page (a
+   * hero), which would otherwise sit invisible until the page has loaded.
+   */
+  immediate?: boolean;
 } & Omit<HTMLMotionProps<"div">, "children">;
 
 /**
@@ -34,12 +39,13 @@ export function Reveal({
   delay = 0,
   as = "div",
   className,
+  immediate = false,
   ...rest
 }: RevealProps) {
   const reduce = useReducedMotion();
   const MotionTag = motion[as] as typeof motion.div;
 
-  if (reduce) {
+  if (reduce || immediate) {
     const Tag = as;
     return (
       <Tag className={className}>{children}</Tag>
