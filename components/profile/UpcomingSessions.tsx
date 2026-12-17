@@ -391,7 +391,7 @@ function PickDayModal({
           <p className="mb-2 text-sm font-medium text-paper/90">Choose an available day</p>
           {days.length === 0 ? (
             <p className="rounded-xl bg-white/[0.03] p-3 text-sm text-paper-dim">
-              No days are available right now — message us and we&apos;ll sort it.
+              No days are available right now. Message us and we&apos;ll sort it.
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-2">
@@ -479,7 +479,7 @@ function ExtraModal({
             <p className="mb-2 text-sm font-medium text-paper/90">Choose an available day</p>
             {days.length === 0 ? (
               <p className="rounded-xl bg-white/[0.03] p-3 text-sm text-paper-dim">
-                No days are available right now — message us and we&apos;ll sort it.
+                No days are available right now. Message us and we&apos;ll sort it.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-2">

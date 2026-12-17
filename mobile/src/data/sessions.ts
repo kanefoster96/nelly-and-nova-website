@@ -753,6 +753,6 @@ export async function countRefundsOwed(): Promise<number> {
 /** Trainer: "Done" once it's refunded in GoCardless. */
 export async function markRefundDone(id: string): Promise<void> {
   const { data } = await supabase.auth.getSession();
-  const { error } = await supabase.from("refunds_owed").update({ done_at: new Date().toISOString(), done_by: data.session?.user.id ?? null }).eq("id", id);
+  const { error } = await supabase.from("refunds_owed").update({ done_at: new Date().toISOString(), done_by: data.session?.user.id ?? null }).eq("id", id).is("done_at", null);
   if (error) throw new Error(error.message);
 }

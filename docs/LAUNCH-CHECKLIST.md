@@ -1,11 +1,11 @@
 # Nelly & Nova: launch checklist
 
-Checked 17 December 2026 (read only, nothing changed in Vercel, Resend, Wix or DNS).
+Checked 17 and 18 December 2026 (read only for Vercel, Resend, Wix and DNS; nothing changed there).
 Tick each box when it's done. Order matters: section 1 first, the domain move last.
 
 ## Already done
 
-- [x] **Database:** every change is applied to the live Supabase project, including the 17 Dec bug fixes. Checked one by one.
+- [x] **Database:** every change is applied to the live Supabase project, including the 17 Dec bug fixes, check-in video retention (90 days), Pay by Bank and the 18 Dec bug fixes. The Pay by Bank test passed on the live database and rolled itself back.
 - [x] **Website and app bug pass:**
   - no double taps or double submits;
   - Charge can't take a payment twice;
@@ -23,11 +23,13 @@ Tick each box when it's done. Order matters: section 1 first, the domain move la
   - Resend → Domains → Add domain `nellyandnova.co.uk` (region Ireland) → add the DNS records it shows **in Wix for now** → Verify.
   - Then change `CONTACT_FROM_EMAIL` in Vercel to `Nelly & Nova <hello@nellyandnova.co.uk>` and redeploy.
 - [x] **GoCardless webhook.** Endpoint `WE00002F0D2WMD` posts to `https://nelly-and-nova-website.vercel.app/api/webhooks/gocardless`; `GOCARDLESS_WEBHOOK_SECRET` is in Vercel (Production and Preview). Instant Bank Pay is switched on for the account.
-- [ ] **Apply `supabase/migrations/20261218000000_pay_by_bank.sql`** (Pay by bank and webhook retries), then run `docs/tests/pay_by_bank_test.sql` in the SQL Editor ("All pay_by_bank checks passed"; it rolls itself back). Apply it **before** deploying the branch: the Charge button and the webhook read its new columns.
+- [x] **Pay by Bank and webhook retry database changes** (`20261218000000_pay_by_bank.sql`, `20261218010000_bug_fixes_2.sql`): applied and tested on the live database.
+- [ ] **Redeploy production (the merge does this).** The live site was built before `GOCARDLESS_WEBHOOK_SECRET` was added, so until the next production deploy it can't verify GoCardless's webhooks and answers with an error. GoCardless retries failed webhooks for a while, so events from now until the merge should still arrive, but check GoCardless → Developers → Events afterwards and resend any that show as failed.
 - [ ] **Supabase Authentication settings:**
   - **Emails → SMTP:** host `smtp.resend.com`, port 465, user `resend`, password = the Resend API key, sender `hello@nellyandnova.co.uk`, name `Nelly & Nova` (after Resend is verified).
   - **URL Configuration:** Site URL and Redirect URLs include `https://nelly-and-nova-website.vercel.app/auth/confirm`.
   - **Leaked password protection:** turn on (Supabase flagged it as off).
+  - **Email templates:** check the confirm signup and reset password emails read well and come from Nelly & Nova once SMTP is set.
 - [ ] **Merge the branch and publish the app update** (Claude, once you say go).
 - [ ] **Test with a real non-trainer account** once email works: request form → meet & greet → Start onboarding → Direct Debit → register dog → homework → chat.
 
@@ -38,7 +40,8 @@ Tick each box when it's done. Order matters: section 1 first, the domain move la
 - [ ] Real photos for the homepage cards (`config/media.ts`).
 - [ ] Add `sitemap.xml` and `robots.txt` (both missing; Claude can add them).
 - [x] GoCardless webhook hardening: an event is claimed, marked done only once handled, and marked failed (with a 500 reply) otherwise, so GoCardless's resend handles it again; done events are skipped. In the 18 Dec migration above.
-- [ ] Check the Vercel plan allows the 3 daily crons (register reminders 9am, request reminders 8am, evening reminders 6pm UTC).
+- [ ] Check the Vercel plan allows the 3 daily crons (register reminders 9am, request reminders 8am, evening reminders 6pm UTC). The 9am one also deletes finished homework videos, day photos older than 90 days and check-in videos older than 90 days.
+- [ ] `GOCARDLESS_WEBHOOK_SECRET` is also on Vercel **Preview**. Not harmful (GoCardless only calls production), but secrets are normally kept to Production only; remove it from Preview if you want to follow that rule.
 
 ## Pay by bank for one-off 1-1s (how it works)
 
@@ -49,6 +52,10 @@ Full Day and Online memberships, and a 1-1 membership's sessions, stay on Direct
 3. The owner picks their bank and approves the payment in their banking app. GoCardless sends them to `/pay-by-bank/done`, which checks with GoCardless straight away and hands back to the app.
 4. The booking goes **Payment pending**, then **Paid** when GoCardless confirms it (the webhook). Trainers get "💷 1-1 paid: <dog>". If it fails, the owner is told and can try again.
 5. Trainers: the unpaid card shows **LINK SENT** while the owner has a link open. Charge, Mark paid and Waive wait until it's paid or the trainer taps **Cancel link** (so nobody can pay twice). A session charged by Direct Debit can't be paid by bank, and the other way round.
+
+**Verified without a live payment:** the request matches GoCardless's docs (amount in pence, GBP, `scheme: "faster_payments"`), the webhook handles billing request fulfilled, cancelled and failed and payment created, submitted, confirmed, paid out, failed, cancelled and charged back, and the database rules were tested on the live database (double taps, retries, late or repeated messages, member and non member prices, Charge and Pay by Bank blocking each other).
+
+**Known limits:** if a session is cancelled while its link is open, the owner can still pay through that link; trainers get a notice saying the session was cancelled, so refund it in GoCardless. On iPhone, if the bank sends the owner back to Safari instead of the app, they close GoCardless's sheet to return.
 
 **First real one (check these):**
 - [ ] Book a 1-1 with a real owner account and tap Pay now by bank: GoCardless's page shows "Nelly & Nova", the right amount and "1-1 Training, <dog> <date>".

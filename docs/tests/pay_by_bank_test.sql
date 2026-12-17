@@ -170,10 +170,12 @@ begin
   r := public.nn_pay_by_bank_claim(v_b2, null);
   assert (r ->> 'attempt')::int = 2 and r ->> 'billingRequestId' is null, 'a retry is a new attempt';
   perform public.nn_gc_pay_link_save(v_secret, v_b2, 2, 'BRQTEST0004');
-  -- A payment event carrying our booking_id, before the fulfilled event.
+  -- After an earlier failed bank payment, an early payment event is left to the
+  -- fulfilled event (20261218010000_bug_fixes_2.sql), so a stale id can't win.
   r := public.nn_gc_bank_payment(v_secret, null, 'PMTEST0004', v_b2, null, 'pending');
+  assert r ->> 'kind' = 'ignored', 'early event after a failure waits for fulfilled: ' || r::text;
   select * into bk from public.bookings where id = v_b2;
-  assert bk.gc_payment_id = 'PMTEST0004' and bk.payment_status = 'pending' and bk.pay_by_bank_status = 'fulfilled', 'linked by metadata: ' || r::text;
+  assert bk.pay_by_bank_status = 'open', 'still open until fulfilled';
   r := public.nn_gc_bank_payment(v_secret, 'BRQTEST0004', 'PMTEST0004', null, 'fulfilled', 'paid');
   assert (select payment_status from public.bookings where id = v_b2) = 'paid', 'then paid';
 
@@ -245,6 +247,11 @@ begin
   assert not has_function_privilege('anon', 'public.nn_pay_by_bank_release(uuid)', 'execute'), 'anon can''t release';
   select count(*) into v_n2 from public.bookings where pay_by_bank_status not in ('none','open','fulfilled','cancelled','failed');
   assert v_n2 = 0, 'statuses valid';
+
+  -- A late failed message can't undo a paid session or replace its payment.
+  r := public.nn_gc_bank_payment(v_secret, null, 'PMTEST0003', null, null, 'failed');
+  assert (select payment_status from public.bookings where id = v_b2) = 'paid'
+     and (select gc_payment_id from public.bookings where id = v_b2) = 'PMTEST0004', 'late failure ignored';
 
   raise notice 'All pay_by_bank checks passed';
 end $$;

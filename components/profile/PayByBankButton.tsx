@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * "Pay now by bank" for one one-off 1-1 on the website: asks
@@ -12,6 +12,17 @@ export function PayByBankButton({ bookingId, label }: { bookingId: string; label
   const busy = useRef(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Back from GoCardless's page with the browser's Back button: the page can
+  // come back from the browser's cache still showing "Opening…". Reload it,
+  // so the button works again and the payment shows where it's got to.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   async function pay() {
     if (busy.current) return;

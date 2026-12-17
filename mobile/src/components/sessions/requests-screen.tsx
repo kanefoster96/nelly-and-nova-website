@@ -11,6 +11,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { LoadingState, SectionLabel } from "@/components/ui";
 import { listRefundsOwed, listRequests, listUnpaid, markRefundDone, pounds, type RefundOwed, type SessionRequest, type UnpaidSession } from "@/data/sessions";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
+import { useInFlight } from "@/lib/use-in-flight";
 import { colors, GLASS_BORDER } from "@/theme";
 
 import { RequestCard, UnpaidCard } from "./request-card";
@@ -149,20 +150,23 @@ export function RequestsScreen({ id }: { id?: string }) {
  */
 function RefundCard({ refund: f, onChanged }: { refund: RefundOwed; onChanged: (message?: string) => void }) {
   const [busy, setBusy] = useState(false);
+  // One tap at a time: a second tap before the button greys out is ignored.
+  const guard = useInFlight();
   const who = f.ownerName?.split(" ")[0] || "the owner";
-  async function done() {
-    setBusy(true);
-    try {
-      await markRefundDone(f.id);
-      hapticSuccess();
-      onChanged(`Refund to ${who} ticked off.`);
-    } catch (err) {
-      hapticError();
-      Alert.alert("That didn't save", err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const done = () =>
+    guard(async () => {
+      setBusy(true);
+      try {
+        await markRefundDone(f.id);
+        hapticSuccess();
+        onChanged(`Refund to ${who} ticked off.`);
+      } catch (err) {
+        hapticError();
+        Alert.alert("That didn't save", err instanceof Error ? err.message : "Please try again.");
+      } finally {
+        setBusy(false);
+      }
+    });
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, ...GLASS_BORDER, borderRadius: 18, backgroundColor: colors.surface, padding: 16 }}>
       <Ionicons name="arrow-undo-circle-outline" size={26} color={colors.warning} />
