@@ -61,7 +61,7 @@ export const fullDayTimes = { collect: "between 7:30 and 9:00am", home: "between
 /** Homepage hero words (the photo and badges live in components/Hero.tsx). */
 export const hero = {
   heading: "Happy. Healthy. Dogs.",
-  subline: "Real world dog training through engagement and motivation. Full days, 1-1 sessions or online: choose what suits you.",
+  subline: "Dog training through engagement and motivation",
   cta: "Book now",
   contactCta: "Contact us",
 };
