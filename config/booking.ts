@@ -59,7 +59,7 @@ export const booking = {
     {
       value: "online-training",
       label: "Online Training",
-      desc: "Custom weekly homework, replies within 12 hours",
+      desc: "Custom weekly homework, 24/7 chat with our trainers",
       icon: "handshake",
       bookingTypes: [
         { value: "weekly", label: "Weekly", desc: "Cancel any time", base: gbp(onlineTrainingWeekly), unit: "week" },
@@ -143,7 +143,7 @@ export const meetGreet = {
   services: [
     { value: "full-day-training", label: "Full Day Training", desc: `We collect, train all day and drop off, ${schedule.days}. Starts with a free meet & greet`, icon: "paw" },
     { value: "one-to-one", label: "1-1 Training", desc: `Book a 1-1 slot: an hour with you and your dog, ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}`, icon: "handshake" },
-    { value: "online-training", label: "Online Training", desc: `Custom weekly homework and a reply within 12 hours. ${priceText.online} a week` },
+    { value: "online-training", label: "Online Training", desc: `Custom weekly homework and 24/7 chat with our trainers. ${priceText.online} a week` },
     { value: "not-sure", label: "Not sure yet", desc: "We'll chat and help you choose" },
   ] as MeetGreetChoice[],
 

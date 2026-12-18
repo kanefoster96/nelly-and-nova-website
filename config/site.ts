@@ -181,7 +181,7 @@ export const services = {
     {
       id: "online-training",
       label: "Online Training",
-      summary: "Custom homework every week, a weekly review and a reply to every message within 12 hours.",
+      summary: "Custom homework every week, a weekly review and 24/7 chat with our trainers.",
       image: media.oneToOne.consultation,
       price: { amount: priceText.online, unit: "a week", note: "Weekly membership, cancel any time" },
       pageHref: "/online-training",
@@ -685,7 +685,7 @@ export const onlineTrainingPage = {
     eyebrow: "Never Left Alone",
     titleLines: ["Message.", "Us.", "Any Time."],
     paragraphs: [
-      "You're never left on your own waiting for the next scheduled call. You can message us 24 hours a day in the Nelly & Nova app, and we guarantee a reply within 12 hours. Had a tricky walk, or not sure what to do next? Just message us.",
+      "You're never left on your own waiting for the next scheduled call. You get 24/7 chat with our trainers in the Nelly & Nova app. Had a tricky walk, or not sure what to do next? Just message us.",
       "Everything happens in the app, in one place: your homework, the community feed, and chat with our trainers.",
     ],
   },
@@ -722,9 +722,9 @@ export const faq = {
       ],
     },
     {
-      q: "How quickly do you reply?",
+      q: "Can I message you?",
       a: [
-        "With Online Training, you can message us any time, day or night, in the Nelly & Nova app, and we guarantee a reply within 12 hours.",
+        "Yes. With Online Training, you get 24/7 chat with our trainers in the Nelly & Nova app.",
         "If you train with us in person, you can chat with us in the app too, and we'll get back to you as soon as we can.",
       ],
     },

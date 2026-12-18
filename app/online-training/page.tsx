@@ -9,7 +9,7 @@ import { onlineTrainingPage, priceText } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Online Training",
-  description: `Online dog training from Nelly & Nova, ${priceText.online} a week. Custom weekly homework written by our trainers, an end-of-week review, and messages answered within 12 hours in our app. Cancel any time.`,
+  description: `Online dog training from Nelly & Nova, ${priceText.online} a week. Custom weekly homework written by our trainers, an end of week review, and 24/7 chat with our trainers in our app. Cancel any time.`,
 };
 
 export default function OnlineTrainingPage() {
