@@ -66,7 +66,7 @@ export default function OnlineTrainingPage() {
           imageAlt="Three dogs sitting together on a path"
           imageAspect="aspect-[16/11]"
           cta
-          ctaLabel="Get Started"
+          ctaLabel="Book now"
           ctaHref="/book?service=online-training"
         />
 

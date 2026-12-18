@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.rpc("nn_one_to_one_slots", { p_from: from || null, p_to: to || null });
   if (error) {
     console.error("one-to-one/slots:", error.message);
-    return Response.json({ error: "Couldn't load the 1-1 times. Please try again." }, { status: 500 });
+    return Response.json({ error: "Couldn't load the one to one times. Please try again." }, { status: 500 });
   }
   const slots = ((data ?? []) as { on_date: string; start_time: string }[]).map((r) => {
     const start = String(r.start_time).slice(0, 5);

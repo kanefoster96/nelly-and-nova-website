@@ -48,7 +48,7 @@ export async function OneToOnePayments({ todayISO }: { todayISO: string }) {
 
   return (
     <div className="mb-8">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-paper-dim">Your 1-1s</p>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-paper-dim">Your one to one sessions</p>
       <ul className="space-y-2">
         {rows.map((r) => {
           const dog = Array.isArray(r.dogs) ? r.dogs[0] : r.dogs;
@@ -63,7 +63,7 @@ export async function OneToOnePayments({ todayISO }: { todayISO: string }) {
                   {r.start_time ? `, ${clock(r.start_time)}` : ""}
                 </p>
                 <p className="text-xs text-paper-dim">
-                  1-1 Training{dog?.name ? ` · ${dog.name}` : ""} · {status}
+                  One to One Training{dog?.name ? ` · ${dog.name}` : ""} · {status}
                 </p>
               </div>
               {toPay && <PayByBankButton bookingId={r.id} label={amount ? `Pay ${amount} by bank` : "Pay now by bank"} />}

@@ -8,8 +8,8 @@ import { media } from "@/config/media";
 import { oneToOnePage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "1-1 Training",
-  description: `1-1 dog training across the North East: a hands-on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
+  title: "One to One Training",
+  description: `One to one dog training across the North East: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
 };
 
 export default function OneToOnePage() {
@@ -66,7 +66,7 @@ export default function OneToOnePage() {
           imageAlt="A puppy running happily on a training walk"
           imageAspect="aspect-[16/11]"
           cta
-          ctaLabel="Book a 1-1 Slot"
+          ctaLabel="Book now"
           ctaHref="/book?service=one-to-one"
         />
 

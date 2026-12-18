@@ -44,7 +44,7 @@ export function ContentSection({
   size = "md",
   as = "h2",
   cta = false,
-  ctaLabel = "Book a Free Meet & Greet",
+  ctaLabel = "Book now",
   ctaHref = `${BOOKING_HREF}?service=full-day-training`,
   priority = false,
   first = false,
@@ -119,7 +119,7 @@ export function ContentSection({
                 {ctaLabel}
               </Button>
               <Button href={CONTACT_HREF} variant="ghost">
-                Contact Us
+                Contact us
                 <ArrowRightIcon width={18} height={18} />
               </Button>
             </div>

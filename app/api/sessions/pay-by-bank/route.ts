@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (error || !booking) return Response.json({ error: "Session not found." }, { status: 404 });
   if (booking.kind !== "one_to_one" || booking.placement_id) {
-    return Response.json({ error: "Only one-off 1-1 sessions are paid by bank." }, { status: 409 });
+    return Response.json({ error: "Only one off, one to one sessions are paid by bank." }, { status: 409 });
   }
   if (!gocardlessConfigured()) return Response.json({ error: "Paying by bank isn't switched on just now. Please message us." }, { status: 503 });
 
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
         bookingId,
         attempt: c.attempt,
         amountPence: c.amountPence,
-        description: `1-1 Training, ${c.dogName ? `${c.dogName} ` : ""}${day}`,
+        description: `One to One Training, ${c.dogName ? `${c.dogName} ` : ""}${day}`,
       });
       const saved = await savePayLink(bookingId, c.attempt, made.id);
       if (!saved) return Response.json({ error: "That payment link has just changed. Please try again." }, { status: 409 });
