@@ -48,12 +48,12 @@ export const booking = {
     },
     {
       value: "one-to-one",
-      label: "1-1 Training",
-      desc: "In-person training",
+      label: "One to One Training",
+      desc: "In person training",
       icon: "handshake",
       bookingTypes: [
-        { value: "session", label: "1-1 Session", desc: "One hour with you and your dog", base: gbp(sessionPrices.oneToOne), unit: "session" },
-        { value: "membership", label: "1-1 Membership", desc: "Every week or every other week", base: gbp(sessionPrices.oneToOneMember), unit: "session" },
+        { value: "session", label: "One to One Session", desc: "One hour with you and your dog", base: gbp(sessionPrices.oneToOne), unit: "session" },
+        { value: "membership", label: "One to One Membership", desc: "Every week or every other week", base: gbp(sessionPrices.oneToOneMember), unit: "session" },
       ],
     },
     {
@@ -93,7 +93,7 @@ export const booking = {
     dogIntro:
       "Once we confirm your booking we'll need a few more details (like an emergency contact and health info). For now, we just want to get an idea of your dog's behaviour and personality.",
     toolsNote:
-      "At Nelly & Nova, we only recommend tools and methods (including prong or e-collars where appropriate) when we believe they'll make your dog safer and improve their quality of life, and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
+      "At Nelly & Nova, we only recommend tools and methods (including prong or e collars where appropriate) when we believe they'll make your dog safer and improve their quality of life, and we'll always explain our reasoning before using anything. For training to work, we need you fully on board with following our guidance throughout the process.",
     trustQuestion:
       "Are you happy to trust our training guidance and commit to following our recommendations?",
     meetGreet: [
@@ -142,7 +142,7 @@ export const meetGreet = {
   /** Step 2 — what they're interested in. */
   services: [
     { value: "full-day-training", label: "Full Day Training", desc: `We collect, train all day and drop off, ${schedule.days}. Starts with a free meet & greet`, icon: "paw" },
-    { value: "one-to-one", label: "1-1 Training", desc: `Book a 1-1 slot: an hour with you and your dog, ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}`, icon: "handshake" },
+    { value: "one-to-one", label: "One to One Training", desc: `Book a one to one slot: an hour with you and your dog, ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}`, icon: "handshake" },
     { value: "online-training", label: "Online Training", desc: `Custom weekly homework and a reply within 12 hours. ${priceText.online} a week` },
     { value: "not-sure", label: "Not sure yet", desc: "We'll chat and help you choose" },
   ] as MeetGreetChoice[],
@@ -223,8 +223,8 @@ export function requestNextSteps(service: string, dog: string): { kicker: string
       };
     case "one-to-one":
       return {
-        kicker: "1-1 Training",
-        body: `We'll read through everything you've told us about ${dog} and get in touch to chat about what you'd like to work on and confirm your 1-1 slot (${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}).`,
+        kicker: "One to One Training",
+        body: `We'll read through everything you've told us about ${dog} and get in touch to chat about what you'd like to work on and confirm your one to one slot (${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}).`,
       };
     case "online-training":
       return {

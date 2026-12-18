@@ -41,11 +41,11 @@ export default async function PayByBankDonePage({ searchParams }: { searchParams
 
   const heading = { paid: "Paid", pending: "Thank you", waiting: "Thank you", failed: "Not paid", left: "No problem" }[state];
   const text = {
-    paid: "Your 1-1 is paid. See you there!",
+    paid: "Your one to one session is paid. See you there!",
     pending: "Your payment is on its way from your bank. It shows as paid as soon as it arrives, usually within a few minutes.",
     waiting: "If you approved the payment at your bank, it shows as paid within a few minutes.",
     failed: "That payment didn't go through, so nothing was taken. You can try again from your schedule.",
-    left: "Nothing has been paid. You can pay for your 1-1 from your schedule whenever you're ready.",
+    left: "Nothing has been paid. You can pay for your one to one session from your schedule whenever you're ready.",
   }[state];
 
   return (

@@ -6,7 +6,7 @@ import { Button } from "./ui/Button";
 import { Marquee } from "./ui/Marquee";
 import { benefitIcons, StarIcon } from "./ui/Icons";
 import { media } from "@/config/media";
-import { hero, heroBenefits, reviews, BOOKING_HREF } from "@/config/site";
+import { hero, heroBenefits, reviews, BOOKING_HREF, CONTACT_HREF } from "@/config/site";
 
 // Vertical dark gradient: darkens the sky (behind the headline) and the base
 // (behind the benefits) while keeping the dogs in the middle legible.
@@ -60,9 +60,12 @@ export function Hero() {
           <p className="mx-auto mt-3 max-w-md text-base text-paper/85 sm:text-lg">
             {hero.subline}
           </p>
-          <div className="mt-6 flex justify-center">
-            <Button href={BOOKING_HREF} variant="frosted" size="lg">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button href={BOOKING_HREF} size="lg">
               {hero.cta}
+            </Button>
+            <Button href={CONTACT_HREF} variant="frosted" size="lg">
+              {hero.contactCta}
             </Button>
           </div>
         </motion.div>
