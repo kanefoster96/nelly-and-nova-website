@@ -8,8 +8,8 @@ import { media } from "@/config/media";
 import { oneToOnePage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "One to One Training",
-  description: `One to one dog training across the North East: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
+  title: "1-1 Training",
+  description: `1-1 dog training across the North East: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
 };
 
 export default function OneToOnePage() {

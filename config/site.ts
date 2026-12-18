@@ -39,7 +39,7 @@ export const priceText = {
   fullDayMember: pounds(sessionPrices.fullDayMember),
   oneToOne: pounds(sessionPrices.oneToOne),
   oneToOneMember: pounds(sessionPrices.oneToOneMember),
-  /** What we refund when someone joins a one to one membership after their first 1-1. */
+  /** What we refund when someone joins a 1-1 membership after their first 1-1. */
   oneToOneJoinRefund: pounds(sessionPrices.oneToOne - sessionPrices.oneToOneMember),
   online: pounds(onlineTrainingWeekly),
 };
@@ -61,7 +61,7 @@ export const fullDayTimes = { collect: "between 7:30 and 9:00am", home: "between
 /** Homepage hero words (the photo and badges live in components/Hero.tsx). */
 export const hero = {
   heading: "Happy. Healthy. Dogs.",
-  subline: "Real world dog training through engagement and motivation. Full days, one to one sessions or online: choose what suits you.",
+  subline: "Real world dog training through engagement and motivation. Full days, 1-1 sessions or online: choose what suits you.",
   cta: "Book now",
   contactCta: "Contact us",
 };
@@ -124,7 +124,7 @@ export type NavLink = { label: string; href: string };
 
 export const navLinks: NavLink[] = [
   { label: "Full Day Training", href: "/full-day-training" },
-  { label: "One to One Training", href: "/one-to-one" },
+  { label: "1-1 Training", href: "/one-to-one" },
   { label: "Online Training", href: "/online-training" },
   { label: "Contact", href: "/contact" },
 ];
@@ -172,7 +172,7 @@ export const services = {
     },
     {
       id: "one-to-one",
-      label: "One to One Training",
+      label: "1-1 Training",
       summary: "One hands on hour where we find the problem, show you the fix and send a written report.",
       image: media.oneToOne.hero,
       price: { amount: priceText.oneToOne, unit: "a session", note: `${priceText.oneToOneMember} a session for members` },
@@ -499,7 +499,7 @@ export const terms = {
     {
       heading: "1. Our Services",
       blocks: [
-        { p: "This website lets you find out about and book our professional dog training services: Full Day Training, One to One Training, and Online Training." },
+        { p: "This website lets you find out about and book our professional dog training services: Full Day Training, 1-1 Training, and Online Training." },
         { p: "By making a booking, you agree that:" },
         { ul: [
           "You are responsible for reading the service details before making a booking.",
@@ -533,16 +533,16 @@ export const terms = {
         { p: "You can join any of our training services as a member. Members pay the following member prices:" },
         { ul: [
           `Full Day Training: ${priceText.fullDayMember} per day, with a regular weekly place.`,
-          `One to One Training: ${priceText.oneToOneMember} per session.`,
+          `1-1 Training: ${priceText.oneToOneMember} per session.`,
         ] },
-        { p: `Without a membership, a one off Full Day is ${priceText.fullDay} and a one to one session is ${priceText.oneToOne}.` },
+        { p: `Without a membership, a one off Full Day is ${priceText.fullDay} and a 1-1 session is ${priceText.oneToOne}.` },
       ],
     },
     {
-      heading: "5. One to One Memberships",
+      heading: "5. 1-1 Memberships",
       blocks: [
-        { p: `One to One Training can be taken as a membership, with a regular session every week or every other week, at ${priceText.oneToOneMember} per session.` },
-        { p: `If you join a one to one membership after your first one to one session, we will refund the ${priceText.oneToOneJoinRefund} difference between the full price and the member price for that session. All of your future sessions are then charged at ${priceText.oneToOneMember}.` },
+        { p: `1-1 Training can be taken as a membership, with a regular session every week or every other week, at ${priceText.oneToOneMember} per session.` },
+        { p: `If you join a 1-1 membership after your first 1-1 session, we will refund the ${priceText.oneToOneJoinRefund} difference between the full price and the member price for that session. All of your future sessions are then charged at ${priceText.oneToOneMember}.` },
       ],
     },
     {
@@ -623,16 +623,16 @@ export const terms = {
   ] as { heading: string; blocks: TermsBlock[] }[],
 };
 
-/** One to One Training page content. */
+/** 1-1 Training page content. */
 export const oneToOnePage = {
   intro: {
     eyebrow: "Learn How to Train",
-    titleLines: ["One to One Training."],
+    titleLines: ["1-1 Training."],
     paragraphs: [
-      "Our one to one sessions are a focused, high value hour with you and your dog. We find the main issues, explain the solutions, and work hands on to change how you handle your dog, so you see results in the hour and keep getting them afterwards. Whether you're looking to improve heel work, recall, and engagement, or need help with specific challenges within obedience, each session is adapted to suit both you and your dog.",
+      "Our 1-1 sessions are a focused, high value hour with you and your dog. We find the main issues, explain the solutions, and work hands on to change how you handle your dog, so you see results in the hour and keep getting them afterwards. Whether you're looking to improve heel work, recall, and engagement, or need help with specific challenges within obedience, each session is adapted to suit both you and your dog.",
       "As part of our approach, we also take a look at your dog's lifestyle. This includes reviewing their day to day routine, discussing diet, and considering any potential health factors that could be contributing to unwanted behaviours. This allows us to address the root cause, not just the symptoms.",
       `Sessions run ${schedule.days}, in two afternoon slots: ${schedule.oneToOneSlots.join(" and ")}. They're ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, and can take place at a location of your choice, provided it is within our travelling radius. This allows training to happen in an environment where you feel most comfortable and where your dog can learn effectively.`,
-      `One to one sessions can be a membership too, with a regular session every week or every other week at ${priceText.oneToOneMember} a session. If you decide to join after your first one to one session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that day, and all your future sessions are ${priceText.oneToOneMember}.`,
+      `1-1 sessions can be a membership too, with a regular session every week or every other week at ${priceText.oneToOneMember} a session. If you decide to join after your first 1-1 session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that day, and all your future sessions are ${priceText.oneToOneMember}.`,
       "Following your session, you'll receive a written report and review in the Nelly & Nova app, outlining everything we covered along with clear guidance on how to keep progressing at home. To ensure ongoing support, you'll also have one month of chat with your trainer in the app, where you can send videos, ask questions, and receive personalised feedback.",
     ],
   },
@@ -640,21 +640,21 @@ export const oneToOnePage = {
     eyebrow: "In Person Training",
     titleLines: ["Understand.", "Your.", "Dog."],
     paragraphs: [
-      "Our one to one sessions are designed to give you complete clarity and control when working with your dog. Rather than just training the dog, we focus on teaching you exactly how to communicate effectively, so you understand why behaviours are happening and how to improve them. We break everything down into clear, practical steps, covering key foundations like engagement, lead handling, timing, and reward placement.",
+      "Our 1-1 sessions are designed to give you complete clarity and control when working with your dog. Rather than just training the dog, we focus on teaching you exactly how to communicate effectively, so you understand why behaviours are happening and how to improve them. We break everything down into clear, practical steps, covering key foundations like engagement, lead handling, timing, and reward placement.",
     ],
   },
   report: {
     eyebrow: "Report Card",
     titleLines: ["Continue.", "Your.", "Training."],
     paragraphs: [
-      "After your one to one session, you'll receive a written report and review in the app, so everything we covered is down in writing and you don't have to rely on memory or guesswork. We break down each exercise step by step, explain why we used it, and show you exactly how to practise it at home.",
+      "After your 1-1 session, you'll receive a written report and review in the app, so everything we covered is down in writing and you don't have to rely on memory or guesswork. We break down each exercise step by step, explain why we used it, and show you exactly how to practise it at home.",
       "You'll get simple, structured instructions for things like handling, timing, rewards, and corrections, so you know exactly what to do and when to do it. This turns the session into something you can repeat confidently on your own, rather than a one off lesson.",
       "The goal is that you leave not just with a better behaved dog on the day, but with the understanding and tools to continue improving long after the session ends.",
     ],
   },
   consultation: {
     eyebrow: "Getting Started",
-    titleLines: ["Book a One to One Slot."],
+    titleLines: ["Book a 1-1 Slot."],
     paragraphs: [
       `Anyone can book an open slot online, with no meet & greet needed. Choose a ${schedule.days} afternoon slot, ${schedule.oneToOneSlots.join(" or ")}, and tell us about your dog and what you'd like to achieve.`,
       "Before your session, we'll have a relaxed, free chat with you to understand your dog: any struggles, triggers, or how they are around people and different situations, so we can make the most of your hour.",
@@ -709,16 +709,16 @@ export const faq = {
       q: "How much is dog training?",
       a: [
         `Full Day Training is ${priceText.fullDayMember} a week as a member, with a regular weekly place. One off days are ${priceText.fullDay}, if you'd like to book in as and when you need it.`,
-        `Our one to one sessions are an hour of hands on training with you and your dog, where we find the main issues and change how you handle your dog. These are ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members.`,
+        `Our 1-1 sessions are an hour of hands on training with you and your dog, where we find the main issues and change how you handle your dog. These are ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members.`,
         `Online Training is ${priceText.online} a week. Our trainers write custom homework for you each week, review how it went at the end of the week, and you can message us any time in our app.`,
-        `You can join any of the three as a member. Members pay ${priceText.fullDayMember} for a Full Day and ${priceText.oneToOneMember} for a one to one session.`,
+        `You can join any of the three as a member. Members pay ${priceText.fullDayMember} for a Full Day and ${priceText.oneToOneMember} for a 1-1 session.`,
       ],
     },
     {
-      q: "Can one to one sessions be regular?",
+      q: "Can 1-1 sessions be regular?",
       a: [
-        `Yes. You can book a one to one session every week or every other week as a member, at ${priceText.oneToOneMember} a session. Sessions run ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}.`,
-        `If you decide to join after your first one to one session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that session, and all your future sessions are ${priceText.oneToOneMember}.`,
+        `Yes. You can book a 1-1 session every week or every other week as a member, at ${priceText.oneToOneMember} a session. Sessions run ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}.`,
+        `If you decide to join after your first 1-1 session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that session, and all your future sessions are ${priceText.oneToOneMember}.`,
       ],
     },
     {
@@ -754,7 +754,7 @@ export const faq = {
       a: [
         "For Full Day Training, yes, and it's free. Before we can collect your dog for training, they need to be familiar with us. We also like to know how your dog behaves with you, and chat in person about your struggles and goals for their training.",
         "There are no wrong answers. If you don't care about your dog jumping up but would just like to have them not pull on the lead, that's what we will help you with!",
-        "For One to One and Online Training, you don't need one. You can book a one to one slot or get started with Online Training straight from our request form.",
+        "For 1-1 and Online Training, you don't need one. You can book a 1-1 slot or get started with Online Training straight from our request form.",
       ],
     },
     {
@@ -864,7 +864,7 @@ export const site = {
   name: "Nelly & Nova",
   tagline: "Dog training in Tynemouth, Backworth & local areas",
   description:
-    "Dog training through engagement and motivation across Tynemouth, Backworth and the North East. Full Day Training, one to one sessions and Online Training.",
+    "Dog training through engagement and motivation across Tynemouth, Backworth and the North East. Full Day Training, 1-1 sessions and Online Training.",
   region: "North East England",
   year: 2026,
 };
