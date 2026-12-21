@@ -45,6 +45,7 @@ live mode, relay secret), the cron secret.
 | `GOOGLE_PLACES_API_KEY` | **Missing** | Real Google reviews on the homepage, and the "Leave a review" button |
 | `CONTACT_FROM_EMAIL` | Change later | Switch to `Nelly & Nova <hello@nellyandnova.co.uk>` once Resend is verified |
 | `NEXT_PUBLIC_SITE_URL` | Later | `https://www.nellyandnova.co.uk` once the domain points to Vercel |
+| `EMAIL_ONLINE_WELCOME_MEDIA_URL` | Optional | GIF or photo for the Online Training welcome email (or set it in `config/emails.ts`) |
 | `GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional | Map previews in admin |
 
 ## 3. Domain (when everything above works)

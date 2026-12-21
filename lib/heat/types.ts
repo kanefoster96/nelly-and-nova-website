@@ -13,4 +13,4 @@ export type HeatDay = {
 
 /** Earlier collection/drop-off on a heat day (vs the usual 7:30am / 4:00pm). */
 export const HEAT_COLLECTION = "Collection from 6:00am";
-export const HEAT_DROPOFF = "Drop-off from 2:00pm";
+export const HEAT_DROPOFF = "Drop off from 2:00pm";

@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const helpLabels = meetGreetHelpLabels(help, helpOther);
   const dogNames = dogs.map((x) => x.name).join(", ");
 
-  const line = (k: string, v?: string) => `${k}: ${v && v.trim() ? v.trim() : "—"}`;
+  const line = (k: string, v?: string) => `${k}: ${v && v.trim() ? v.trim() : "Not given"}`;
   const text = [
     `New request from the ${site.name} website`,
     "",
