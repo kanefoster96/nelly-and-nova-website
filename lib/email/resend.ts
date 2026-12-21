@@ -13,6 +13,8 @@ export type EmailMessage = {
   html: string;
   text: string;
   replyTo?: string;
+  /** Resend accepts a given key once (within 24 hours), so a retried request can't send twice. */
+  idempotencyKey?: string;
 };
 
 export function fromAddress(): string {
@@ -37,6 +39,7 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        ...(msg.idempotencyKey ? { "Idempotency-Key": msg.idempotencyKey } : {}),
       },
       body: JSON.stringify({
         from: fromAddress(),

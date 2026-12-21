@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -102,23 +102,43 @@ export function AdminDashboard({
   const todayDate = todayISO.slice(0, 10);
   const { confirm, dialog } = useConfirm();
 
+  // Dogs whose payment request is on its way: the Chase button is locked so
+  // a double tap can't send twice (the server sends once as well).
+  const chasingRef = useRef(new Set<string>());
+  const [chasing, setChasing] = useState<Set<string>>(() => new Set());
+  function setChase(id: string, on: boolean) {
+    if (on) chasingRef.current.add(id);
+    else chasingRef.current.delete(id);
+    setChasing(new Set(chasingRef.current));
+  }
+  function showPayToast(text: string) {
+    setPayToast(text);
+    window.setTimeout(() => setPayToast(null), 3000);
+  }
+
   async function resendPayment(dog: ScheduledDog) {
-    const price = recurringPrice();
-    const ok = await confirm({
-      title: "Re-request payment?",
-      message: (
-        <>
-          Ask {dog.ownerName} to resubmit {dog.name}&apos;s session payment.
-        </>
-      ),
-      amount: money(price.amount),
-      amountNote: "via GoCardless",
-      confirmLabel: "Send request",
-    });
-    if (!ok) return;
-    retryPayment(dog.id, todayDate);
-    if (dog.email) {
-      void fetch("/api/payments/failed", {
+    if (chasingRef.current.has(dog.id)) return;
+    setChase(dog.id, true);
+    try {
+      const price = recurringPrice();
+      const ok = await confirm({
+        title: "Re-request payment?",
+        message: (
+          <>
+            Ask {dog.ownerName} to resubmit {dog.name}&apos;s session payment.
+          </>
+        ),
+        amount: money(price.amount),
+        amountNote: "via GoCardless",
+        confirmLabel: "Send request",
+      });
+      if (!ok) return;
+      retryPayment(dog.id, todayDate);
+      if (!dog.email) {
+        showPayToast(`Payment request sent to ${dog.name}'s owner.`);
+        return;
+      }
+      const res = await fetch("/api/payments/failed", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -127,10 +147,14 @@ export function AdminDashboard({
           dogName: dog.name,
           dateLabel: formatSessionDate(todayDate),
         }),
-      });
+      }).catch(() => null);
+      const json = (await res?.json().catch(() => ({}))) ?? {};
+      if (!res?.ok) showPayToast(json.error || "Couldn't send the payment request. Try again.");
+      else if (json.duplicate) showPayToast(`Already sent to ${dog.name}'s owner a moment ago, so we didn't send it again.`);
+      else showPayToast(`Payment request sent to ${dog.name}'s owner.`);
+    } finally {
+      setChase(dog.id, false);
     }
-    setPayToast(`Payment request sent to ${dog.name}'s owner.`);
-    window.setTimeout(() => setPayToast(null), 3000);
   }
 
   if (authStatus === "loading") {
@@ -304,7 +328,8 @@ export function AdminDashboard({
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     <PaymentPill
                       status={getStatus(payments, d.id, todayDate)}
-                      onResend={() => resendPayment(d)}
+                      onResend={() => void resendPayment(d)}
+                      busy={chasing.has(d.id)}
                     />
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[status]}`}
@@ -467,7 +492,7 @@ const PAY_STYLE: Record<PaymentStatus, string> = {
 };
 
 /** Paid/unpaid/failed chip. Unpaid + failed are tappable to re-request payment. */
-function PaymentPill({ status, onResend }: { status: PaymentStatus; onResend: () => void }) {
+function PaymentPill({ status, onResend, busy = false }: { status: PaymentStatus; onResend: () => void; busy?: boolean }) {
   const cls = `rounded-full px-2.5 py-1 text-xs font-semibold ${PAY_STYLE[status]}`;
   // Settled states (paid / refunded / cancelled) aren't chase-able.
   if (status === "paid" || status === "refunded" || status === "cancelled") {
@@ -477,10 +502,12 @@ function PaymentPill({ status, onResend }: { status: PaymentStatus; onResend: ()
     <button
       type="button"
       onClick={onResend}
+      disabled={busy}
+      aria-busy={busy}
       title="Send payment request"
-      className={`${cls} inline-flex items-center gap-1 transition-opacity hover:opacity-80`}
+      className={`${cls} inline-flex items-center gap-1 transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-60`}
     >
-      {PAYMENT_LABEL[status]} · Chase
+      {PAYMENT_LABEL[status]} · {busy ? "Sending…" : "Chase"}
     </button>
   );
 }

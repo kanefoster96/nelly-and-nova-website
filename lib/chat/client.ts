@@ -257,8 +257,19 @@ export async function findOpenEnquiry(accountId: string, email: string | null): 
   return (byEmail.data?.id as string | undefined) ?? null;
 }
 
+/** Sends on their way, by request: a second call while one is going gets the same result. */
+const onboardingInFlight = new Map<string, Promise<{ ok: true } | { ok: false; error: string }>>();
+
 /** Trainer: "Send onboarding link" — the same as Start onboarding on the Onboarding page. */
-export async function sendOnboardingLink(enquiryId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export function sendOnboardingLink(enquiryId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const going = onboardingInFlight.get(enquiryId);
+  if (going) return going;
+  const p = postOnboardingLink(enquiryId).finally(() => onboardingInFlight.delete(enquiryId));
+  onboardingInFlight.set(enquiryId, p);
+  return p;
+}
+
+async function postOnboardingLink(enquiryId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const res = await fetch("/api/onboarding/start", {
       method: "POST",
