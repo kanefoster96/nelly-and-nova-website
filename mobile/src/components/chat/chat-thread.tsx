@@ -176,7 +176,7 @@ export function ChatThread({
   const presenceName = profile?.ownerName || (viewerIsStaff ? "Nelly & Nova" : "Owner");
   // Tapping Chat again in the bar: back to the newest messages.
   const barScrollTarget = useBarScrollTarget();
-  const { data: loaded } = useAsync(() => getMessages(conversationId), [conversationId]);
+  const { data: loaded, error: loadError, reload: reloadMessages } = useAsync(() => getMessages(conversationId), [conversationId]);
   const [messages, setMessages] = useState<Message[]>([]);
   useEffect(() => {
     if (loaded) setMessages(loaded);
@@ -597,6 +597,13 @@ export function ChatThread({
         ListEmptyComponent={
           loaded ? (
             <Text style={{ color: colors.muted, textAlign: "center", transform: [{ scaleY: -1 }] }}>{emptyLabel}</Text>
+          ) : loadError ? (
+            <View style={{ alignItems: "center", transform: [{ scaleY: -1 }] }}>
+              <Text style={{ color: colors.danger, textAlign: "center" }}>Couldn&apos;t load the messages.</Text>
+              <Pressable onPress={reloadMessages} accessibilityRole="button" style={{ marginTop: 12, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 18, paddingVertical: 9 }}>
+                <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: "700" }}>Try again</Text>
+              </Pressable>
+            </View>
           ) : (
             <ActivityIndicator color={colors.foreground} />
           )

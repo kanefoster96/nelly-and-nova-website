@@ -29,7 +29,7 @@ import {
   type SessionRequest,
   type UnpaidSession,
 } from "@/data/sessions";
-import { conversationForAccount } from "@/data/trainer-schedule";
+import { openOwnerChat } from "@/data/trainer-schedule";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { useInFlight } from "@/lib/use-in-flight";
 import { animateListChange } from "@/lib/layout-animation";
@@ -130,8 +130,7 @@ export function RequestCard({ request: r, role, onChanged }: { request: SessionR
   async function message() {
     if (role === "owner") return router.push("/chat");
     try {
-      const id = await conversationForAccount(r.accountId);
-      router.push({ pathname: "/conversation/[id]", params: { id } });
+      await openOwnerChat(router, r.accountId, r.ownerName);
     } catch (err) {
       Alert.alert("Couldn't open their chat", err instanceof Error ? err.message : "Please try again.");
     }

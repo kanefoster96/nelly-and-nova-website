@@ -19,7 +19,7 @@ import { getDogProgress, HOMEWORK_TARGET_DAYS, type DogProgress } from "@/data/r
 import { sessionLabel } from "@/data/sessions";
 import { DOCUMENT_LABEL, documentLink, getTrainerDog, type TrainerDog } from "@/data/trainer-dog";
 import { drillCount, getDogCards, type TrainerCard } from "@/data/trainer-reports";
-import { addDays, conversationForAccount, formatShortDay, todayISO } from "@/data/trainer-schedule";
+import { addDays, formatShortDay, openOwnerChat, todayISO } from "@/data/trainer-schedule";
 import { ageFrom } from "@/data/dog-profile";
 import { callNumber, openDirections, openWhatsApp, sendEmail } from "@/lib/contact";
 import { hapticError } from "@/lib/haptics";
@@ -121,11 +121,10 @@ export default function DogScreen() {
     ]);
   }
 
-  async function openChat(accountId: string) {
+  async function openChat(accountId: string, name?: string | null) {
     setChatBusy(true);
     try {
-      const conversationId = await conversationForAccount(accountId);
-      router.push({ pathname: "/conversation/[id]", params: { id: conversationId } });
+      await openOwnerChat(router, accountId, name);
     } catch {
       hapticError();
       setError("Couldn't open their chat.");
@@ -226,7 +225,7 @@ export default function DogScreen() {
                 </View>
               </View>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
-                <ActionTile icon="chatbubble-ellipses" label="Message" onPress={() => openChat(owner.id)} busy={chatBusy} />
+                <ActionTile icon="chatbubble-ellipses" label="Message" onPress={() => openChat(owner.id, owner.name)} busy={chatBusy} />
                 <ActionTile icon="call" label="Call" onPress={() => owner.phone && callNumber(owner.phone)} disabled={!owner.phone} />
                 <ActionTile icon="logo-whatsapp" label="WhatsApp" onPress={() => owner.phone && openWhatsApp(owner.phone)} disabled={!owner.phone} />
                 <ActionTile icon="mail" label="Email" onPress={() => owner.email && sendEmail(owner.email)} disabled={!owner.email} />

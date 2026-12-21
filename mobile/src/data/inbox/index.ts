@@ -174,9 +174,49 @@ export async function getMyConversation(): Promise<Conversation> {
   };
 }
 
-export async function getConversation(conversationId: string): Promise<Conversation | null> {
-  const list = await getConversations();
-  return list.find((c) => c.id === conversationId) ?? null;
+/**
+ * Trainer: one conversation with the owner's name, contact details and dogs.
+ * Read directly rather than from the inbox, because the inbox leaves out a chat
+ * nobody has written in yet (a new lead), and that chat must still open.
+ * Throws when it can't be read or doesn't exist, so the screen never waits forever.
+ */
+export async function getConversation(conversationId: string): Promise<Conversation> {
+  const { data: row, error } = await supabase
+    .from("conversations")
+    .select("id, account_id, last_message_at, created_at, completed_at, member_last_active_at")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!row) throw new Error("This conversation couldn't be found.");
+  const c = row as {
+    id: string;
+    account_id: string;
+    last_message_at: string | null;
+    created_at: string;
+    completed_at: string | null;
+    member_last_active_at: string | null;
+  };
+  const [profileRes, dogsRes] = await Promise.all([
+    supabase.from("profiles").select("owner_name, email, phone, avatar_url").eq("id", c.account_id).maybeSingle(),
+    supabase.from("dogs").select("name").eq("account_id", c.account_id).order("sort_order"),
+  ]);
+  if (profileRes.error) throw new Error(profileRes.error.message);
+  const p = profileRes.data as { owner_name: string | null; email: string | null; phone: string | null; avatar_url: string | null } | null;
+  const dogNames = ((dogsRes.data ?? []) as { name: string }[]).map((d) => d.name).filter(Boolean).join(", ");
+  return {
+    id: c.id,
+    user: { id: c.account_id, name: p?.owner_name?.trim() || p?.email || "Owner" },
+    dogNames: dogNames || null,
+    email: p?.email ?? null,
+    phone: p?.phone ?? null,
+    avatarUrl: p?.avatar_url ?? null,
+    memberLastActiveAt: c.member_last_active_at,
+    lastMessageAt: c.last_message_at ?? c.created_at,
+    lastMessagePreview: "",
+    unread: false,
+    unreadCount: 0,
+    status: c.completed_at ? "closed" : "active",
+  };
 }
 
 export async function getMessages(conversationId: string): Promise<Message[]> {

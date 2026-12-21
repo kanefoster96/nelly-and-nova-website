@@ -12,7 +12,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { BigButton } from "@/components/trainer/cards";
 import { CARD, LoadingState, Tag } from "@/components/ui";
 import { boardHeadline, DRILL_RATINGS, getOnlineBoard, OVERALL_LABEL, saveGoals, weekLabel, type OnlineBoard, type OnlineMember } from "@/data/memberships";
-import { conversationForAccount, formatShortDay } from "@/data/trainer-schedule";
+import { formatShortDay, openOwnerChat } from "@/data/trainer-schedule";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { colors } from "@/theme";
 
@@ -115,8 +115,7 @@ function MemberCard({ member: m, checkinWeek, onChanged }: { member: OnlineMembe
   async function message() {
     if (!m.accountId) return;
     try {
-      const id = await conversationForAccount(m.accountId);
-      router.push({ pathname: "/conversation/[id]", params: { id } });
+      await openOwnerChat(router, m.accountId, m.ownerName);
     } catch (err) {
       Alert.alert("Couldn't open their chat", err instanceof Error ? err.message : "Please try again.");
     }

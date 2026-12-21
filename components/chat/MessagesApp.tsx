@@ -37,15 +37,42 @@ export function MessagesApp({
   const status = useAuthStatus();
   const session = useSession();
   const [userId, setUserId] = useState<string | null>(null);
+  // "checked" once the login has been read; "failed" if it couldn't be.
+  const [userState, setUserState] = useState<"pending" | "checked" | "failed">("pending");
 
   useEffect(() => {
     if (status !== "authed") return;
+    let live = true;
     chatSupabase()
       .auth.getUser()
-      .then(({ data }) => setUserId(data.user?.id ?? null));
+      .then(({ data }) => {
+        if (!live) return;
+        setUserId(data.user?.id ?? null);
+        setUserState("checked");
+      })
+      .catch(() => live && setUserState("failed"));
+    return () => {
+      live = false;
+    };
   }, [status]);
 
-  if (status === "anon") return <SignedOut />;
+  if (status === "anon" || (userState === "checked" && !userId)) return <SignedOut />;
+  if (userState === "failed") {
+    return (
+      <MessagesScreen title={site.name}>
+        <div className="mt-10 px-6 text-center">
+          <p className="text-paper">Chat is temporarily unavailable.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-white/20"
+          >
+            Try again
+          </button>
+        </div>
+      </MessagesScreen>
+    );
+  }
   if (status === "loading" || !session || !userId) {
     return (
       <MessagesScreen title={site.name}>
