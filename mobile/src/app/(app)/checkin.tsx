@@ -67,7 +67,7 @@ export default function CheckinScreen() {
       setForms(await getCheckinForms());
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load your check-in.");
+      setError(err instanceof Error ? err.message : "Couldn't load your check in.");
     }
   }, []);
 
@@ -117,7 +117,7 @@ export default function CheckinScreen() {
         Alert.alert("That video's too long", "Videos can be up to 30 seconds. Please trim it in Photos and try again.");
         return;
       }
-      setVideo({ uri: a.uri, name: a.fileName ?? "Check-in video.mp4", mimeType: a.mimeType ?? "video/mp4", durationMs: a.duration ?? null, size: a.fileSize ?? null });
+      setVideo({ uri: a.uri, name: a.fileName ?? "Check in video.mp4", mimeType: a.mimeType ?? "video/mp4", durationMs: a.duration ?? null, size: a.fileSize ?? null });
     } catch {
       hapticError();
       Alert.alert("Couldn't open that", "Please try again.");
@@ -147,12 +147,12 @@ export default function CheckinScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title="Weekly check-in" subtitle={form ? `${weekLabel(form.weekOf)} · optional, under a minute` : null} />
+      <ScreenHeader title="Weekly check in" subtitle={form ? `${weekLabel(form.weekOf)} · optional, under a minute` : null} />
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48, gap: 14 }}>
         {!form ? (
           <View style={[CARD, { alignItems: "center", paddingVertical: 28 }]}>
             <Text style={{ color: colors.foreground, fontSize: 16, fontWeight: "700" }}>Nothing to check in</Text>
-            <Text style={{ color: colors.muted, fontSize: 14, marginTop: 6, textAlign: "center" }}>Weekly check-ins are for Online Training. {REPLY_PROMISE}</Text>
+            <Text style={{ color: colors.muted, fontSize: 14, marginTop: 6, textAlign: "center" }}>Weekly check ins are for Online Training. {REPLY_PROMISE}</Text>
           </View>
         ) : (
           <>
@@ -229,7 +229,7 @@ export default function CheckinScreen() {
 
                 <BigButton
                   icon="send-outline"
-                  label={stage === "uploading" ? "Uploading the video…" : stage === "saving" ? "Sending…" : "Send check-in"}
+                  label={stage === "uploading" ? "Uploading the video…" : stage === "saving" ? "Sending…" : "Send check in"}
                   busy={stage !== "idle"}
                   onPress={send}
                 />
