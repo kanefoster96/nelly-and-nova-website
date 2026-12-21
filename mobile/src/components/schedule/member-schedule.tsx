@@ -6,7 +6,6 @@ import { ScrollView, Text, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
 import { Appear } from "@/components/appear";
 import { GlassButton } from "@/components/glass-button";
-import { MeetGreetCard } from "@/components/meet-greet-card";
 import { PageTitle } from "@/components/page-title";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
@@ -153,7 +152,6 @@ export function MemberSchedule() {
             ) : undefined
           }
         />
-        <MeetGreetCard />
         {done && (
           <View style={{ borderWidth: 1, borderColor: "rgba(34,197,94,0.3)", backgroundColor: "rgba(34,197,94,0.1)", borderRadius: 12, padding: 14 }}>
             <Text style={{ color: colors.success, fontSize: 13 }}>{done}</Text>

@@ -158,7 +158,7 @@ provider** in the dashboard — *not* via the app's `RESEND_API_KEY`.
   - Username: `resend`
   - Password: your Resend API key (`re_…`)
   - Sender email: an address on a **verified domain** (e.g.
-    `hello@nellyandnova.co.uk`), or `onboarding@resend.dev` for testing
+    `charlotte@nellyandnova.co.uk`), or `onboarding@resend.dev` for testing
   - Sender name: `Nelly & Nova`
 - Then raise *Authentication → Rate Limits → emails per hour* off the default.
 
@@ -168,7 +168,7 @@ confirmations). Sent by the Next app via Resend's HTTP API in
 
 ```
 RESEND_API_KEY=re_…
-CONTACT_FROM_EMAIL=Nelly & Nova <hello@nellyandnova.co.uk>   # verified domain, or onboarding@resend.dev
+CONTACT_FROM_EMAIL=Nelly & Nova <charlotte@nellyandnova.co.uk>   # verified domain, or onboarding@resend.dev
 CONTACT_TO_EMAIL=charlotte@nellyandnova.co.uk
 ```
 

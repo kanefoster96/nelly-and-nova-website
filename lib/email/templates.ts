@@ -110,7 +110,7 @@ export function bookingConfirmation(d: {
     preheader: `Thanks for telling us about ${dog}. Here's what happens next.`,
     eyebrow: "Request received",
     headline: "We'll be in touch",
-    intro: html`Hi ${name}, thanks for getting in touch about ${dog}${about}. We've got everything you sent us.`,
+    intro: html`Hi ${name}, thanks for getting in touch about ${dog}${about}. We've received your details and we're reviewing them now to see how we can help.`,
     blocks: [
       callout("What happens next", next.body),
       paragraph("There's nothing else you need to do for now. Usually we're back in touch within a day or two."),
@@ -120,7 +120,7 @@ export function bookingConfirmation(d: {
   const text = [
     `Hi ${name},`,
     "",
-    `Thanks for getting in touch about ${dog}. We've got everything you sent us.`,
+    `Thanks for getting in touch about ${dog}. We've received your details and we're reviewing them now to see how we can help.`,
     "",
     next.body,
     "",
@@ -339,14 +339,14 @@ export function holidayWeekBeforeReminder(d: { ownerName?: string; email: string
     eyebrow: "Holiday reminder",
     headline: "One week to go, we're closed soon",
     intro: html`Hi ${name}, just a reminder that ${BRAND} is closed from next week: ${strong(range)}. No sessions or collections will run during that time.`,
-    blocks: [paragraph("Everything resumes as normal the following week. See you then!"), signoff("Thanks,")],
+    blocks: [paragraph("Everything starts again as normal once we're back. See you then!"), signoff("Thanks,")],
   });
   const text = [
     `Hi ${name},`,
     "",
     `Just a reminder that ${BRAND} is closed from next week: ${range}. No sessions or collections will run during that time.`,
     "",
-    "Everything resumes as normal the following week. See you then!",
+    "Everything starts again as normal once we're back. See you then!",
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
@@ -365,14 +365,14 @@ export function holidaySessionSkipped(d: { ownerName?: string; email: string; do
     eyebrow: "Holiday reminder",
     headline: "No session tomorrow, we're closed",
     intro: html`Hi ${name}, a reminder that ${dog}'s usual session on ${strong(dateLabel)} isn't on. We're closed for our holiday this week.`,
-    blocks: [paragraph("Your place is safe and your normal session returns next week. Enjoy the week off!"), signoff("Thanks,")],
+    blocks: [paragraph("Your place is safe and your normal sessions start again once we're back. Enjoy the break!"), signoff("Thanks,")],
   });
   const text = [
     `Hi ${name},`,
     "",
     `A reminder that ${dog}'s usual session on ${dateLabel} isn't on. We're closed for our holiday this week.`,
     "",
-    "Your place is safe and your normal session returns next week. Enjoy the week off!",
+    "Your place is safe and your normal sessions start again once we're back. Enjoy the break!",
     "",
     `Thanks, The ${BRAND} team`,
   ].join("\n");
@@ -609,4 +609,273 @@ export function reportCardPublished(d: {
     `Thanks, The ${BRAND} team`,
   ].join("\n");
   return { to: d.email, subject: `${dog}'s report card is ready | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: contact form message received ------------------------------
+
+export function contactReceived(d: { name: string; email: string; message?: string }): EmailMessage {
+  const name = firstName(d.name);
+  const message = (d.message ?? "").trim();
+  const next = "We'll read your message and reply to this email address, usually within a day or two. There's nothing else you need to do for now.";
+  const htmlBody = emailDocument({
+    title: "Thanks for your message",
+    preheader: "We've got your message and we'll be in touch soon.",
+    eyebrow: "Message received",
+    headline: "Thanks for your message",
+    intro: html`Hi ${name}, thanks for getting in touch. We've received your message and we'll be back in touch soon.`,
+    blocks: [
+      callout("What happens next", next),
+      message ? callout("Your message", multiline(message.slice(0, 2000))) : html``,
+      signoff("Speak soon,"),
+    ],
+  });
+  const text = [
+    `Hi ${name},`,
+    "",
+    "Thanks for getting in touch. We've received your message and we'll be back in touch soon.",
+    "",
+    next,
+    ...(message ? ["", "Your message:", message.slice(0, 2000)] : []),
+    "",
+    `Speak soon, The ${BRAND} team`,
+  ].join("\n");
+  return { to: d.email, subject: `Thanks for your message | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: dog registered (details and consent & waiver done) ----------
+
+export function dogRegistered(d: { ownerName?: string; email: string; dogName: string }): EmailMessage {
+  const name = firstName(d.ownerName);
+  const dog = d.dogName || "your dog";
+  const appUrl = `${SITE_URL}${APP_PATH}`;
+  const next = `We'll look over ${dog}'s details before their first session. If anything changes, like their health, vet or emergency contacts, you can update it any time in the Nelly & Nova app.`;
+  const htmlBody = emailDocument({
+    title: `${dog} is registered`,
+    preheader: `Thanks for registering ${dog}. Everything's saved.`,
+    eyebrow: "Registration complete",
+    headline: `${dog} is registered`,
+    intro: html`Hi ${name}, thanks for registering ${dog} and signing the consent &amp; waiver. Everything is saved on ${dog}'s profile.`,
+    blocks: [callout("What happens next", next), button("Open the Nelly & Nova App", appUrl), signoff()],
+  });
+  const text = [
+    `Hi ${name},`,
+    "",
+    `Thanks for registering ${dog} and signing the consent & waiver. Everything is saved on ${dog}'s profile.`,
+    "",
+    next,
+    "",
+    `Open the Nelly & Nova app: ${appUrl}`,
+    "",
+    `See you soon, The ${BRAND} team`,
+  ].join("\n");
+  return { to: d.email, subject: `${dog} is registered | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: a 1-1 booked -----------------------------------------------
+
+export function oneToOneBooked(d: {
+  ownerName?: string;
+  email: string;
+  dogName: string;
+  dateLabel: string; // "Monday 4 January"
+  timeLabel: string; // "12pm to 1pm"
+  priceLabel?: string; // "£120" or "£90 (member price)"
+  paid?: boolean;
+}): EmailMessage {
+  const name = firstName(d.ownerName);
+  const dog = d.dogName || "your dog";
+  const dateLabel = dashFree(d.dateLabel);
+  const timeLabel = dashFree(d.timeLabel);
+  const appUrl = `${SITE_URL}${APP_PATH}`;
+  const items = [
+    ...(d.paid
+      ? []
+      : [{ title: "Pay by bank in the app", body: "Open the Nelly & Nova app and tap Pay now by bank. You approve it in your banking app, no card needed. Or pay later from your Schedule." }]),
+    { title: "Have a think about what you'd like help with", body: "So we make the most of the hour together." },
+    { title: "After your session", body: "You'll get a written report of everything we covered, so it's all there to look back on." },
+  ];
+  const htmlBody = emailDocument({
+    title: "Your 1-1 is booked",
+    preheader: `${dog}'s 1-1 is on ${dateLabel}, ${timeLabel}.`,
+    eyebrow: "1-1 booked",
+    headline: "Your 1-1 is booked",
+    intro: html`Hi ${name}, ${dog}'s 1-1 is booked in. Here are the details.`,
+    blocks: [
+      details([
+        { label: "Date", value: dateLabel },
+        { label: "Time", value: timeLabel },
+        { label: "Price", value: d.priceLabel ?? "" },
+      ]),
+      steps("What happens next", items),
+      button("Open the Nelly & Nova App", appUrl),
+      paragraph("Need to change anything? Message us in the app or just reply to this email."),
+      signoff(),
+    ],
+  });
+  const text = [
+    `Hi ${name},`,
+    "",
+    `${dog}'s 1-1 is booked in.`,
+    "",
+    `Date: ${dateLabel}`,
+    `Time: ${timeLabel}`,
+    ...(d.priceLabel ? [`Price: ${d.priceLabel}`] : []),
+    "",
+    "What happens next",
+    ...items.map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
+    "",
+    `Open the Nelly & Nova app: ${appUrl}`,
+    "",
+    "Need to change anything? Message us in the app or just reply to this email.",
+    "",
+    `See you soon, The ${BRAND} team`,
+  ].join("\n");
+  return { to: d.email, subject: `Your 1-1 is booked for ${dateLabel} | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: paid by bank -----------------------------------------------
+
+export function bankPaymentReceived(d: {
+  ownerName?: string;
+  email: string;
+  dogName: string;
+  sessionLabel: string; // "1-1" or "session"
+  dateLabel: string;
+  timeLabel?: string;
+  amountLabel: string; // "£120"
+}): EmailMessage {
+  const name = firstName(d.ownerName);
+  const dog = d.dogName || "your dog";
+  const dateLabel = dashFree(d.dateLabel);
+  const when = d.timeLabel ? `${dateLabel}, ${dashFree(d.timeLabel)}` : dateLabel;
+  const next = `There's nothing else to do. ${dog}'s ${d.sessionLabel} is all set for ${when}. If you need to change anything, message us in the app.`;
+  const htmlBody = emailDocument({
+    title: "Payment received",
+    preheader: `Thanks, we've received ${d.amountLabel} for ${dog}'s ${d.sessionLabel}.`,
+    eyebrow: "Payment received",
+    headline: "Thanks, you're all paid",
+    intro: html`Hi ${name}, we've received your payment of ${strong(d.amountLabel)} by bank for ${dog}'s ${d.sessionLabel} on ${dateLabel}.`,
+    blocks: [
+      details([
+        { label: "Paid", value: d.amountLabel },
+        { label: "Session", value: when },
+      ]),
+      callout("What happens next", next),
+      signoff(),
+    ],
+  });
+  const text = [
+    `Hi ${name},`,
+    "",
+    `We've received your payment of ${d.amountLabel} by bank for ${dog}'s ${d.sessionLabel} on ${dateLabel}.`,
+    "",
+    next,
+    "",
+    `See you soon, The ${BRAND} team`,
+  ].join("\n");
+  return { to: d.email, subject: `Payment received, thank you | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: session(s) cancelled ------------------------------------------
+
+export function sessionCancelled(d: {
+  ownerName?: string;
+  email: string;
+  dogName: string;
+  whenLabel: string; // "Monday 4 January" or "3 sessions, 4 Jan to 18 Jan"
+  count: number;
+  byOwner: boolean;
+}): EmailMessage {
+  const name = firstName(d.ownerName);
+  const dog = d.dogName || "your dog";
+  const when = dashFree(d.whenLabel);
+  const many = d.count > 1;
+  const headline = many ? "Sessions cancelled" : "Session cancelled";
+  const intro = d.byOwner ? `we've cancelled ${dog}'s ${when}, as you asked.` : `${dog}'s ${when} ${many ? "have" : "has"} been cancelled.`;
+  const next = `We won't collect ${dog} ${many ? "on those days" : "that day"}. Your place is paid either way, so sessions aren't refunded. Would you like a replacement day? Ask in the Nelly & Nova app and we'll see what we can do.`;
+  const htmlBody = emailDocument({
+    title: headline,
+    preheader: `${dog}'s ${when}: cancelled.`,
+    eyebrow: "Cancellation confirmed",
+    headline,
+    intro: html`Hi ${name}, ${intro}`,
+    blocks: [callout("What happens next", next), signoff("Thanks,")],
+  });
+  const text = [`Hi ${name},`, "", intro.charAt(0).toUpperCase() + intro.slice(1), "", next, "", `Thanks, The ${BRAND} team`].join("\n");
+  return { to: d.email, subject: `${headline}: ${dog}, ${when} | ${BRAND}`, html: htmlBody, text };
+}
+
+// --- Customer: a trainer's answer to a session request ----------------------
+
+export function requestDecision(d: {
+  ownerName?: string;
+  email: string;
+  dogName: string;
+  decision: "confirmed" | "declined" | "offered";
+  whatLabel: string; // "an extra Full Day on Monday 4 January"
+  whenLabel?: string; // the confirmed date or day
+  offeredLabels?: string[];
+  note?: string;
+  payInApp?: boolean; // a 1-1 to pay for
+}): EmailMessage {
+  const name = firstName(d.ownerName);
+  const dog = d.dogName || "your dog";
+  const what = dashFree(d.whatLabel);
+  const note = (d.note ?? "").trim();
+  const appUrl = `${SITE_URL}${APP_PATH}`;
+  const offered = (d.offeredLabels ?? []).map(dashFree);
+  const copy =
+    d.decision === "confirmed"
+      ? {
+          eyebrow: "Request confirmed",
+          headline: "All booked in",
+          intro: `good news! We've confirmed ${what}.`,
+          next: `It's in your Schedule in the Nelly & Nova app.${d.payInApp ? " Pay now by bank in the app, or pay later from your Schedule." : ""} We'll see ${dog} then!`,
+          subject: "Request confirmed",
+        }
+      : d.decision === "offered"
+        ? {
+            eyebrow: "Request update",
+            headline: "We've suggested other dates",
+            intro: `thanks for asking about ${what}. We can't do that exact date, but we can offer ${offered.length > 1 ? "these instead" : "this instead"}.`,
+            next: "Open the Nelly & Nova app and pick the date that suits you best. We'll confirm it straight away.",
+            subject: "We've suggested other dates",
+          }
+        : {
+            eyebrow: "Request update",
+            headline: "Sorry, we can't fit that one in",
+            intro: `thanks for asking about ${what}. Unfortunately we can't fit it in this time.`,
+            next: "Message us in the Nelly & Nova app and we'll help find another day that works.",
+            subject: "About your request",
+          };
+  const htmlBody = emailDocument({
+    title: copy.headline,
+    preheader: `About ${what}.`,
+    eyebrow: copy.eyebrow,
+    headline: copy.headline,
+    intro: html`Hi ${name}, ${copy.intro}`,
+    blocks: [
+      d.decision === "confirmed" && d.whenLabel ? details([{ label: "Dog", value: dog }, { label: "When", value: dashFree(d.whenLabel) }]) : html``,
+      d.decision === "offered" && offered.length ? details(offered.map((o, i) => ({ label: `Option ${i + 1}`, value: o }))) : html``,
+      note ? callout("From the team", multiline(note.slice(0, 1000))) : html``,
+      callout("What happens next", copy.next),
+      button("Open the Nelly & Nova App", appUrl),
+      signoff("Thanks,"),
+    ],
+  });
+  const text = [
+    `Hi ${name},`,
+    "",
+    copy.intro.charAt(0).toUpperCase() + copy.intro.slice(1),
+    ...(d.decision === "confirmed" && d.whenLabel ? ["", `When: ${dashFree(d.whenLabel)}`] : []),
+    ...(d.decision === "offered" && offered.length ? ["", ...offered.map((o, i) => `Option ${i + 1}: ${o}`)] : []),
+    ...(note ? ["", `From the team: ${note.slice(0, 1000)}`] : []),
+    "",
+    copy.next,
+    "",
+    `Open the Nelly & Nova app: ${appUrl}`,
+    "",
+    `Thanks, The ${BRAND} team`,
+  ].join("\n");
+  return { to: d.email, subject: `${copy.subject}: ${dog} | ${BRAND}`, html: htmlBody, text };
 }

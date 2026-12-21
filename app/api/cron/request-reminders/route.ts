@@ -1,6 +1,7 @@
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { pushNotices } from "@/lib/sessions/push";
 import { checkPushReceipts } from "@/lib/push/send";
+import { sendQueuedEmails } from "@/lib/email/outbox";
 
 /**
  * Daily (vercel.json): any session request a trainer hasn't answered in 24
@@ -20,5 +21,7 @@ export async function GET(request: Request) {
   const pushed = await pushNotices(admin, data, null);
   // Expo's receipts for pushes since last night's check (lib/push/send.ts).
   const receipts = await checkPushReceipts().catch(() => null);
-  return Response.json({ ok: true, reminders: Array.isArray(data) ? data.length : 0, pushed, receipts });
+  // Confirmation emails still waiting (lib/email/outbox.ts), each sent once.
+  const emails = await sendQueuedEmails(admin, { limit: 100 }).catch(() => null);
+  return Response.json({ ok: true, reminders: Array.isArray(data) ? data.length : 0, pushed, receipts, emailed: emails?.sent ?? 0 });
 }

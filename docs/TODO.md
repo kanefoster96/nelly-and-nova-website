@@ -16,11 +16,11 @@ Last updated 18 November 2026. Tick things off as they're done.
     → `nellyandnova.co.uk`, region Ireland (eu-west-1)
   - Add the records it shows in **Wix → Domains → Manage DNS records**
   - Click **Verify**, then tell Claude to change `CONTACT_FROM_EMAIL` on
-    Vercel to `Nelly & Nova <hello@nellyandnova.co.uk>`
+    Vercel to `Nelly & Nova <charlotte@nellyandnova.co.uk>`
 - [ ] **Supabase sign-up emails** (after the Resend domain is verified)
   - Authentication → **Emails → SMTP Settings**: host `smtp.resend.com`,
     port `465`, username `resend`, password = the Resend API key, sender
-    `hello@nellyandnova.co.uk`, name `Nelly & Nova`
+    `charlotte@nellyandnova.co.uk`, name `Nelly & Nova`
   - Authentication → **URL Configuration → Redirect URLs**: add
     `https://nelly-and-nova-website.vercel.app/auth/confirm`, and the
     nellyandnova.co.uk one once the domain moves
@@ -43,7 +43,7 @@ live mode, relay secret), the cron secret.
 | `GOCARDLESS_WEBHOOK_SECRET` | **Missing** | Direct Debit and payment statuses update by themselves |
 | `APPLE_TEAM_ID` | **Missing** | Email links open the app instead of the website (developer.apple.com → Membership details) |
 | `GOOGLE_PLACES_API_KEY` | **Missing** | Real Google reviews on the homepage, and the "Leave a review" button |
-| `CONTACT_FROM_EMAIL` | Change later | Switch to `Nelly & Nova <hello@nellyandnova.co.uk>` once Resend is verified |
+| `CONTACT_FROM_EMAIL` | Change later | Switch to `Nelly & Nova <charlotte@nellyandnova.co.uk>` once Resend is verified |
 | `NEXT_PUBLIC_SITE_URL` | Later | `https://www.nellyandnova.co.uk` once the domain points to Vercel |
 | `EMAIL_ONLINE_WELCOME_MEDIA_URL` | Optional | GIF or photo for the Online Training welcome email (or set it in `config/emails.ts`) |
 | `GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional | Map previews in admin |

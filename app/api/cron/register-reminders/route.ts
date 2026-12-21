@@ -1,4 +1,5 @@
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
+import { sendQueuedEmails } from "@/lib/email/outbox";
 import { sendEmail } from "@/lib/email/resend";
 import { registerReminder } from "@/lib/email/templates";
 import { notifyAccount } from "@/lib/notifications/send";
@@ -110,5 +111,7 @@ export async function GET(request: Request) {
     // Nothing reached them: give the claim back so tomorrow's run tries again.
     else await admin.from("enquiries").update({ register_reminders_sent: already }).eq("id", e.id);
   }
-  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved, welcomes });
+  // Confirmation emails still waiting (lib/email/outbox.ts), each sent once.
+  const emails = await sendQueuedEmails(admin, { limit: 100 }).catch(() => null);
+  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved, welcomes, emailed: emails?.sent ?? 0 });
 }

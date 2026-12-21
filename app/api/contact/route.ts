@@ -1,5 +1,7 @@
 import { ownerAddress, sendEmail } from "@/lib/email/resend";
-import { contactEnquiryNotification } from "@/lib/email/templates";
+import { contactEnquiryNotification, contactReceived } from "@/lib/email/templates";
+import { emailSentFor, sendOnce } from "@/lib/email/outbox";
+import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { alertTrainersOnce, preview } from "@/lib/push/trainer-alerts";
 import { saveEnquiry } from "@/lib/records/server";
 
@@ -9,7 +11,9 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
  * Contact form. The enquiry is saved to Supabase (the trainer's onboarding
  * list, where a meet & greet can be booked from it), pushed to the trainers'
  * phones (tapping opens it) AND emailed to the team when Resend is set up. Either one is enough to tell the visitor it worked;
- * only if both fail do we ask them to get in touch another way.
+ * only if both fail do we ask them to get in touch another way. The visitor
+ * gets a copy saying we've got it (once, keyed by the enquiry); `emailed`
+ * says whether it went.
  */
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -40,9 +44,16 @@ export async function POST(request: Request) {
   // Saved first: its id is what the trainers' push opens, and a repeat of
   // the same message (a double tap, a retry) isn't emailed or pushed again.
   const stored = await saveEnquiry({ kind: "contact", name, email, phone, message });
-  if (stored.duplicate) return Response.json({ ok: true });
-  const [emailed] = await Promise.all([
+  if (stored.duplicate) {
+    const emailed = stored.id && adminConfigured() ? await emailSentFor(createAdminClient(), `contact:${stored.id}`) : false;
+    return Response.json({ ok: true, emailed });
+  }
+  const copy = { name, email, message };
+  const [emailed, customerEmailed] = await Promise.all([
     sendEmail(contactEnquiryNotification({ name, email, phone, message, to: ownerAddress() })),
+    stored.id
+      ? sendOnce({ key: `contact:${stored.id}`, kind: "contact_received", email, payload: copy }, () => contactReceived(copy))
+      : sendEmail(contactReceived(copy)),
     stored.id
       ? alertTrainersOnce(`enquiry:${stored.id}`, {
           title: `✉️ New message: ${name}`.slice(0, 120),
@@ -59,5 +70,5 @@ export async function POST(request: Request) {
       { status: 503 }
     );
   }
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, emailed: customerEmailed });
 }

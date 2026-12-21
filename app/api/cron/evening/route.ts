@@ -3,6 +3,8 @@ import { sendEveningReminders } from "@/lib/reminders/evening";
 import { isLondonSunday, sendCheckinReminders } from "@/lib/reminders/checkin";
 import { sendOnlineWelcomes } from "@/lib/online/welcome";
 import { checkPushReceipts } from "@/lib/push/send";
+import { sendQueuedEmails } from "@/lib/email/outbox";
+import { queueHolidayReminders } from "@/lib/holidays/reminders";
 
 /**
  * Daily in the evening (vercel.json, "0 18 * * *"): the evening-before
@@ -40,7 +42,18 @@ export async function GET(request: Request) {
     console.error("evening: push receipts failed", err);
     return null;
   });
+  // Holiday reminders (a week before a closure, and the evening before a dog's first missed session), then
+  // every confirmation email still waiting (lib/email/outbox.ts), each sent once.
+  const holidayReminders = await queueHolidayReminders(admin).catch((err) => {
+    console.error("evening: holiday reminders failed", err);
+    return null;
+  });
+  const emails = await sendQueuedEmails(admin, { limit: 100 }).catch((err) => {
+    console.error("evening: queued emails failed", err);
+    return null;
+  });
   const error = result.error ?? checkins?.error;
-  if (error) return Response.json({ ok: false, error, ...result, checkins, welcomes, receipts }, { status: 500 });
-  return Response.json({ ok: true, ...result, checkins, welcomes, receipts });
+  const extra = { checkins, welcomes, receipts, holidayReminders, emails: emails && { sent: emails.sent, failed: emails.failed } };
+  if (error) return Response.json({ ok: false, error, ...result, ...extra }, { status: 500 });
+  return Response.json({ ok: true, ...result, ...extra });
 }

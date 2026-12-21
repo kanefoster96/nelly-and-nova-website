@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -35,12 +35,17 @@ export function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  // Did their copy go? Only then do we say so.
+  const [emailed, setEmailed] = useState(false);
   // When the form was first shown, for the server's too-fast-to-be-human check.
   const [startedAt] = useState(() => Date.now());
+  const busy = useRef(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting) return;
+    // A ref, not just state: a quick second tap lands before the re-render.
+    if (submitting || busy.current) return;
+    busy.current = true;
     setSubmitting(true);
     setError(null);
 
@@ -56,11 +61,13 @@ export function ContactForm() {
         setError(json.error || "Something went wrong. Please try again.");
         return;
       }
+      setEmailed(json.emailed === true);
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch {
       setError("Couldn't reach the server. Please try again.");
     } finally {
+      busy.current = false;
       setSubmitting(false);
     }
   }
@@ -73,6 +80,7 @@ export function ContactForm() {
         <h1 className="display-heading mt-3 text-3xl text-paper sm:text-4xl">Message sent!</h1>
         <p className="mt-4 text-paper/70">
           Thanks for getting in touch! We&apos;ll get back to you about your dog as soon as we can.
+          {emailed && " We've emailed you a copy."}
         </p>
         <Link
           href="/"

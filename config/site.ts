@@ -73,11 +73,23 @@ export const hero = {
  * /app then go straight there. Until then the page explains TestFlight,
  * using `testFlightUrl` (TestFlight → the build → Public Link) when it's set.
  */
+/** Only a real Apple link is used, so a typo in Vercel can't send people anywhere else. */
+function storeLink(value: string | undefined, prefix: string): string {
+  const v = (value ?? "").trim();
+  return v.startsWith(prefix) ? v : "";
+}
+
 export const appLinks = {
-  /** e.g. "https://apps.apple.com/gb/app/nelly-nova/id0000000000". Empty until it's live. */
-  appStoreUrl: "",
-  /** e.g. "https://testflight.apple.com/join/AbCdEfGh". Empty until there's a public link. */
-  testFlightUrl: "",
+  /**
+   * e.g. "https://apps.apple.com/gb/app/nelly-nova/id0000000000". Empty until it's live.
+   * Set it here, or as NEXT_PUBLIC_APP_STORE_URL in Vercel (then redeploy).
+   */
+  appStoreUrl: storeLink(process.env.NEXT_PUBLIC_APP_STORE_URL, "https://apps.apple.com/"),
+  /**
+   * e.g. "https://testflight.apple.com/join/AbCdEfGh". Empty until there's a public link.
+   * Set it here, or as NEXT_PUBLIC_TESTFLIGHT_URL in Vercel (then redeploy).
+   */
+  testFlightUrl: storeLink(process.env.NEXT_PUBLIC_TESTFLIGHT_URL, "https://testflight.apple.com/join/"),
   /** Apple's own TestFlight app. */
   testFlightAppUrl: "https://apps.apple.com/gb/app/testflight/id899247664",
 } as const;

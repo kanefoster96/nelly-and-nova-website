@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Text, View } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Pressable } from "@/components/pressable";
 import { supabase } from "@/lib/supabase";
@@ -23,16 +23,17 @@ async function loadMeetGreet(): Promise<MeetGreet> {
 }
 
 /**
- * Their free meet & greet, at the top of the Schedule tab — the Nelly & Nova
- * version of Kanvas's free trial card: requested → booked (day and time) →
- * onboarding (their set-up checklist, on the Profile tab). Hidden when
- * there's nothing open. A meet & greet the trainer booked from a day shows
- * its day, time (London) and where.
+ * Their request and free meet & greet, at the top of the Profile tab (where a
+ * new owner lands after logging in, app/index.tsx): the Nelly & Nova version
+ * of Kanvas's free trial card. Request received → meet & greet booked (day,
+ * time in London, and where), with a button straight into the chat. Hidden
+ * when there's nothing open. `statuses` limits which stages it shows: the
+ * Profile tab leaves out "onboarding", which its set-up checklist covers.
  */
-export function MeetGreetCard() {
+export function MeetGreetCard({ statuses, style }: { statuses?: NonNullable<MeetGreet>["status"][]; style?: StyleProp<ViewStyle> } = {}) {
   const router = useRouter();
   const { data: mg } = useAsync(loadMeetGreet);
-  if (!mg) return null;
+  if (!mg || (statuses && !statuses.includes(mg.status))) return null;
 
   const dog = (mg.dogNames ?? "your dog").replace(/, ([^,]*)$/, " & $1");
   const when = mg.meetGreetAt
@@ -51,7 +52,7 @@ export function MeetGreetCard() {
         : `Set up your Direct Debit and register ${dog} before your first session.`;
 
   return (
-    <View style={{ borderRadius: 20, borderWidth: 1, ...GLASS_BORDER, backgroundColor: colors.surface, padding: 18, gap: 6 }}>
+    <View style={[{ borderRadius: 20, borderWidth: 1, ...GLASS_BORDER, backgroundColor: colors.surface, padding: 18, gap: 6 }, style]}>
       <Text style={{ color: colors.muted, fontSize: 11, fontWeight: "700", letterSpacing: 2.5 }}>{isDayTraining ? "YOUR FREE MEET & GREET" : "YOUR REQUEST"}</Text>
       <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "700" }}>{title}</Text>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{body}</Text>
@@ -62,7 +63,7 @@ export function MeetGreetCard() {
             onPress={() => router.push("/dog")}
             style={{ height: 40, borderRadius: 20, paddingHorizontal: 18, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}
           >
-            <Text style={{ color: colors.accentForeground, fontWeight: "700" }}>Continue set-up</Text>
+            <Text style={{ color: colors.accentForeground, fontWeight: "700" }}>Finish setting up</Text>
           </Pressable>
         )}
         <Pressable

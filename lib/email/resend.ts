@@ -44,7 +44,8 @@ export async function sendEmail(msg: EmailMessage): Promise<boolean> {
       body: JSON.stringify({
         from: fromAddress(),
         to: [msg.to],
-        ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+        // Replies go to the team inbox unless the email says otherwise.
+        reply_to: msg.replyTo || contact.email,
         subject: msg.subject,
         html: msg.html,
         text: msg.text,
