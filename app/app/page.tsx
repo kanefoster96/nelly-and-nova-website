@@ -17,6 +17,11 @@ export const metadata: Metadata = {
  * on the App Store (appLinks.appStoreUrl in config/site.ts), it goes straight
  * there. Until then it explains installing from TestFlight. Either way the
  * last step is logging in with the email they gave us.
+ *
+ * Also where the welcome email's "Open the Nelly & Nova App" button lands
+ * when the app doesn't open by itself (Gmail and Outlook open links in their
+ * own browser, and Universal Links need APPLE_TEAM_ID): the "Open it" button
+ * uses the app's own nellyandnova:// address.
  */
 export default async function GetTheAppPage() {
   const h = await headers();
@@ -84,8 +89,20 @@ export default async function GetTheAppPage() {
       <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-paper/60">Nelly &amp; Nova</p>
       <h1 className="display-heading mt-3 text-4xl uppercase text-paper">Get the app</h1>
       <p className="mt-4 text-paper/70">
-        Your dog&apos;s sessions, pick-up updates, report cards and homework, and a chat with us, all in one place.
+        Your dog&apos;s sessions, pick up updates, report cards and homework, and a chat with us, all in one place.
       </p>
+
+      {!android && !onComputer && (
+        <div className="mt-8 rounded-2xl bg-ink-soft p-5">
+          <p className="font-semibold text-paper">Already have the app?</p>
+          <a
+            href="nellyandnova://app"
+            className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-accent px-6 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+          >
+            Open it
+          </a>
+        </div>
+      )}
 
       {android && (
         <p className="mt-6 rounded-2xl border border-paper/10 bg-ink-soft p-4 text-sm text-paper-dim">

@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type Props
 
 import { isSupabaseConfigured } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
+import { setSignedIn } from "@/lib/pending-link";
 
 export type Role = "admin" | "customer";
 
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async function apply(next: Session | null) {
       const nextProfile = next ? await loadProfile(next).catch(() => null) : null;
       if (!active) return;
+      setSignedIn(!!next);
       setSession(next);
       setProfile(nextProfile);
       setLoading(false);
