@@ -1,4 +1,5 @@
 import { config } from "@/lib/config";
+import { rememberLink } from "@/lib/pending-link";
 
 /**
  * Every link that opens the app passes through here first (expo-router's
@@ -7,7 +8,15 @@ import { config } from "@/lib/config";
  * nellyandnova://app-setup?… from the website's /app-setup page — becomes
  * the "Create a password" screen with its one-use ticket. A set-up link
  * (/join/<token>) opens the Profile tab's checklist and /waiver?dog=<id>
- * the register form. Everything else passes through untouched. Never throws: the app would fail to open.
+ * the register form. The welcome email's "Open the Nelly & Nova App" (/app)
+ * opens the app's start screen, and a report card email (/profile/reports)
+ * the Profile tab, where the latest report card is. Everything else passes
+ * through untouched. Never throws: the app would fail to open.
+ *
+ * Opened while signed out, the sign in screens come first and the link's
+ * screen opens straight after logging in (lib/pending-link.ts). The same
+ * addresses are listed in the website's Universal Links file
+ * (app/.well-known/apple-app-site-association/route.ts).
  */
 const SITE_HOST = (() => {
   try {
@@ -20,6 +29,12 @@ const KNOWN_HOSTS = new Set([SITE_HOST, "nellyandnova.co.uk", "www.nellyandnova.
 
 function readParams(query: string): URLSearchParams {
   return new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
+}
+
+/** A screen behind sign in: kept for after logging in if they aren't yet. */
+function signedInOnly(href: string): string {
+  rememberLink(href);
+  return href;
 }
 
 export function redirectSystemPath({ path }: { path: string | null; initial: boolean }): string | null {
@@ -42,13 +57,17 @@ export function redirectSystemPath({ path }: { path: string | null; initial: boo
     } else {
       return path;
     }
-    // The website's set-up checklist and consent form have app versions.
-    if (/^\/join\/[^/]+\/?$/.test(pathname)) return "/dog";
-    if (pathname.replace(/\/$/, "") === "/waiver") {
+    const page = pathname.replace(/(.)\/$/, "$1");
+    // The website's "get the app" page: the app's own start screen.
+    if (page === "/app") return "/";
+    // The website's set-up checklist, consent form and report cards have app versions.
+    if (/^\/join\/[^/]+$/.test(page)) return signedInOnly("/dog");
+    if (page === "/profile/reports") return signedInOnly("/dog");
+    if (page === "/waiver") {
       const dog = readParams(query).get("dog") ?? "";
-      return /^[0-9a-f-]{36}$/i.test(dog) ? `/register/${dog}` : "/register";
+      return signedInOnly(/^[0-9a-f-]{36}$/i.test(dog) ? `/register/${dog}` : "/register");
     }
-    if (pathname.replace(/\/$/, "") === "/app-setup") {
+    if (page === "/app-setup") {
       const q = readParams(query);
       const next = new URLSearchParams({ email: q.get("e") ?? "", ticket: q.get("t") ?? "", account: q.get("a") ?? "" });
       return `/create-password?${next.toString()}`;

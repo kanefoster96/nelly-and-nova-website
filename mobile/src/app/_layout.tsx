@@ -1,10 +1,11 @@
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { NotificationsProvider } from "@/lib/notifications-context";
+import { clearPendingIfAt } from "@/lib/pending-link";
 import { useOtaUpdates } from "@/lib/useOtaUpdates";
 import { colors } from "@/theme";
 
@@ -12,6 +13,12 @@ SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
   const { session, loading } = useAuth();
+  const pathname = usePathname();
+
+  // A link that opened its own screen (they were signed in) needn't be kept for after login.
+  useEffect(() => {
+    if (session) clearPendingIfAt(pathname);
+  }, [session, pathname]);
 
   // Keep the splash up until we know whether someone is signed in, so members
   // never see a flash of the login screen.

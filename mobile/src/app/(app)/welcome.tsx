@@ -15,6 +15,7 @@ import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { registerToken } from "@/lib/push";
 import { markWelcomeSeen } from "@/lib/welcome";
 import { colors } from "@/theme";
+import { takePendingLink } from "@/lib/pending-link";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 type Permission = "unknown" | "granted" | "denied" | "ask";
@@ -95,7 +96,8 @@ export default function WelcomeScreen() {
   function finish() {
     markWelcomeSeen(userId);
     hapticSuccess();
-    router.replace("/dog" as never);
+    // A link they opened the app with while signed out (an email button), else Profile.
+    router.replace((takePendingLink() ?? "/dog") as never);
   }
 
   const pages = [
