@@ -15,7 +15,7 @@ import { colors } from "@/theme";
 const ONE_CHANNEL = "Message us here for anything. We reply in the app, and you'll get a notification when we do.";
 
 function MemberChat() {
-  const { data: conversation, error } = useAsync(getMyConversation);
+  const { data: conversation, error, reload } = useAsync(getMyConversation);
   // Online members: 24/7 chat with our trainers.
   const [online, setOnline] = useState(false);
   useEffect(() => {
@@ -30,7 +30,7 @@ function MemberChat() {
   // Below the floating top buttons; the composer stays above the floating bar.
   const topInset = useTopBarInset();
   const barInset = useBarInset();
-  if (!conversation) return <LoadingState error={error ? "Chat is temporarily unavailable." : null} />;
+  if (!conversation) return <LoadingState error={error ? "Chat is temporarily unavailable. Check your connection and try again." : null} onRetry={reload} />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: topInset }}>
       {/* One clear channel: this chat, rather than WhatsApp or texts. */}

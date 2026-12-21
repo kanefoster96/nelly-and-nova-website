@@ -481,3 +481,27 @@ export async function conversationForAccount(accountId: string): Promise<string>
   if (error || !data) throw new Error(error?.message ?? "Couldn't open their chat.");
   return data as string;
 }
+
+let openingChat = false;
+
+/**
+ * Trainer: open an owner's chat, creating it the first time (one per owner, so
+ * it can never be made twice). Taps while one is opening are ignored, so a
+ * double tap opens it once. `name` shows in the header straight away. Returns
+ * false when ignored; throws when the chat can't be opened.
+ */
+export async function openOwnerChat(
+  router: { push: (href: { pathname: "/conversation/[id]"; params: { id: string; name?: string } }) => void },
+  accountId: string,
+  name?: string | null,
+): Promise<boolean> {
+  if (openingChat) return false;
+  openingChat = true;
+  try {
+    const id = await conversationForAccount(accountId);
+    router.push({ pathname: "/conversation/[id]", params: name?.trim() ? { id, name: name.trim() } : { id } });
+    return true;
+  } finally {
+    openingChat = false;
+  }
+}

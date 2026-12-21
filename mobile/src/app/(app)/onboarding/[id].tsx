@@ -32,7 +32,7 @@ import {
   type Enquiry,
   type OnboardingProgress,
 } from "@/data/onboarding-board";
-import { addDays, conversationForAccount, formatShortDay, formatTime, pluralDay, todayISO, weekdayOf, type Weekday } from "@/data/trainer-schedule";
+import { addDays, formatShortDay, openOwnerChat, formatTime, pluralDay, todayISO, weekdayOf, type Weekday } from "@/data/trainer-schedule";
 import { config } from "@/lib/config";
 import { callNumber, openWhatsApp, sendEmail } from "@/lib/contact";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
@@ -223,8 +223,7 @@ export default function OnboardingDetailScreen() {
     if (!enquiry.accountId) return;
     setBusy("chat");
     try {
-      const conversationId = await conversationForAccount(enquiry.accountId);
-      router.push({ pathname: "/conversation/[id]", params: { id: conversationId } });
+      await openOwnerChat(router, enquiry.accountId, enquiry.name);
     } catch {
       hapticError();
       Alert.alert("Couldn't open their chat", "Please try again.");

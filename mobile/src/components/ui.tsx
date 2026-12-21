@@ -67,10 +67,25 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 /** Full-screen spinner / error placeholder. */
-export function LoadingState({ error }: { error?: string | null }) {
+export function LoadingState({ error, onRetry }: { error?: string | null; onRetry?: () => void }) {
   return (
     <View style={styles.center}>
-      {error ? <Text style={{ color: colors.danger, textAlign: "center" }}>{error}</Text> : <ActivityIndicator color={colors.foreground} />}
+      {error ? (
+        <>
+          <Text style={{ color: colors.danger, textAlign: "center" }}>{error}</Text>
+          {onRetry && (
+            <Pressable
+              onPress={onRetry}
+              accessibilityRole="button"
+              style={{ marginTop: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 18, paddingVertical: 9 }}
+            >
+              <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: "700" }}>Try again</Text>
+            </Pressable>
+          )}
+        </>
+      ) : (
+        <ActivityIndicator color={colors.foreground} />
+      )}
     </View>
   );
 }

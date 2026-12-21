@@ -69,10 +69,10 @@ function StatusButton({ completed, onPress, disabled }: { completed: boolean; on
  * Done / Reopen — as Kanvas's coach chat.
  */
 export default function ConversationScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, name: nameParam } = useLocalSearchParams<{ id: string; name?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { data: conversation, error, setData } = useAsync(() => getConversation(id), [id]);
+  const { data: conversation, error, setData, reload } = useAsync(() => getConversation(id), [id]);
   const [pending, setPending] = useState(false);
   const [status, setStatusInfo] = useState<{ memberLastReadAt: string | null; memberLastActiveAt: string | null } | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -110,7 +110,8 @@ export default function ConversationScreen() {
   }
 
   const completed = conversation?.status === "closed";
-  const name = conversation?.user.name ?? "Conversation";
+  // The owner's name straight away (passed in when opened), then from their profile.
+  const name = conversation?.user.name ?? (nameParam?.trim() || "Chat");
   const activeAt = status?.memberLastActiveAt ?? conversation?.memberLastActiveAt ?? null;
   const live = !!activeAt && now - new Date(activeAt).getTime() < ACTIVE_MS;
   const subtitle = !conversation
@@ -154,7 +155,7 @@ export default function ConversationScreen() {
       </View>
 
       {!conversation ? (
-        <LoadingState error={error ? "Could not load this conversation." : null} />
+        <LoadingState error={error ? "Couldn't load this chat. Check your connection and try again." : null} onRetry={reload} />
       ) : (
         <ChatThread
           conversationId={conversation.id}
