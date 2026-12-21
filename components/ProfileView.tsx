@@ -21,37 +21,36 @@ import {
   accountDisplayName,
 } from "@/lib/auth/session";
 import { useUnseenReportCount } from "@/lib/reports/seen";
-import { accountDogProfile } from "@/lib/dogs/account";
 import { AvatarUpload } from "./ui/AvatarUpload";
 import { useReports } from "@/lib/reports/client";
 import { resetAtFor } from "@/lib/reports/reset";
 import { dogCompletion, monthsAgoISO } from "@/lib/reports/completion";
-import { nextDateForDay, dayIdFromISO, formatSessionDate } from "@/lib/schedule/sessions";
+import { formatSessionDate } from "@/lib/schedule/sessions";
 import { pillarProgress, pillarLevel, accountLevel } from "@/config/skills";
 import { useSkills, learntSet } from "@/lib/skills/store";
-import { HolidayReminder } from "./profile/HolidayReminder";
 import { HeatReminder } from "./profile/HeatReminder";
 import { LatestCommunityPost } from "./profile/LatestCommunityPost";
 import { CompleteHomework } from "./profile/CompleteHomework";
-import type { DogProfile } from "@/lib/reports/types";
+import { clockTime, sessionLabel, type OwnerDogInfo } from "@/lib/dogs/owner-format";
+import { useHolidays, holidayCoveringDate } from "@/lib/holidays/store";
+import { formatRange } from "@/lib/holidays/dates";
 import type { WeatherReminder } from "@/lib/weather/data";
 
 /**
- * The account profile — centred on the dog. Shows their photo, name, age and
- * number of training sessions; a report-card button (badged when a new card is
- * waiting); their training plan (the Full Day Training day they do); a placeholder
- * for stats/skills; and an "Account holder information" button at the bottom
- * for the owner's own details and password.
+ * The account profile, centred on the dog. Everything shown is real: the dog's
+ * breed and age from their record, their next booked session, skills and
+ * homework from the trainer. An owner with no dog on their account yet (a new
+ * enquiry) sees a simple empty state, never sample data.
  */
 export function ProfileView({
-  profile,
+  dogInfo,
   weather,
-  sessionLabel,
   todayISO,
 }: {
-  profile: DogProfile;
-  weather?: WeatherReminder;
-  sessionLabel?: string;
+  /** Real details per dog id, read on the server. */
+  dogInfo: Record<string, OwnerDogInfo>;
+  /** Forecast keyed by session date (only dates close enough to forecast). */
+  weather: Record<string, WeatherReminder>;
   todayISO: string;
 }) {
   const session = useSession();
@@ -59,16 +58,18 @@ export function ProfileView({
   const unseen = useUnseenReportCount(session?.dogId);
   const { cards: reportCards, progress, resets } = useReports();
   const skills = useSkills();
+  const holidays = useHolidays();
   const router = useRouter();
 
   // Homework completion over the past 6 months (shown as a header stat). Cards
-  // count from the later of any trainer reset or the 6-month cutoff.
-  const homeworkPercent = useMemo(() => {
+  // count from the later of any trainer reset or the 6-month cutoff. No
+  // homework set yet shows a dash, not a made up 100%.
+  const homework = useMemo(() => {
     const sixMonthsAgo = monthsAgoISO(todayISO, 6);
     const reset = resetAtFor(resets, session?.dogId);
     const since = [reset, sixMonthsAgo].filter(Boolean).sort().pop();
     const sent = reportCards.filter((c) => c.status !== "draft");
-    return dogCompletion(sent, progress, session?.dogId, since).percent;
+    return dogCompletion(sent, progress, session?.dogId, since);
   }, [reportCards, progress, resets, session?.dogId, todayISO]);
 
   function logout() {
@@ -102,11 +103,18 @@ export function ProfileView({
     );
   }
 
-  // The account can hold several dogs; show the active one, and offer a switch.
-  const active = accountDogProfile(session.dogId, profile);
-  const name = session.dogName || active.name;
-  const photo = session.dogPhoto || active.photo;
   const dogs = session.dogs ?? [];
+
+  // No dog on the account yet (a new enquiry, or an account we set up before
+  // the dog was added): just the real state, nothing else.
+  if (dogs.length === 0 || !session.dogId) {
+    return <NoDogYet onLogout={logout} />;
+  }
+
+  // The account can hold several dogs; show the active one, and offer a switch.
+  const info: OwnerDogInfo | undefined = dogInfo[session.dogId];
+  const name = session.dogName;
+  const photo = session.dogPhoto;
   const multiDog = dogs.length > 1;
 
   // Skill levels: each pillar has its own level; the account level is the
@@ -114,20 +122,18 @@ export function ProfileView({
   const learnt = learntSet(skills, session.dogId);
   const level = accountLevel(learnt, skills.pillars);
 
-  // The active dog's next session date (today if it's their training day).
-  // Computed client-side from todayISO so it follows the dog switcher.
-  const sessionIsToday = active.plan ? dayIdFromISO(todayISO) === active.plan.dayId : false;
-  const sessionDate = active.plan
-    ? sessionIsToday
-      ? todayISO
-      : nextDateForDay(todayISO, active.plan.dayId)
-    : "";
+  // The active dog's real next session (from their bookings and place).
+  const next = info?.next ?? null;
+  const sessionDate = next?.date ?? "";
+  const sessionIsToday = sessionDate === todayISO;
+  const closed = sessionDate ? holidayCoveringDate(holidays, sessionDate) : null;
+  const forecast = sessionDate ? weather[sessionDate] ?? null : null;
 
   const stats = (
     <div className="flex flex-1 items-center justify-around">
       <Stat label="Level" value={level} />
-      <Stat label="Age" value={active.age} />
-      <Stat label="Homework" value={`${homeworkPercent}%`} />
+      <Stat label="Age" value={info?.age ?? "Not set"} />
+      <Stat label="Homework" value={homework.total > 0 ? `${homework.percent}%` : "None yet"} />
     </div>
   );
 
@@ -200,8 +206,8 @@ export function ProfileView({
 
           <div className="mt-4">
             <h1 className="display-heading text-2xl text-paper">{name}</h1>
-            {active.breed && (
-              <p className="mt-0.5 text-sm text-paper/70">{active.breed}</p>
+            {info?.breed && (
+              <p className="mt-0.5 text-sm text-paper/70">{info.breed}</p>
             )}
           </div>
         </>
@@ -265,44 +271,46 @@ export function ProfileView({
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
           Your next session
         </h2>
-        {active.plan ? (
+        {next ? (
           <div className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
-            {/* Session type, with the date of the next session underneath. */}
+            {/* Session type, with the date (and time for a 1-1) underneath. */}
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-accent">
                 <CalendarIcon width={22} height={22} />
               </span>
               <div>
-                <p className="font-semibold text-paper">{active.plan.service}</p>
+                <p className="font-semibold text-paper">{sessionLabel(next.kind)}</p>
                 <p className="text-sm text-paper/70">
                   {sessionIsToday ? "Today · " : ""}
-                  {sessionDate ? formatSessionDate(sessionDate) : active.plan.day}
+                  {formatSessionDate(sessionDate)}
+                  {next.startTime ? ` · ${clockTime(next.startTime)}` : ""}
                 </p>
-                {active.plan.note && (
-                  <p className="mt-1 text-xs text-paper-dim">{active.plan.note}</p>
-                )}
               </div>
             </div>
 
-            {/* Important notices — heat-day time change (bold), closure, weather. */}
+            {/* Important notices: heat day time change, closure, weather. */}
             <HeatReminder sessionDate={sessionDate} />
-            <HolidayReminder
-              dayId={active.plan?.dayId}
-              cadence={active.plan?.cadence}
-              dogName={name}
-            />
-            {weather && (
-              <div className="mt-4 flex items-start gap-3 rounded-2xl bg-sky-500/10 p-4 ring-1 ring-sky-400/25">
-                <span className="text-2xl leading-none" aria-hidden>{weather.emoji}</span>
+            {closed && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+                <span className="text-2xl leading-none" aria-hidden>🏖️</span>
                 <p className="text-sm text-paper/85">
-                  <span className="font-semibold text-sky-200">{weather.label}</span> for{" "}
-                  {sessionLabel || "your next session"}. Remember to pack a coat for{" "}
-                  {name}. {weather.emoji}
+                  <span className="font-semibold text-paper">We&apos;re closed</span> for our
+                  holiday ({formatRange(closed)}). {name}&apos;s place is safe and
+                  everything starts again as normal once we&apos;re back.
+                </p>
+              </div>
+            )}
+            {forecast && !closed && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl bg-sky-500/10 p-4 ring-1 ring-sky-400/25">
+                <span className="text-2xl leading-none" aria-hidden>{forecast.emoji}</span>
+                <p className="text-sm text-paper/85">
+                  <span className="font-semibold text-sky-200">{forecast.label}</span> for{" "}
+                  {sessionIsToday ? "today's session" : formatSessionDate(sessionDate)}. Remember
+                  to pack a coat for {name}.
                 </p>
               </div>
             )}
 
-            {/* Reschedule or book an extra session. */}
             <Link
               href="/profile/sessions"
               className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.02] px-4 py-3 transition-colors hover:border-white/35"
@@ -310,7 +318,7 @@ export function ProfileView({
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-paper">Upcoming sessions</span>
                 <span className="block text-xs text-paper-dim">
-                  Reschedule or book an extra session
+                  See what&apos;s booked and anything to pay
                 </span>
               </span>
               <ArrowRightIcon width={16} height={16} className="shrink-0 text-paper-dim" />
@@ -318,8 +326,7 @@ export function ProfileView({
           </div>
         ) : (
           <div className="rounded-2xl bg-white/[0.04] p-5 text-sm text-paper/70 ring-1 ring-white/10">
-            No session day set yet. We&apos;ll confirm this once you&apos;re
-            onboarded.
+            No sessions booked yet. Once {name} is booked in, the next one shows here.
           </div>
         )}
       </div>
@@ -391,6 +398,61 @@ export function ProfileView({
       {/* Log out */}
       <div className="mt-4 flex justify-center">
         <Button variant="ghost" radius="xl" onClick={logout}>
+          Log out
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A new owner with no dog on their account yet. Their enquiry card (above, on
+ * the page) carries the dog's name; here we only explain what comes next and
+ * keep their account a tap away. No stats, skills or sessions to show yet.
+ */
+function NoDogYet({ onLogout }: { onLogout: () => void }) {
+  return (
+    <div className="mt-6">
+      <div className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
+        <h2 className="text-base font-semibold text-paper">Your dog&apos;s profile</h2>
+        <p className="mt-2 text-sm text-paper/70">
+          Once your dog is on your account, their sessions, homework and report cards
+          all show here. Any questions in the meantime, just message us.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link
+            href="/messages"
+            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+          >
+            Message us
+          </Link>
+          <Link
+            href="/profile/dogs/new"
+            className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:border-white/35"
+          >
+            Register your dog
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <Link
+          href="/profile/account"
+          className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.02] px-4 py-4 transition-colors hover:border-white/35"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-paper">
+            <UserIcon width={20} height={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-paper">Account holder information</span>
+            <span className="block text-sm text-paper-dim">Your details, contact info and password</span>
+          </span>
+          <ArrowRightIcon width={18} height={18} className="ml-auto text-paper-dim" />
+        </Link>
+      </div>
+
+      <div className="mt-4 flex justify-center">
+        <Button variant="ghost" radius="xl" onClick={onLogout}>
           Log out
         </Button>
       </div>
