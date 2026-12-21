@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "./ui/Button";
@@ -35,6 +35,11 @@ export function SignupForm() {
   const params = useSearchParams();
   // Where to carry on afterwards (e.g. their onboarding checklist).
   const next = safeNext(params.get("next"));
+  // After signing up, the app is the next step (request, account, app, log in, like
+  // Kanvas), unless they came from somewhere with its own next step (a /join link).
+  const appFirst = !next || next === "/profile" || next.startsWith("/app");
+  const appHref = next?.startsWith("/app") ? next : "/app?from=signup";
+  const webHref = next && !next.startsWith("/app") ? next : "/profile";
 
   // Prefilled when redirected from the booking/enquiry form.
   const [firstName, setFirstName] = useState(params.get("name") ?? "");
@@ -75,8 +80,11 @@ export function SignupForm() {
 
   const score = passwordScore(password);
 
+  // A second tap before the button greys out would try to make the account twice.
+  const busy = useRef(false);
+
   async function create() {
-    if (status === "submitting") return;
+    if (status === "submitting" || busy.current) return;
     const e: Record<string, string> = {};
     if (!firstName.trim()) e.firstName = "Please enter your first name.";
     if (!EMAIL_RE.test(email.trim())) e.email = "Enter a valid email address.";
@@ -87,6 +95,7 @@ export function SignupForm() {
     }
     setErrors({});
     setFormError(null);
+    busy.current = true;
     setStatus("submitting");
 
     const { error, needsConfirmation } = await signUpNewAccount({
@@ -101,6 +110,7 @@ export function SignupForm() {
     });
 
     if (error) {
+      busy.current = false;
       setStatus("idle");
       setFormError(error);
       return;
@@ -129,7 +139,8 @@ export function SignupForm() {
           <h2 className="display-heading mt-5 text-2xl uppercase text-paper">Check your email</h2>
           <p className="mx-auto mt-3 max-w-sm text-paper/75">
             We&apos;ve sent a link to <span className="font-semibold text-paper">{email.trim()}</span>. Tap it to
-            confirm your account and you&apos;ll go straight to your profile.
+            confirm your account,{" "}
+            {appFirst ? "then get the app to follow your request and chat with us." : "and you'll carry straight on."}
           </p>
           <p className="mx-auto mt-3 max-w-sm text-sm text-paper-dim">
             Can&apos;t see it? Check your spam folder, or give it a minute.
@@ -164,24 +175,32 @@ export function SignupForm() {
           {dogs.length ? `${dogs.map((d) => d.name).join(" & ")} ${dogs.length > 1 ? "are" : "is"} on it already. ` : "Add your dog from your profile, "}
           and complete your consent &amp; waiver whenever you like. It all saves as you go.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          {next ? (
-            <Button href={next} radius="xl">
+        {appFirst ? (
+          <>
+            <p className="mx-auto mt-3 max-w-sm text-paper/75">
+              Next, get the Nelly &amp; Nova app and sign in with your email and password to follow your request, get updates and chat with our team.
+            </p>
+            <div className="mt-7 flex flex-col items-center gap-4">
+              <Button href={appHref} radius="xl">
+                Get the app
+                <ArrowRightIcon width={18} height={18} />
+              </Button>
+              <Link href={webHref} className="text-sm text-paper-dim underline underline-offset-4 hover:text-paper">
+                Or carry on to your profile on the website
+              </Link>
+            </div>
+          </>
+        ) : (
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button href={webHref} radius="xl">
               Carry on
               <ArrowRightIcon width={18} height={18} />
             </Button>
-          ) : (
-            <>
-              <Button href="/profile" radius="xl">
-                Go to your profile
-                <ArrowRightIcon width={18} height={18} />
-              </Button>
-              <Button href="/waiver" variant="secondary" radius="xl">
-                Consent &amp; waiver
-              </Button>
-            </>
-          )}
-        </div>
+            <Button href={appHref} variant="secondary" radius="xl">
+              Get the app
+            </Button>
+          </div>
+        )}
       </div>
     );
   }

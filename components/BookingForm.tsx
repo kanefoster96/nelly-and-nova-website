@@ -68,6 +68,8 @@ export function BookingForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [submitError, setSubmitError] = useState("");
+  // Did the "we'll be in touch" email reach them? Only then do we say so.
+  const [emailed, setEmailed] = useState(false);
   const [restored, setRestored] = useState(false);
   const [saved, setSaved] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
@@ -200,6 +202,7 @@ export function BookingForm() {
         return;
       }
       clearFormDraft(DRAFT_KEY);
+      setEmailed(json.emailed === true);
       setStatus("success");
       scrollTop();
     } catch {
@@ -220,7 +223,8 @@ export function BookingForm() {
     address: checkPostcode(data.postcode).formatted ?? data.postcode.trim(),
     dogName: data.dogs[0]?.name.trim() ?? "",
     breed: data.dogs[0]?.breed.trim() ?? "",
-    next: "/profile",
+    // Once the account is made (or confirmed by email), the app is the next step.
+    next: "/app?from=signup",
   })}`;
   function handOffDogs() {
     try {
@@ -245,14 +249,16 @@ export function BookingForm() {
           Thanks {data.firstName.trim() || "for getting in touch"}! {nextSteps.body}
         </p>
         <p className="mx-auto mt-3 max-w-md text-sm text-paper-dim">
-          We&apos;ve emailed you a copy. Usually we&apos;re back in touch within a day or two.
+          {emailed
+            ? "We've emailed you a copy. Usually we're back in touch within a day or two."
+            : "Your request is safely with us. Usually we're back in touch within a day or two."}
         </p>
         {/* Like Kanvas's trial bookings: an account now means they can chat
             with us and follow their request in the app straight away. */}
         <div className="mx-auto mt-8 max-w-sm rounded-2xl bg-white/[0.05] p-5 text-left">
           <p className="font-semibold text-paper">Create your account</p>
           <p className="mt-1 text-sm text-paper/70">
-            Message us in the app, follow your request and get updates. Just add a password.
+            Then get the app to follow your request, get updates and chat with us. Just add a password.
           </p>
           <Link
             href={createAccountHref}

@@ -4,6 +4,7 @@ import { gocardlessConfigured } from "@/lib/gocardless/client";
 import { refreshPayByBank } from "@/lib/gocardless/record";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { pushNotices } from "@/lib/sessions/push";
+import { sendQueuedEmails } from "@/lib/email/outbox";
 import { BackToApp } from "@/app/direct-debit/done/BackToApp";
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export default async function PayByBankDonePage({ searchParams }: { searchParams
       if (r?.kind === "booking") {
         if (r.paymentStatus === "paid" || r.paymentStatus === "pending" || r.paymentStatus === "failed") state = r.paymentStatus;
         if (r.notices.length && adminConfigured()) await pushNotices(createAdminClient(), r.notices, null);
+        // The "payment received" email, if the payment is in (queued once by the database).
+        if (r.paymentStatus === "paid" && adminConfigured()) await sendQueuedEmails(createAdminClient(), { limit: 5 });
       }
     } catch (err) {
       console.error("pay-by-bank done: refresh failed", err);

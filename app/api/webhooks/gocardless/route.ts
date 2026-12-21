@@ -10,6 +10,7 @@ import {
 } from "@/lib/gocardless/record";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { pushNotices } from "@/lib/sessions/push";
+import { sendQueuedEmails } from "@/lib/email/outbox";
 
 /**
  * GoCardless webhook — the one address GoCardless sends every event to:
@@ -125,6 +126,11 @@ export async function POST(request: Request) {
         console.error(`gocardless webhook: couldn't release event ${ev.id}`, e)
       );
     }
+  }
+
+  // Confirmation emails the events queued (a 1-1 paid by bank), each sent once.
+  if (adminConfigured()) {
+    await sendQueuedEmails(createAdminClient(), { limit: 10 }).catch((err) => console.error("gocardless webhook: emails failed", err));
   }
 
   // 5xx: GoCardless resends the batch; the events already done are skipped.

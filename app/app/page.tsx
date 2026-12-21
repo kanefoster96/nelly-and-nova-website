@@ -22,8 +22,14 @@ export const metadata: Metadata = {
  * when the app doesn't open by itself (Gmail and Outlook open links in their
  * own browser, and Universal Links need APPLE_TEAM_ID): the "Open it" button
  * uses the app's own nellyandnova:// address.
+ *
+ * ?from=signup: straight after /create-account (the Kanvas style hand-off:
+ * request, account, app). They already have a password, so the last step
+ * says to sign in with it, and there's a quiet link to the web profile.
  */
-export default async function GetTheAppPage() {
+export default async function GetTheAppPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
+  const justSignedUp = from === "signup";
   const h = await headers();
   const ua = h.get("user-agent") ?? "";
   const iPhone = /iPhone|iPad|iPod/i.test(ua);
@@ -32,7 +38,7 @@ export default async function GetTheAppPage() {
 
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
   const origin = (process.env.NEXT_PUBLIC_SITE_URL || (host ? `https://${host}` : "")).replace(/\/$/, "");
-  const here = `${origin}/app`;
+  const here = `${origin}/app${justSignedUp ? "?from=signup" : ""}`;
   const onComputer = !iPhone && !android;
 
   const steps: { title: string; body: ReactNode }[] = appLinks.appStoreUrl
@@ -79,17 +85,28 @@ export default async function GetTheAppPage() {
           ),
         },
       ];
-  steps.push({
-    title: "Log in with your email",
-    body: "Open the app and log in with the email address you gave us. The first time, we'll email you a button to choose your password.",
-  });
+  steps.push(
+    justSignedUp
+      ? {
+          title: "Sign in with your email and password",
+          body: "Open the app, type your email, then the password you just created. Your request and our chat are waiting for you.",
+        }
+      : {
+          title: "Log in with your email",
+          body: "Open the app and type your email. Made an account on our website? Sign in with your password. If we set your account up for you, we'll email you a button to choose a password the first time.",
+        }
+  );
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-ink px-6 py-16">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-paper/60">Nelly &amp; Nova</p>
-      <h1 className="display-heading mt-3 text-4xl uppercase text-paper">Get the app</h1>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-paper/60">
+        {justSignedUp ? "Your account is ready" : "Nelly & Nova"}
+      </p>
+      <h1 className="display-heading mt-3 text-4xl uppercase text-paper">{justSignedUp ? "Now get the app" : "Get the app"}</h1>
       <p className="mt-4 text-paper/70">
-        Your dog&apos;s sessions, pick up updates, report cards and homework, and a chat with us, all in one place.
+        {justSignedUp
+          ? "Follow your request, get updates and chat with our team, all in the Nelly & Nova app."
+          : "Your dog's sessions, pick up updates, report cards and homework, and a chat with us, all in one place."}
       </p>
 
       {!android && !onComputer && (
@@ -110,7 +127,7 @@ export default async function GetTheAppPage() {
           <Link href="/login" className="underline underline-offset-4">
             log in on our website
           </Link>{" "}
-          with the email you gave us.
+          {justSignedUp ? "with your email and password" : "with the email you gave us"}.
         </p>
       )}
 
@@ -143,7 +160,17 @@ export default async function GetTheAppPage() {
         </div>
       )}
 
-      <p className="mt-8 text-sm text-paper-dim">
+      {justSignedUp && (
+        <p className="mt-8 text-sm text-paper-dim">
+          Prefer the website for now?{" "}
+          <Link href="/profile" className="underline underline-offset-4">
+            Go to your profile
+          </Link>
+          .
+        </p>
+      )}
+
+      <p className={`${justSignedUp ? "mt-3" : "mt-8"} text-sm text-paper-dim`}>
         Stuck?{" "}
         <Link href="/contact" className="underline underline-offset-4">
           Get in touch

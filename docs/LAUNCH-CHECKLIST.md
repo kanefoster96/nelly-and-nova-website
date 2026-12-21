@@ -21,12 +21,17 @@ Tick each box when it's done. Order matters: section 1 first, the domain move la
 - [ ] **Verify the email domain in Resend** (the Nelly & Nova Resend account).
   - Until this is done, every email only reaches charlotte@nellyandnova.co.uk, including app log-in links, request confirmations and reminders.
   - Resend → Domains → Add domain `nellyandnova.co.uk` (region Ireland) → add the DNS records it shows **in Wix for now** → Verify.
-  - Then change `CONTACT_FROM_EMAIL` in Vercel to `Nelly & Nova <hello@nellyandnova.co.uk>` and redeploy.
+  - Then change `CONTACT_FROM_EMAIL` in Vercel to `Nelly & Nova <charlotte@nellyandnova.co.uk>` and redeploy.
+  - The 3 records are in GoDaddy (where the domain's DNS is): once Resend shows them verified, the change above is all that's left. Every customer email is already built and waiting to send:
+    - from the forms: the meet & greet request copy (/book) and the contact form copy;
+    - queued by the database in `email_outbox` (`20261224000000_customer_email_outbox.sql`), each once under its own key: dog registered, 1-1 booked, 1-1 paid by bank, cancellation confirmed, request confirmed, declined or new dates suggested;
+    - from the evening job: the holiday reminders (a week before a closure in `config/site.ts`, and the evening before each dog's first missed session).
+  - A queued email that can't send yet is tried again by the morning and evening jobs for up to a day (or until the session's date), so nothing old turns up after the switch.
 - [x] **GoCardless webhook.** Endpoint `WE00002F0D2WMD` posts to `https://nelly-and-nova-website.vercel.app/api/webhooks/gocardless`; `GOCARDLESS_WEBHOOK_SECRET` is in Vercel (Production and Preview). Instant Bank Pay is switched on for the account.
 - [x] **Pay by Bank and webhook retry database changes** (`20261218000000_pay_by_bank.sql`, `20261218010000_bug_fixes_2.sql`): applied and tested on the live database.
 - [ ] **Redeploy production (the merge does this).** The live site was built before `GOCARDLESS_WEBHOOK_SECRET` was added, so until the next production deploy it can't verify GoCardless's webhooks and answers with an error. GoCardless retries failed webhooks for a while, so events from now until the merge should still arrive, but check GoCardless → Developers → Events afterwards and resend any that show as failed.
 - [ ] **Supabase Authentication settings:**
-  - **Emails → SMTP:** host `smtp.resend.com`, port 465, user `resend`, password = the Resend API key, sender `hello@nellyandnova.co.uk`, name `Nelly & Nova` (after Resend is verified).
+  - **Emails → SMTP:** host `smtp.resend.com`, port 465, user `resend`, password = the Resend API key, sender `charlotte@nellyandnova.co.uk`, name `Nelly & Nova` (after Resend is verified).
   - **URL Configuration:** Site URL and Redirect URLs include `https://nelly-and-nova-website.vercel.app/auth/confirm`.
   - **Leaked password protection:** turn on (Supabase flagged it as off).
   - **Email templates:** check the confirm signup and reset password emails read well and come from Nelly & Nova once SMTP is set.

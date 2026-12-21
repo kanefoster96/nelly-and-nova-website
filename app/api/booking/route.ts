@@ -4,6 +4,8 @@ import { saveEnquiry } from "@/lib/records/server";
 import { sendEmail, ownerAddress } from "@/lib/email/resend";
 import { bookingConfirmation, bookingOwnerNotification } from "@/lib/email/templates";
 import { alertTrainersOnce, preview } from "@/lib/push/trainer-alerts";
+import { emailSentFor, sendOnce } from "@/lib/email/outbox";
+import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
@@ -13,7 +15,10 @@ const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
  * list (enquiries), pushed to the trainers' phones (tapping opens that
  * enquiry) and emailed to the team, with a "we'll be in touch" email to the
  * owner. Either saving or emailing the team is enough to say it worked. The
- * same request sent twice in a row is only handled once (saveEnquiry).
+ * same request sent twice in a row is only handled once (saveEnquiry), and
+ * the owner's email goes once (email_outbox, keyed by the enquiry).
+ * `emailed` says whether the owner's copy went, so the page only says
+ * "we've emailed you a copy" when it did.
  */
 export async function POST(request: Request) {
   let d: Record<string, unknown>;
@@ -92,13 +97,21 @@ export async function POST(request: Request) {
     },
   });
 
-  if (stored.duplicate) return Response.json({ ok: true });
+  if (stored.duplicate) {
+    const emailed = stored.id && adminConfigured() ? await emailSentFor(createAdminClient(), `booking:${stored.id}`) : false;
+    return Response.json({ ok: true, emailed });
+  }
 
-  const [ownerEmailed] = await Promise.all([
+  const dogName = dogNames.replace(/, ([^,]*)$/, " & $1");
+  const confirmation = { firstName, email, dogName, service, serviceLabel };
+
+  const [ownerEmailed, emailed] = await Promise.all([
     sendEmail(
       bookingOwnerNotification({ firstName, lastName, email, serviceLabel, detailsText: text, to: ownerAddress() })
     ),
-    sendEmail(bookingConfirmation({ firstName, email, dogName: dogNames.replace(/, ([^,]*)$/, " & $1"), service, serviceLabel })),
+    stored.id
+      ? sendOnce({ key: `booking:${stored.id}`, kind: "booking_received", email, payload: confirmation }, () => bookingConfirmation(confirmation))
+      : sendEmail(bookingConfirmation(confirmation)),
     stored.id
       ? alertTrainersOnce(`enquiry:${stored.id}`, {
           title: `🐶 New meet & greet: ${firstName} ${lastName}`.slice(0, 120),
@@ -118,5 +131,5 @@ export async function POST(request: Request) {
       { status: 503 }
     );
   }
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, emailed });
 }

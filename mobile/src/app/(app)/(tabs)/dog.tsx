@@ -10,6 +10,7 @@ import { DayPhotos } from "@/components/day-photos/day-photos";
 import { DogProgressCard } from "@/components/homework/dog-progress";
 import { DogSwitcher } from "@/components/dog-switcher";
 import { OnboardingChecklist } from "@/components/onboarding/onboarding-checklist";
+import { MeetGreetCard } from "@/components/meet-greet-card";
 import { PageTitle } from "@/components/page-title";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
@@ -202,6 +203,9 @@ export default function DogProfileScreen() {
           <Text style={{ color: colors.success, fontSize: 13 }}>{done}</Text>
         </View>
       )}
+
+      {/* Their request or booked meet & greet first, with the chat a tap away. */}
+      <MeetGreetCard statuses={["new", "meet_greet_booked"]} style={{ marginBottom: 16 }} />
 
       {/* The set-up checklist (meet & greet → Direct Debit → account → register → training day), until it's all done. */}
       <View style={{ marginBottom: 20 }}>

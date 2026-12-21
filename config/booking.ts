@@ -219,7 +219,7 @@ export function requestNextSteps(service: string, dog: string): { kicker: string
     case "full-day-training":
       return {
         kicker: "Free meet & greet",
-        body: `We'll read through everything you've told us about ${dog}, give you a call or message with a few questions, and book a day that suits you to meet ${dog}, completely free.`,
+        body: `We'll read through everything you've told us about ${dog} to see how we can help, then we'll be in touch by phone or message to book your free meet & greet on a day that suits you.`,
       };
     case "one-to-one":
       return {
