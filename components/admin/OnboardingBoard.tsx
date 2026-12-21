@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { getOnboardingProgress, listEnquiries, updateEnquiry, type OnboardingProgress } from "@/lib/records/client";
@@ -153,6 +153,9 @@ function EnquiryCard({
 }) {
   const [booking, setBooking] = useState(false);
   const [starting, setStarting] = useState(false);
+  // Set straight away (state updates wait for a render), so a double tap
+  // can't start two sends. The server sends once as well.
+  const startingRef = useRef(false);
   const [settingDay, setSettingDay] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
@@ -175,7 +178,12 @@ function EnquiryCard({
    */
   async function startOnboarding(resend = false) {
     const first = e.name.split(" ")[0];
-    if (!resend && !window.confirm(`Start onboarding ${first}? They'll be emailed a link to set up their Direct Debit and register ${e.dogNames || "their dog"}.`)) return;
+    if (startingRef.current) return;
+    startingRef.current = true;
+    if (!resend && !window.confirm(`Start onboarding ${first}? They'll be emailed a link to set up their Direct Debit and register ${e.dogNames || "their dog"}.`)) {
+      startingRef.current = false;
+      return;
+    }
     setStarting(true);
     setError("");
     setNote("");
@@ -189,7 +197,9 @@ function EnquiryCard({
       if (!res.ok) throw new Error(json.error || "Couldn't start onboarding.");
       const how = [json.emailed && "emailed", json.messaged && "messaged in their chat"].filter(Boolean).join(" and ");
       setNote(
-        how
+        json.duplicate
+          ? `Already sent to ${first} a moment ago, so we didn't send it again.`
+          : how
           ? `${resend ? "Link re-sent" : "Onboarding started"}. ${first} has been ${how}.`
           : `${resend ? "Link ready" : "Onboarding started"}. The email didn't go (email isn't fully set up yet). Copy the link below and send it to ${first}.`
       );
@@ -198,6 +208,7 @@ function EnquiryCard({
     } catch (err) {
       setError((err as Error).message);
     } finally {
+      startingRef.current = false;
       setStarting(false);
     }
   }

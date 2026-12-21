@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email/resend";
 import { onboardingStarted } from "@/lib/email/templates";
 import { createMandateRequest, gocardlessConfigured, GoCardlessError } from "@/lib/gocardless/client";
 import { notifyAccount } from "@/lib/notifications/send";
+import { claimSend, idempotencyKey, releaseSend } from "@/lib/email/send-once";
 
 /**
  * Trainer: "Start onboarding" on a meet & greet request, once you've met and
@@ -26,6 +27,13 @@ async function requestClient(request: Request) {
 
 /** Full Day Training runs Monday to Thursday (existing Friday places stay as they are). */
 const DAYS = ["monday", "tuesday", "wednesday", "thursday"];
+
+/**
+ * The email, chat message and phone notification go once per request within
+ * this time, however many times (or from however many devices) Start
+ * onboarding or Re-send link is pressed. A deliberate re-send after it is fine.
+ */
+const SEND_WINDOW_SECONDS = 5 * 60;
 
 export async function POST(request: Request) {
   const supabase = await requestClient(request);
@@ -145,10 +153,23 @@ export async function POST(request: Request) {
   const joinUrl = `${origin}/join/${token}`;
   const dogNames = String(e.dog_names ?? "").replace(/, ([^,]*)$/, " & $1");
 
-  // 3) Tell them: email, and their chat if they have an account.
+  // 3) Tell them: email, and their chat if they have an account. Claimed
+  // first, so a double tap tells them once (the steps above already are).
+  const sendKey = `onboarding_link:${e.id}`;
+  const claim = await claimSend(supabase, sendKey, SEND_WINDOW_SECONDS);
+  if (claim === "duplicate") {
+    return Response.json({ ok: true, joinUrl, emailed: false, messaged: false, duplicate: true });
+  }
+  if (claim === "error") {
+    return Response.json({ error: "Couldn't send the link just now. Try again." }, { status: 500 });
+  }
+
   let emailed = false;
   if (body.sendEmail !== false) {
-    emailed = await sendEmail(onboardingStarted({ name: e.name, email: e.email, dogNames, joinUrl }));
+    emailed = await sendEmail({
+      ...onboardingStarted({ name: e.name, email: e.email, dogNames, joinUrl }),
+      idempotencyKey: idempotencyKey(sendKey, SEND_WINDOW_SECONDS),
+    });
   }
   let messaged = false;
   if (e.account_id) {
@@ -168,6 +189,9 @@ export async function POST(request: Request) {
       kind: "onboarding",
     });
   }
+
+  // Nothing reached them: let the next press try again straight away.
+  if (!emailed && !messaged) await releaseSend(supabase, sendKey);
 
   return Response.json({ ok: true, joinUrl, emailed, messaged });
 }

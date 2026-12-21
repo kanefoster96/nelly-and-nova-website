@@ -730,13 +730,21 @@ export function ChatThread({
     draftRef.current?.focus();
   }
 
+  // Set straight away (state waits for a render), so a double tap can't send
+  // twice. The server sends once as well.
+  const sendingOnboardingRef = useRef(false);
   async function handleSendOnboarding() {
     setAttachMenuOpen(false);
-    if (!enquiryId || sendingOnboarding) return;
-    if (!window.confirm("Send their onboarding link? It goes in this chat and by email, with their Direct Debit set-up.")) return;
+    if (!enquiryId || sendingOnboarding || sendingOnboardingRef.current) return;
+    sendingOnboardingRef.current = true;
+    if (!window.confirm("Send their onboarding link? It goes in this chat and by email, with their Direct Debit set-up.")) {
+      sendingOnboardingRef.current = false;
+      return;
+    }
     setSendingOnboarding(true);
     setError(null);
     const result = await sendOnboardingLink(enquiryId);
+    sendingOnboardingRef.current = false;
     setSendingOnboarding(false);
     // The message itself arrives over Realtime like any other.
     if (!result.ok) setError(result.error);
