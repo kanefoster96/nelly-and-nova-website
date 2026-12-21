@@ -198,7 +198,7 @@ export function OnboardingChecklist({ onChanged }: { onChanged?: () => void }) {
       ? {
           key: "day",
           title: "Your weekly homework",
-          body: `Each week your homework for ${dogLabel} arrives in the Homework tab, and on Sunday evenings we'll ask how it went. Message us any time, we reply within 12 hours.`,
+          body: `Each week your homework for ${dogLabel} arrives in the Homework tab, and on Sunday evenings we'll ask how it went. You also have 24/7 chat with our trainers.`,
           state: met ? "done" : "waiting",
         }
       : isOneToOne

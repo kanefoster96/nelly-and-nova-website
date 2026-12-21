@@ -126,7 +126,8 @@ export function hasOnline(m: MyMemberships | null): boolean {
 }
 
 /** Online members' chat promise. */
-export const REPLY_PROMISE = "Message us any time, we reply within 12 hours.";
+/** Online Training members: what chat gives them (the 12 hour reply time is in the Terms). */
+export const REPLY_PROMISE = "You have 24/7 chat with our trainers.";
 
 // ---------------------------------------------------------------------------
 // The trainer: starting and ending
@@ -370,7 +371,7 @@ export async function submitCheckin(opts: {
   });
   if (error) {
     if (videoPath) void supabase.storage.from(VIDEO_BUCKET).remove([videoPath]);
-    throw new Error(error.message || "Couldn't send your check-in. Please try again.");
+    throw new Error(error.message || "Couldn't send your check in. Please try again.");
   }
   void pushNotices((data as { notices?: unknown } | null)?.notices);
 }

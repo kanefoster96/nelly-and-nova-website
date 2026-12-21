@@ -16,7 +16,7 @@ const ONE_CHANNEL = "Message us here for anything. We reply in the app, and you'
 
 function MemberChat() {
   const { data: conversation, error } = useAsync(getMyConversation);
-  // Online members: our promise to reply within 12 hours.
+  // Online members: 24/7 chat with our trainers.
   const [online, setOnline] = useState(false);
   useEffect(() => {
     let live = true;
