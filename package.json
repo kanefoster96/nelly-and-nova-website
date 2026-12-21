@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "placeholders": "node scripts/generate-placeholders.mjs",
-    "test:emails": "node scripts/test-emails.mjs"
+    "test:emails": "node scripts/test-emails.mjs",
+    "emails:supabase": "node scripts/build-supabase-emails.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

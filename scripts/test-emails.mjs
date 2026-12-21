@@ -9,6 +9,9 @@
  *  - no em or en dashes, and no hyphenated words except "1-1", in what the
  *    customer reads (subject, visible text, plain text version)
  *  - the GIF slot is left out with no link, and shown when one is set
+ *  - the five Supabase Auth templates in emails/supabase/ are up to date with
+ *    lib/email/auth-templates.ts, use the same design and the hosted logo, and
+ *    carry the placeholders Supabase fills in
  *
  *   npm run test:emails                 # checks only
  *   npm run test:emails -- ./previews   # also writes each email as .html there
@@ -18,7 +21,8 @@
  */
 import { createJiti } from "jiti";
 import { strict as assert } from "node:assert";
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { loadAuthTemplates, AUTH_DIR, AUTH_EMAIL_SITE_URL } from "./supabase-emails-lib.mjs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -137,10 +141,60 @@ check("media slot", () => {
 
 check("unsafe button link left out", () => assert.equal(design.button("Go", "javascript:alert(1)").value, ""));
 
+// --- Supabase Auth templates (emails/supabase/*.html) ---------------------------
+const auth = await loadAuthTemplates();
+const AUTH_LOGO = `${AUTH_EMAIL_SITE_URL}/brand/nn-logo-white.png`;
+const AUTH_NEEDS = {
+  "Confirm signup": ["{{ .Email }}"],
+  "Invite user": ["{{ .Email }}"],
+  "Magic link": ["{{ .Email }}"],
+  "Change email address": ["{{ .Email }}", "{{ .NewEmail }}"],
+  "Reset password": ["{{ .Email }}"],
+};
+check("supabase templates: all five", () => assert.deepEqual(auth.map((a) => a.name).sort(), Object.keys(AUTH_NEEDS).sort()));
+for (const a of auth) {
+  const name = `supabase ${a.file}`;
+  const file = path.join(root, AUTH_DIR, a.file);
+  check(`${name} saved and up to date`, () => {
+    assert.ok(existsSync(file), `missing ${AUTH_DIR}/${a.file}: run npm run emails:supabase`);
+    assert.equal(readFileSync(file, "utf8"), a.html.trimEnd() + "\n", `out of date: run npm run emails:supabase`);
+  });
+  const h = a.html;
+  check(`${name} shape`, () => {
+    assert.ok(h.startsWith("<!doctype html>"), "doctype");
+    assert.ok(h.includes(AUTH_LOGO), "hosted logo");
+    assert.ok(h.includes("max-width:520px") && h.includes("border-radius:20px"), "card");
+    assert.ok(h.includes('name="color-scheme" content="dark"') && h.includes("background:#0a0a0a"), "dark");
+    assert.ok(visibleText(h).includes("charlotte@nellyandnova.co.uk · nellyandnova.co.uk"), "footer contact line");
+    assert.ok(h.includes('lang="en-GB"'), "UK English");
+  });
+  check(`${name} placeholders`, () => {
+    assert.ok(h.includes('href="{{ .ConfirmationURL }}"'), "button uses {{ .ConfirmationURL }}");
+    for (const p of AUTH_NEEDS[a.name]) assert.ok(h.includes(p), p);
+    if (!AUTH_NEEDS[a.name].includes("{{ .NewEmail }}")) assert.ok(!h.includes("{{ .NewEmail }}"), "no {{ .NewEmail }}");
+    const all = [...h.matchAll(/\{\{[^}]*\}\}/g)].map((m) => m[0]);
+    for (const p of all) assert.ok(["{{ .ConfirmationURL }}", "{{ .Email }}", "{{ .NewEmail }}"].includes(p), `unknown placeholder ${p}`);
+  });
+  check(`${name} links`, () => {
+    for (const [, href] of h.matchAll(/href="([^"]*)"/g)) {
+      if (href.startsWith("https://fonts.googleapis.com") || href === "{{ .ConfirmationURL }}") continue;
+      assert.ok(/^(https:\/\/|mailto:)/.test(href), `link ${href}`);
+    }
+    for (const [, src] of h.matchAll(/src="https:\/\/[^/]+(\/brand\/[^"]+)"/g)) {
+      assert.ok(existsSync(path.join(root, "public", src)), `missing ${src}`);
+    }
+  });
+  check(`${name} dashes`, () => {
+    const found = [...badDashes(a.subject), ...badDashes(visibleText(h).replace(/\{\{[^}]*\}\}/g, " "))];
+    assert.deepEqual(found, [], `dashes in copy: ${JSON.stringify(found)}`);
+  });
+}
+
 const out = process.argv[2];
 if (out) {
   mkdirSync(out, { recursive: true });
   for (const [name, msg] of Object.entries(samples)) writeFileSync(path.join(out, `${name}.html`), msg.html);
+  for (const a of auth) writeFileSync(path.join(out, `supabase-${a.file}`), a.html);
   writeFileSync(
     path.join(out, "onlineTrainingWelcomeWithGif.html"),
     samples.onlineTrainingWelcome.html.replace(
@@ -159,3 +213,4 @@ if (failures) {
   process.exit(1);
 }
 console.log(`✓ ${Object.keys(samples).length} emails checked: shared design, escaping, links, no dashes, GIF slot.`);
+console.log(`✓ ${auth.length} Supabase Auth templates checked: saved and up to date in ${AUTH_DIR}/, design, hosted logo, placeholders, no dashes.`);

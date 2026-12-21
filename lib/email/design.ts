@@ -52,8 +52,19 @@ export function absoluteUrl(pathOrUrl: string): string {
 }
 
 /** A link that's safe to put in an email: https (or http), mailto or tel only. */
+/**
+ * Supabase Auth's own link, filled in by Supabase when it sends a login,
+ * confirm or reset email (lib/email/auth-templates.ts). The one placeholder a
+ * button or link may use as is.
+ */
+export const SUPABASE_CONFIRMATION_URL = "{{ .ConfirmationURL }}";
+
+/** The address customers write to (charlotte@nellyandnova.co.uk). */
+export const CONTACT_EMAIL = contact.email;
+
 export function safeUrl(url: string | undefined | null): string | null {
   if (!url) return null;
+  if (url === SUPABASE_CONFIRMATION_URL) return url;
   const v = absoluteUrl(url);
   return /^(https?:\/\/|mailto:|tel:)/i.test(v) ? v : null;
 }
