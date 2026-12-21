@@ -4,7 +4,7 @@ import {
   claimEvent,
   finishEvent,
   recordBankPayment,
-  recordMandate,
+  recordMandateWithNotices,
   recordPaymentEvent,
   refreshPayByBank,
 } from "@/lib/gocardless/record";
@@ -142,12 +142,13 @@ async function handle(ev: GcEvent) {
     const billingRequestId = ev.links?.billing_request ?? null;
     if (ev.action === "fulfilled") {
       // A Direct Debit set-up of ours (nn_gc_record ignores anything else).
-      await recordMandate({
+      const setUp = await recordMandateWithNotices({
         billingRequestId,
         mandateId: ev.links?.mandate_request_mandate ?? null,
         customerId: ev.links?.customer ?? null,
         status: "pending_submission",
       });
+      await push(setUp.notices);
       if (billingRequestId) {
         // A pay by bank request of ours: link its payment, with the payment's own status.
         const linked = await recordBankPayment({
@@ -168,7 +169,8 @@ async function handle(ev: GcEvent) {
   }
 
   if (ev.resource_type === "mandates" && ev.links?.mandate && MANDATE_STATUS[ev.action]) {
-    await recordMandate({ mandateId: ev.links.mandate, status: MANDATE_STATUS[ev.action] });
+    const changed = await recordMandateWithNotices({ mandateId: ev.links.mandate, status: MANDATE_STATUS[ev.action] });
+    await push(changed.notices);
     return;
   }
 

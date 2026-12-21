@@ -1,5 +1,7 @@
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { getBillingRequest, getMandateStatus, getPayment, getPaymentMandate } from "./client";
+import { pushNotices } from "@/lib/sessions/push";
+import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Writing GoCardless progress back to payment_mandates without a signed-in
@@ -19,20 +21,49 @@ export async function recordMandate(opts: {
   customerId?: string | null;
   status?: string | null;
 }): Promise<boolean> {
+  return (await recordMandateWithNotices(opts)).updated;
+}
+
+/**
+ * The same, through nn_gc_record_notices: also tells the trainers when a
+ * Direct Debit is first set up, or stops (cancelled, failed, expired…), and
+ * returns those notifications' ids to push. A status already recorded makes
+ * no notice, so a resent webhook or the owner's return page never doubles
+ * up. Falls back to nn_gc_record before the 23 Dec database update.
+ */
+export async function recordMandateWithNotices(opts: {
+  billingRequestId?: string | null;
+  mandateId?: string | null;
+  customerId?: string | null;
+  status?: string | null;
+}): Promise<{ updated: boolean; notices: string[] }> {
   const secret = process.env.GOCARDLESS_RELAY_SECRET;
   if (!secret) {
     console.error("recordMandate: GOCARDLESS_RELAY_SECRET isn't set");
-    return false;
+    return { updated: false, notices: [] };
   }
-  const { data, error } = await anonClient().rpc("nn_gc_record", {
+  const args = {
     p_secret: secret,
     p_billing_request_id: opts.billingRequestId ?? null,
     p_mandate_id: opts.mandateId ?? null,
     p_customer_id: opts.customerId ?? null,
     p_status: opts.status ?? null,
-  });
-  if (error) console.error("recordMandate failed", error.message);
-  return data === true;
+  };
+  const { data, error } = await anonClient().rpc("nn_gc_record_notices", args);
+  if (error?.code === "PGRST202") {
+    const old = await anonClient().rpc("nn_gc_record", args);
+    if (old.error) console.error("recordMandate failed", old.error.message);
+    return { updated: old.data === true, notices: [] };
+  }
+  if (error) {
+    console.error("recordMandate failed", error.message);
+    return { updated: false, notices: [] };
+  }
+  const r = (data ?? {}) as { updated?: boolean; notices?: unknown };
+  return {
+    updated: r.updated === true,
+    notices: Array.isArray(r.notices) ? r.notices.filter((x): x is string => typeof x === "string") : [],
+  };
 }
 
 /**
@@ -91,7 +122,9 @@ export async function refreshFromBillingRequest(billingRequestId: string): Promi
     const mandateId = br.links?.mandate_request_mandate ?? null;
     if (br.status !== "fulfilled" || !mandateId) return null;
     const status = await getMandateStatus(mandateId).catch(() => "pending_submission");
-    await recordMandate({ billingRequestId, mandateId, customerId: br.links?.customer ?? null, status });
+    const { notices } = await recordMandateWithNotices({ billingRequestId, mandateId, customerId: br.links?.customer ?? null, status });
+    // "Direct Debit set up" for the trainers, if this got there before the webhook.
+    if (notices.length && adminConfigured()) await pushNotices(createAdminClient(), notices, null);
     return status;
   } catch (err) {
     console.error("refreshFromBillingRequest failed", err);

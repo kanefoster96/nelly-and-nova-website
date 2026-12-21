@@ -2,6 +2,7 @@ import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { sendEveningReminders } from "@/lib/reminders/evening";
 import { isLondonSunday, sendCheckinReminders } from "@/lib/reminders/checkin";
 import { sendOnlineWelcomes } from "@/lib/online/welcome";
+import { checkPushReceipts } from "@/lib/push/send";
 
 /**
  * Daily in the evening (vercel.json, "0 18 * * *"): the evening-before
@@ -16,6 +17,9 @@ import { sendOnlineWelcomes } from "@/lib/online/welcome";
  * Vercel's cron times are UTC. 18:00 UTC is 6pm in the UK in winter (GMT)
  * and 7pm in summer (BST, UTC+1): for 6pm all year, change it to
  * "0 17 * * *" when the clocks go forward and back again in October.
+ * It also reads Expo's receipts for the day's pushes and forgets phones
+ * that have deleted the app (lib/push/send.ts checkPushReceipts).
+ *
  * Vercel calls it with "Authorization: Bearer $CRON_SECRET".
  */
 export async function GET(request: Request) {
@@ -32,7 +36,11 @@ export async function GET(request: Request) {
     console.error("evening: online welcome emails failed", err);
     return null;
   });
+  const receipts = await checkPushReceipts().catch((err) => {
+    console.error("evening: push receipts failed", err);
+    return null;
+  });
   const error = result.error ?? checkins?.error;
-  if (error) return Response.json({ ok: false, error, ...result, checkins, welcomes }, { status: 500 });
-  return Response.json({ ok: true, ...result, checkins, welcomes });
+  if (error) return Response.json({ ok: false, error, ...result, checkins, welcomes, receipts }, { status: 500 });
+  return Response.json({ ok: true, ...result, checkins, welcomes, receipts });
 }

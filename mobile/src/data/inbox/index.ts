@@ -236,8 +236,11 @@ async function uploadAttachment(conversationId: string, attachment: Attachment):
   return path;
 }
 
-/** A trainer's reply: ask the website to let the owner know in the app. Best-effort. */
-async function notifyOwner(conversationId: string): Promise<void> {
+/**
+ * Ask the website to push the other side: a trainer's reply to the owner,
+ * an owner's message to the trainers (it never tells the sender). Best-effort.
+ */
+async function notifyChat(conversationId: string): Promise<void> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return;
@@ -248,7 +251,7 @@ async function notifyOwner(conversationId: string): Promise<void> {
   });
 }
 
-export async function sendMessage(conversationId: string, body: string, fromStaff: boolean, attachment?: Attachment): Promise<Message> {
+export async function sendMessage(conversationId: string, body: string, attachment?: Attachment): Promise<Message> {
   const path = attachment ? await uploadAttachment(conversationId, attachment) : null;
   const { data, error } = await supabase.rpc("nn_chat_send", {
     p_conversation_id: conversationId,
@@ -258,7 +261,7 @@ export async function sendMessage(conversationId: string, body: string, fromStaf
     p_attachment_name: attachment?.name ?? null,
   });
   if (error || !data) throw new Error(error?.message ?? "Could not send that.");
-  if (fromStaff) notifyOwner(conversationId).catch(() => {});
+  notifyChat(conversationId).catch(() => {});
   const [message] = await toMessages([data as MessageRow]);
   // Keep showing the local copy of what they just sent rather than re-downloading it.
   return attachment ? { ...message, attachment: { ...attachment, url: attachment.url } } : message;

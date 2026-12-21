@@ -58,6 +58,8 @@ const APP_PATHS = [
   "/checkin",
   "/register",
   "/conversation/",
+  // A new meet & greet form or contact message, or a Direct Debit set up: that enquiry.
+  "/onboarding/",
   "/requests/",
   "/homework-detail/",
   "/day/",

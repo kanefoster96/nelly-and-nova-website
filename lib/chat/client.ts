@@ -74,8 +74,7 @@ export async function getMessagesSince(conversationId: string, afterIso: string)
 
 export async function sendChatMessage(
   conversationId: string,
-  input: SendInput,
-  notifyOwner = false
+  input: SendInput
 ): Promise<{ success: true } | { success: false; error: string }> {
   const { error } = await chatSupabase().rpc("nn_chat_send", {
     p_conversation_id: conversationId,
@@ -88,8 +87,9 @@ export async function sendChatMessage(
     console.error("sendChatMessage failed", error);
     return { success: false, error: "Could not send your message. Please try again." };
   }
-  // A trainer's reply: let the owner know in the app (the route checks it's a trainer).
-  if (notifyOwner) void fetch("/api/chat/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) }).catch(() => {});
+  // Push the other side: a trainer's reply to the owner, an owner's message
+  // to the trainers (the route works out which, and never tells the sender).
+  void fetch("/api/chat/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) }).catch(() => {});
   return { success: true };
 }
 

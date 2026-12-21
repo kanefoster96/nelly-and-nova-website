@@ -20,6 +20,9 @@ const WEBSITE_FOR_APP: [prefix: string, website: string][] = [
   ["/day", "/admin/schedule"],
   // A trainer's registers (an owner cancelled a session).
   ["/registers", "/admin/schedule"],
+  // A new meet & greet form or contact message, a Direct Debit set up or stopped.
+  ["/onboarding", "/admin/onboarding"],
+  ["/requests", "/admin/requests"],
 ];
 
 export function websiteHref(actionHref: string | null | undefined): string | undefined {
