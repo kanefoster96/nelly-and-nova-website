@@ -1,6 +1,7 @@
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { sendEveningReminders } from "@/lib/reminders/evening";
 import { isLondonSunday, sendCheckinReminders } from "@/lib/reminders/checkin";
+import { sendOnlineWelcomes } from "@/lib/online/welcome";
 
 /**
  * Daily in the evening (vercel.json, "0 18 * * *"): the evening-before
@@ -26,7 +27,12 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   const result = await sendEveningReminders(admin);
   const checkins = isLondonSunday() ? await sendCheckinReminders(admin) : null;
+  // New Online Training members: their welcome email (also sent by the morning job).
+  const welcomes = await sendOnlineWelcomes(admin).catch((err) => {
+    console.error("evening: online welcome emails failed", err);
+    return null;
+  });
   const error = result.error ?? checkins?.error;
-  if (error) return Response.json({ ok: false, error, ...result, checkins }, { status: 500 });
-  return Response.json({ ok: true, ...result, checkins });
+  if (error) return Response.json({ ok: false, error, ...result, checkins, welcomes }, { status: 500 });
+  return Response.json({ ok: true, ...result, checkins, welcomes });
 }

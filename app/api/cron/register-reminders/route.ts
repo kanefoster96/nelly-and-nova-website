@@ -5,6 +5,7 @@ import { notifyAccount } from "@/lib/notifications/send";
 import { sweepCompletedHomeworkVideos } from "@/lib/homework/cleanup";
 import { sweepOldDayPhotos } from "@/lib/day-photos/cleanup";
 import { sweepOldCheckinVideos } from "@/lib/online/checkin-cleanup";
+import { sendOnlineWelcomes } from "@/lib/online/welcome";
 
 /**
  * Daily (vercel.json): owners in onboarding whose first session is coming up
@@ -18,6 +19,7 @@ import { sweepOldCheckinVideos } from "@/lib/online/checkin-cleanup";
  * didn't happen) has them deleted (lib/homework/cleanup.ts). And photos
  * from a dog's day older than 90 days are deleted (lib/day-photos/cleanup.ts),
  * and so are Online Training check-in videos (lib/online/checkin-cleanup.ts).
+ * New Online Training members get their welcome email (lib/online/welcome.ts).
  */
 const REMIND_AT = [7, 3, 1];
 
@@ -48,6 +50,10 @@ export async function GET(request: Request) {
   const checkinVideosRemoved = await sweepOldCheckinVideos(admin).catch((err) => {
     console.error("register-reminders: check-in video sweep failed", err);
     return 0;
+  });
+  const welcomes = await sendOnlineWelcomes(admin).catch((err) => {
+    console.error("register-reminders: online welcome emails failed", err);
+    return null;
   });
   const today = londonToday();
   const { data: rows, error } = await admin
@@ -104,5 +110,5 @@ export async function GET(request: Request) {
     // Nothing reached them: give the claim back so tomorrow's run tries again.
     else await admin.from("enquiries").update({ register_reminders_sent: already }).eq("id", e.id);
   }
-  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved });
+  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved, welcomes });
 }

@@ -1,11 +1,8 @@
-import { site } from "@/config/site";
 import { ownerAddress, sendEmail } from "@/lib/email/resend";
+import { contactEnquiryNotification } from "@/lib/email/templates";
 import { saveEnquiry } from "@/lib/records/server";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-
-const escape = (s: string) =>
-  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
 
 /**
  * Contact form. The enquiry is saved to Supabase (the trainer's onboarding
@@ -41,20 +38,7 @@ export async function POST(request: Request) {
 
   const [stored, emailed] = await Promise.all([
     saveEnquiry({ kind: "contact", name, email, phone, message }),
-    sendEmail({
-      to: ownerAddress(),
-      replyTo: email,
-      subject: `New enquiry from ${name}`,
-      text:
-        `New enquiry from the ${site.name} website\n\n` +
-        `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "—"}\n\nMessage:\n${message}\n\n` +
-        `You can book a meet & greet from it in the trainer area → Onboarding.`,
-      html:
-        `<p>New enquiry from the ${escape(site.name)} website</p>` +
-        `<p><b>Name:</b> ${escape(name)}<br/><b>Email:</b> ${escape(email)}<br/><b>Phone:</b> ${escape(phone || "—")}</p>` +
-        `<p><b>Message:</b><br/>${escape(message).replace(/\n/g, "<br/>")}</p>` +
-        `<p style="color:#888">You can book a meet &amp; greet from it in the trainer area → Onboarding.</p>`,
-    }),
+    sendEmail(contactEnquiryNotification({ name, email, phone, message, to: ownerAddress() })),
   ]);
 
   if (!stored && !emailed) {
