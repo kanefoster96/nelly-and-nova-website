@@ -2,9 +2,9 @@
  * Session-day weather for the dog profile. If it's wet, icy or snowy on a dog's
  * next/today's session, we remind the owner to pack a coat.
  *
- * Uses the free, key-less Open-Meteo forecast for Tynemouth. In sandboxed
- * environments the outbound call may be blocked; we fall back to a deterministic
- * sample so the feature still renders. In production the live forecast is used.
+ * Uses the free, key-less Open-Meteo forecast for Tynemouth. When the forecast
+ * can't be read (offline, or the date is too far ahead) there is no reminder:
+ * we never show a made up forecast.
  */
 /**
  * The only coat-worthy conditions: rain, or cold (under 5°C). Extreme heat is
@@ -48,15 +48,7 @@ async function fetchLive(dateISO: string): Promise<WeatherReminder | undefined> 
   }
 }
 
-/** Deterministic stand-in when the live forecast can't be reached. */
-function sample(dateISO: string): WeatherReminder {
-  const h = [...dateISO].reduce((n, c) => n + c.charCodeAt(0), 0);
-  if (h % 5 === 0) return { condition: "cold", emoji: "🧥", label: "Cold, under 5°C" };
-  if (h % 2 === 0) return { condition: "rain", emoji: "🌧️", label: "Rain forecast" };
-  return null;
-}
-
 export async function getSessionWeather(dateISO: string): Promise<WeatherReminder> {
   const live = await fetchLive(dateISO);
-  return live !== undefined ? live : sample(dateISO);
+  return live ?? null;
 }
