@@ -396,7 +396,7 @@ export function ChatThread({
   /** Sends one message (text, an attachment, or both), shown at once and confirmed when it lands. */
   async function sendOne(body: string, attachment: Attachment | undefined, tempId: string): Promise<boolean> {
     try {
-      const saved = await sendMessage(conversationId, body, viewerIsStaff, attachment);
+      const saved = await sendMessage(conversationId, body, attachment);
       // Realtime may already have delivered it — then just drop the temp copy.
       setMessages((prev) =>
         prev.some((m) => m.id === saved.id) ? prev.filter((m) => m.id !== tempId) : prev.map((m) => (m.id === tempId ? saved : m))

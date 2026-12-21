@@ -3,14 +3,17 @@ import { checkPostcode, meetGreetHelpLabels, meetGreetServiceLabel, meetGreet } 
 import { saveEnquiry } from "@/lib/records/server";
 import { sendEmail, ownerAddress } from "@/lib/email/resend";
 import { bookingConfirmation, bookingOwnerNotification } from "@/lib/email/templates";
+import { alertTrainersOnce, preview } from "@/lib/push/trainer-alerts";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
 /**
  * Free meet & greet request from /book. Saved to the trainer's Onboarding
- * list (enquiries) and emailed to the team, with a "we'll be in touch" email
- * to the owner. Either saving or emailing the team is enough to say it worked.
+ * list (enquiries), pushed to the trainers' phones (tapping opens that
+ * enquiry) and emailed to the team, with a "we'll be in touch" email to the
+ * owner. Either saving or emailing the team is enough to say it worked. The
+ * same request sent twice in a row is only handled once (saveEnquiry).
  */
 export async function POST(request: Request) {
   let d: Record<string, unknown>;
@@ -89,14 +92,27 @@ export async function POST(request: Request) {
     },
   });
 
+  if (stored.duplicate) return Response.json({ ok: true });
+
   const [ownerEmailed] = await Promise.all([
     sendEmail(
       bookingOwnerNotification({ firstName, lastName, email, serviceLabel, detailsText: text, to: ownerAddress() })
     ),
     sendEmail(bookingConfirmation({ firstName, email, dogName: dogNames.replace(/, ([^,]*)$/, " & $1"), service, serviceLabel })),
+    stored.id
+      ? alertTrainersOnce(`enquiry:${stored.id}`, {
+          title: `🐶 New meet & greet: ${firstName} ${lastName}`.slice(0, 120),
+          body: preview(
+            `${serviceLabel} for ${dogNames}. ${pc.status === "covered" ? `In our area (${pc.area}).` : pc.status === "outside" ? "Outside our usual area, check." : "Check their postcode."}${helpLabels.length ? ` Help with: ${helpLabels.join(", ")}.` : ""}`,
+            300
+          ),
+          path: `/onboarding/${stored.id}`,
+          kind: "onboarding",
+        })
+      : null,
   ]);
 
-  if (!stored && !ownerEmailed) {
+  if (!stored.saved && !ownerEmailed) {
     return Response.json(
       { error: "Sorry, we couldn't send your request just now. Please try again, or call or email us directly." },
       { status: 503 }

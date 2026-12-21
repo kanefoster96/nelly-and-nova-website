@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { pushToAccount } from "@/lib/push/send";
+import { pushToAccount, pushToAccounts } from "@/lib/push/send";
 
 /**
  * One notification for one person: a row in `notifications` (their bell in
@@ -76,11 +76,8 @@ export async function notifyAccounts(
     console.error("notifyAccounts: insert failed", error.message);
     return { saved: 0, pushed: 0, error: error.message };
   }
-  const results = await Promise.allSettled(
-    ids.map((id) => pushToAccount(supabase, id, { title: message.title, body: message.body, path: message.path }))
-  );
-  const pushed = results.filter((r) => r.status === "fulfilled" && r.value).length;
-  return { saved: ids.length, pushed };
+  const pushed = await pushToAccounts(ids, { title: message.title, body: message.body, path: message.path }, supabase);
+  return { saved: ids.length, pushed: pushed.size };
 }
 
 /**

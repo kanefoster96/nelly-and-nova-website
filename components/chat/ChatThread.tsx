@@ -670,7 +670,7 @@ export function ChatThread({
     const tempId = addOptimistic({ body });
     setDraft("");
     setTyping(false);
-    const result = await sendChatMessage(conversationId, { body }, isStaff);
+    const result = await sendChatMessage(conversationId, { body });
     setSending(false);
     if (!result.success) {
       setError(result.error);
@@ -707,8 +707,7 @@ export function ChatThread({
     }
     const result = await sendChatMessage(
       conversationId,
-      { body: caption, attachmentPath: path, attachmentType: type, attachmentName: file.name },
-      isStaff
+      { body: caption, attachmentPath: path, attachmentType: type, attachmentName: file.name }
     );
     setSending(false);
     if (!result.success) {

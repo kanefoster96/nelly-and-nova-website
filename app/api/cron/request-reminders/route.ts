@@ -1,5 +1,6 @@
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { pushNotices } from "@/lib/sessions/push";
+import { checkPushReceipts } from "@/lib/push/send";
 
 /**
  * Daily (vercel.json): any session request a trainer hasn't answered in 24
@@ -17,5 +18,7 @@ export async function GET(request: Request) {
   const { data, error } = await admin.rpc("nn_request_reminders");
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
   const pushed = await pushNotices(admin, data, null);
-  return Response.json({ ok: true, reminders: Array.isArray(data) ? data.length : 0, pushed });
+  // Expo's receipts for pushes since last night's check (lib/push/send.ts).
+  const receipts = await checkPushReceipts().catch(() => null);
+  return Response.json({ ok: true, reminders: Array.isArray(data) ? data.length : 0, pushed, receipts });
 }

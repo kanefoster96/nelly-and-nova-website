@@ -1,13 +1,14 @@
 import { ownerAddress, sendEmail } from "@/lib/email/resend";
 import { contactEnquiryNotification } from "@/lib/email/templates";
+import { alertTrainersOnce, preview } from "@/lib/push/trainer-alerts";
 import { saveEnquiry } from "@/lib/records/server";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
  * Contact form. The enquiry is saved to Supabase (the trainer's onboarding
- * list, where a meet & greet can be booked from it) AND emailed to the team
- * when Resend is set up. Either one is enough to tell the visitor it worked;
+ * list, where a meet & greet can be booked from it), pushed to the trainers'
+ * phones (tapping opens it) AND emailed to the team when Resend is set up. Either one is enough to tell the visitor it worked;
  * only if both fail do we ask them to get in touch another way.
  */
 export async function POST(request: Request) {
@@ -36,12 +37,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 
-  const [stored, emailed] = await Promise.all([
-    saveEnquiry({ kind: "contact", name, email, phone, message }),
+  // Saved first: its id is what the trainers' push opens, and a repeat of
+  // the same message (a double tap, a retry) isn't emailed or pushed again.
+  const stored = await saveEnquiry({ kind: "contact", name, email, phone, message });
+  if (stored.duplicate) return Response.json({ ok: true });
+  const [emailed] = await Promise.all([
     sendEmail(contactEnquiryNotification({ name, email, phone, message, to: ownerAddress() })),
+    stored.id
+      ? alertTrainersOnce(`enquiry:${stored.id}`, {
+          title: `✉️ New message: ${name}`.slice(0, 120),
+          body: preview(message, 300),
+          path: `/onboarding/${stored.id}`,
+          kind: "onboarding",
+        })
+      : null,
   ]);
 
-  if (!stored && !emailed) {
+  if (!stored.saved && !emailed) {
     return Response.json(
       { error: "Sorry, we couldn't send your message just now. Please try again, or call or email us directly." },
       { status: 503 }
