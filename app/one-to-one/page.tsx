@@ -10,7 +10,7 @@ import { oneToOnePage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "1-1 Training",
-  description: `1-1 dog training at our own training spot in Morpeth, or we travel to you: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
+  description: `1-1 dog training at our training spot in Morpeth or a quiet spot of your choice: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
 };
 
 export default function OneToOnePage() {
