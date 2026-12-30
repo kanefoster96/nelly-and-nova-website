@@ -32,7 +32,7 @@ const services = [
     name: "1-1 Training",
     href: "/one-to-one",
     book: `${BOOKING_HREF}?service=one-to-one`,
-    body: `A hands on hour with you and your dog, available in every area. Sessions take place at our own training spot in Morpeth, and we can also travel to you if needed. ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}, followed by a written report in our app.`,
+    body: `A hands on hour with you and your dog, available in every area. Meet us at a location we choose, such as our training spot in Morpeth, or pick your own, like a walk close to you. We recommend somewhere quiet: we teach you and your dog the skills first, then build up to the triggers later. ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}, followed by a written report in our app.`,
   },
   {
     name: "Online Training",

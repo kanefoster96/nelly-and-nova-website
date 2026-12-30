@@ -6,7 +6,7 @@
  * Only details confirmed elsewhere in this repo are used here: the postcodes
  * we cover (config/booking.ts, meetGreet.coverage), the days and times
  * (config/site.ts), and what Kane confirmed: Full Day pick up and drop off in
- * every area, 1-1s at our Morpeth training spot or at the client's, clients
+ * every area, 1-1s at a spot we choose (like Morpeth) or one the client picks, clients
  * in every area, and no "main" areas. No parks, travel times or local claims
  * we can't stand behind.
  */
