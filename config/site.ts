@@ -643,8 +643,7 @@ export const oneToOnePage = {
     paragraphs: [
       "Our 1-1 sessions are a focused, high value hour with you and your dog. We find the main issues, explain the solutions, and work hands on to change how you handle your dog, so you see results in the hour and keep getting them afterwards. Whether you're looking to improve heel work, recall, and engagement, or need help with specific challenges within obedience, each session is adapted to suit both you and your dog.",
       "As part of our approach, we also take a look at your dog's lifestyle. This includes reviewing their day to day routine, discussing diet, and considering any potential health factors that could be contributing to unwanted behaviours. This allows us to address the root cause, not just the symptoms.",
-      `Sessions run ${schedule.days}, in two afternoon slots: ${schedule.oneToOneSlots.join(" and ")}. They're ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members. You can meet us at a location we choose, such as our training spot in Morpeth, or pick your own, like a walk or a quiet spot close to you.`,
-      "We recommend somewhere low distraction, so your dog can learn without feeling overwhelmed and you get the most out of your hour. Many owners think we need to see the problem in a busy place, but it works the other way round: we start somewhere quiet to teach you and your dog the skills, then build up to the triggers later.",
+      `Sessions run ${schedule.days}, in two afternoon slots: ${schedule.oneToOneSlots.join(" and ")}. They're ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members. Sessions are held somewhere quiet, such as our training spot in Morpeth, or a spot you pick.`,
       `1-1 sessions can be a membership too, with a regular session every week or every other week at ${priceText.oneToOneMember} a session. If you decide to join after your first 1-1 session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that day, and all your future sessions are ${priceText.oneToOneMember}.`,
       "Following your session, you'll receive a written report and review in the Nelly & Nova app, outlining everything we covered along with clear guidance on how to keep progressing at home. To ensure ongoing support, you'll also have one month of chat with your trainer in the app, where you can send videos, ask questions, and receive personalised feedback.",
     ],
@@ -671,6 +670,29 @@ export const oneToOnePage = {
     paragraphs: [
       `Anyone can book an open slot online, with no meet & greet needed. Choose a ${schedule.days} afternoon slot, ${schedule.oneToOneSlots.join(" or ")}, and tell us about your dog and what you'd like to achieve.`,
       "Before your session, we'll have a relaxed, free chat with you to understand your dog: any struggles, triggers, or how they are around people and different situations, so we can make the most of your hour.",
+    ],
+  },
+  /** "How to prepare for your 1-1 session" (/one-to-one#prepare). Facts only from the copy above. */
+  prepare: {
+    id: "prepare",
+    heading: "How to prepare for your 1-1 session",
+    items: [
+      {
+        q: "Where will my session be?",
+        a: "You can meet us at a location we choose, or pick your own spot. We always recommend somewhere quiet. If your dog is reactive or has triggers, like barking at other dogs or pulling on the lead, we don't need to see the behaviour first. Every time a dog practises it, they get better at it. Instead, we start somewhere calm where you and your dog can focus on learning new skills, so you're both ready when you do come across those triggers. It also means you get the most out of every session.",
+      },
+      {
+        q: "Will we talk before the session?",
+        a: "Yes. We'll have a relaxed, free chat with you first to understand your dog: any struggles, triggers, or how they are around people and different situations. The more you tell us, the more we can make of your hour.",
+      },
+      {
+        q: "What happens in the hour?",
+        a: "We find the main issues, explain the solutions and work hands on with you and your dog. We also look at your dog's lifestyle, including their routine, diet and any health factors that could be behind unwanted behaviours.",
+      },
+      {
+        q: "What happens afterwards?",
+        a: "You'll get a written report and review in the Nelly & Nova app, with clear steps to practise at home, plus one month of chat with your trainer for videos and questions.",
+      },
     ],
   },
 };
