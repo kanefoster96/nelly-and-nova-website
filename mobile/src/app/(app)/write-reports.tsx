@@ -7,7 +7,7 @@ import { Appear } from "@/components/appear";
 import { AvatarCircle } from "@/components/avatar-circle";
 import { ScreenHeader } from "@/components/screen-header";
 import { BigButton } from "@/components/trainer/cards";
-import { ReportDetails, ReportHomework, ReportLoading, useReportDraft } from "@/components/trainer/report-card-editor";
+import { ReportDetails, ReportHomework, ReportLoading, ReportProgress, useReportDraft } from "@/components/trainer/report-card-editor";
 import { CARD, FormScrollView, LoadingState, Tag } from "@/components/ui";
 import { presentDogs } from "@/data/attendance";
 import { getRouteStops } from "@/data/route";
@@ -173,6 +173,7 @@ function DogStep({
       ) : step === "card" ? (
         <>
           <ReportDetails draft={draft} />
+          <ReportProgress draft={draft} />
           <View style={{ gap: 10, marginTop: 24 }}>
             <BigButton icon="arrow-forward" label="Next: attach homework" onPress={next} busy={busy === "next"} disabled={busy !== null && busy !== "next"} />
             <BigButton icon="play-skip-forward-outline" label="Skip" variant="outline" onPress={skip} busy={busy === "skip"} disabled={busy !== null && busy !== "skip"} />

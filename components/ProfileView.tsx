@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui/Button";
@@ -9,7 +9,6 @@ import {
   ReportIcon,
   ArrowRightIcon,
   UserIcon,
-  HelpCircleIcon,
   StarIcon,
 } from "./ui/Icons";
 import {
@@ -26,8 +25,6 @@ import { useReports } from "@/lib/reports/client";
 import { resetAtFor } from "@/lib/reports/reset";
 import { dogCompletion, monthsAgoISO } from "@/lib/reports/completion";
 import { formatSessionDate } from "@/lib/schedule/sessions";
-import { pillarProgress, pillarLevel, accountLevel } from "@/config/skills";
-import { useSkills, learntSet } from "@/lib/skills/store";
 import { HeatReminder } from "./profile/HeatReminder";
 import { LatestCommunityPost } from "./profile/LatestCommunityPost";
 import { CompleteHomework } from "./profile/CompleteHomework";
@@ -38,8 +35,8 @@ import type { WeatherReminder } from "@/lib/weather/data";
 
 /**
  * The account profile, centred on the dog. Everything shown is real: the dog's
- * breed and age from their record, their next booked session, skills and
- * homework from the trainer. An owner with no dog on their account yet (a new
+ * breed and age from their record, their next booked session, and homework
+ * from the trainer. Skills and drills live in the app only. An owner with no dog on their account yet (a new
  * enquiry) sees a simple empty state, never sample data.
  */
 export function ProfileView({
@@ -57,7 +54,6 @@ export function ProfileView({
   const authStatus = useAuthStatus();
   const unseen = useUnseenReportCount(session?.dogId);
   const { cards: reportCards, progress, resets } = useReports();
-  const skills = useSkills();
   const holidays = useHolidays();
   const router = useRouter();
 
@@ -117,11 +113,6 @@ export function ProfileView({
   const photo = session.dogPhoto;
   const multiDog = dogs.length > 1;
 
-  // Skill levels: each pillar has its own level; the account level is the
-  // rounded-up average of the three (so strong pillars aren't dragged down).
-  const learnt = learntSet(skills, session.dogId);
-  const level = accountLevel(learnt, skills.pillars);
-
   // The active dog's real next session (from their bookings and place).
   const next = info?.next ?? null;
   const sessionDate = next?.date ?? "";
@@ -131,7 +122,6 @@ export function ProfileView({
 
   const stats = (
     <div className="flex flex-1 items-center justify-around">
-      <Stat label="Level" value={level} />
       <Stat label="Age" value={info?.age ?? "Not set"} />
       <Stat label="Homework" value={homework.total > 0 ? `${homework.percent}%` : "None yet"} />
     </div>
@@ -213,33 +203,14 @@ export function ProfileView({
         </>
       )}
 
-      {/* Stats & skills — three pillars, each showing how many skills the dog
-          has learnt out of the total. The trainer sets these; owners see the
-          level only. */}
-      <div className="mt-6">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Stats &amp; skills
-        </h2>
-        <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
-          <div className="space-y-2.5">
-            {skills.pillars.map((pillar) => {
-              const { learnt: done, total } = pillarProgress(pillar, learnt);
-              return (
-                <PillarStat
-                  key={pillar.id}
-                  name={pillar.name}
-                  blurb={pillar.blurb}
-                  level={pillarLevel(pillar, learnt)}
-                  pct={total ? (done / total) * 100 : 0}
-                />
-              );
-            })}
-          </div>
-          <p className="mt-3 text-[11px] text-paper-dim">
-            Assessed and marked off by your trainer.
-          </p>
-        </div>
-      </div>
+      {/* Skills and drills are in the app only (the skills homework system). */}
+      <p className="mt-6 text-sm text-paper-dim">
+        {name}&apos;s skills and homework are in the{" "}
+        <Link href="/app" className="text-paper underline underline-offset-2 hover:text-accent">
+          Nelly &amp; Nova app
+        </Link>
+        .
+      </p>
 
       {/* Reports · Homework · Practice — the three things they do each visit. */}
       <div className="mt-8 grid grid-cols-3 gap-2.5">
@@ -455,50 +426,6 @@ function NoDogYet({ onLogout }: { onLogout: () => void }) {
         <Button variant="ghost" radius="xl" onClick={onLogout}>
           Log out
         </Button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * One skill pillar — name + a thin progress line. An info icon reveals what the
- * pillar is based on, keeping the row compact. No numeric score is shown.
- */
-function PillarStat({
-  name,
-  blurb,
-  level,
-  pct,
-}: {
-  name: string;
-  blurb: string;
-  level: number;
-  pct: number;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div>
-      <div className="flex items-center gap-1.5">
-        <span className="text-sm font-medium text-paper">{name}</span>
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-label={`What is ${name} based on?`}
-          aria-expanded={open}
-          className="text-paper-dim transition-colors hover:text-paper"
-        >
-          <HelpCircleIcon width={14} height={14} />
-        </button>
-        <span className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
-          Level {level}
-        </span>
-      </div>
-      {open && <p className="mt-0.5 text-xs text-paper-dim">{blurb}</p>}
-      <div className="mt-1 h-1 rounded-full bg-white/10">
-        <div
-          className="h-full rounded-full bg-accent transition-all"
-          style={{ width: `${pct}%` }}
-        />
       </div>
     </div>
   );

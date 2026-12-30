@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { PracticeView } from "@/components/profile/PracticeLibrary";
-import { BACK } from "@/components/reports/styles";
+import { BACK, CARD, EYEBROW, TITLE, INTRO, PRIMARY } from "@/components/reports/styles";
 
 export const metadata: Metadata = {
   title: "Practice",
   robots: { index: false, follow: false },
 };
 
+/**
+ * Practice lives in the Nelly & Nova app now: each skill's drills, what's
+ * unlocked, and practising once a day. Old links (notifications, chat) still
+ * land here, so this points the way.
+ */
 export default function PracticePage() {
   return (
     <>
@@ -20,8 +24,15 @@ export default function PracticePage() {
             <Link href="/profile" className={BACK}>
               ← Back to profile
             </Link>
-            <div className="mt-6">
-              <PracticeView />
+            <div className={`${CARD} mt-6 p-5`}>
+              <p className={EYEBROW}>Practice</p>
+              <h1 className={`mt-1 ${TITLE}`}>It&apos;s in the app</h1>
+              <p className={`mt-2 ${INTRO}`}>
+                Your dog&apos;s skills, homework and drills are in the Nelly &amp; Nova app. Practise once a day and send us a video or a note any time.
+              </p>
+              <Link href="/app" className={`${PRIMARY} mt-5 inline-flex`}>
+                Open the app
+              </Link>
             </div>
           </div>
         </section>

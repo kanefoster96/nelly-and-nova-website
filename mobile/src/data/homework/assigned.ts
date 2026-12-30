@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { getReportCards, HOMEWORK_TARGET_DAYS, todayUK, type ReportCard } from "../reports";
 import { pushNotices } from "../register";
 import type { DrillBlock } from "./library";
+import { drillVideoUrl, getBunnyHost, getDrillDetails, photoUrl, type DrillDetails } from "../skills";
 
 /**
  * The owner's homework: each published report card's homework, done on 3
@@ -51,6 +52,19 @@ async function drillBlocks(refs: string[]): Promise<Record<string, DrillBlock[]>
     skills.length ? supabase.from("skill_drill_blocks").select("id, skill_id, type, text, url, sort_order").in("skill_id", skills) : Promise.resolve({ data: [] }),
   ]);
   const out: Record<string, DrillBlock[]> = {};
+  // The skills library: its how to do it, photos and video (only once the
+  // drill is unlocked for one of the viewer's dogs, which homework is).
+  if (skills.length) {
+    const [details, host] = await Promise.all([getDrillDetails(skills).catch(() => ({}) as Record<string, DrillDetails>), getBunnyHost().catch(() => null)]);
+    for (const [ref, d] of Object.entries(details)) {
+      const list: DrillBlock[] = [];
+      if (d.description) list.push({ id: `${ref}-how`, type: "paragraph", text: d.description });
+      const video = drillVideoUrl(d, host);
+      if (video) list.push({ id: `${ref}-video`, type: "video", url: video });
+      d.photos.forEach((path, i) => list.push({ id: `${ref}-photo-${i}`, type: "image", url: photoUrl(path) }));
+      if (list.length) out[ref] = list;
+    }
+  }
   const rows = [
     ...((a.data ?? []) as (BlockRow & { drill_id: string })[]).map((r) => ({ ...r, ref: r.drill_id })),
     ...((b.data ?? []) as (BlockRow & { skill_id: string })[]).map((r) => ({ ...r, ref: r.skill_id })),

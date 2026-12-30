@@ -7,7 +7,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
 import { Appear } from "@/components/appear";
 import { DayPhotos } from "@/components/day-photos/day-photos";
-import { DogProgressCard } from "@/components/homework/dog-progress";
+import { DogSkillsCard } from "@/components/skills/dog-skills-card";
 import { DogSwitcher } from "@/components/dog-switcher";
 import { OnboardingChecklist } from "@/components/onboarding/onboarding-checklist";
 import { MeetGreetCard } from "@/components/meet-greet-card";
@@ -21,7 +21,7 @@ import { CARD, LoadingState, Tag } from "@/components/ui";
 import { ageFrom, getHomeworkDays, getMyDogDetails, getTrainerHighlights, type DogDetails } from "@/data/dog-profile";
 import { formatDate } from "@/data/inbox";
 import { getMyMemberships, membershipPrice, membershipSchedule, SERVICE_LABEL, type Membership, type MyMemberships } from "@/data/memberships";
-import { getDogProgress, getReportCards, HOMEWORK_TARGET_DAYS, type DogProgress, type ReportCard } from "@/data/reports";
+import { getReportCards, HOMEWORK_TARGET_DAYS, type ReportCard } from "@/data/reports";
 import {
   canPayByBank,
   clockTime,
@@ -48,7 +48,6 @@ type DogPage = {
   dog: DogDetails;
   sessions: DogSession[];
   placements: Placement[];
-  progress: DogProgress | null;
   highlights: { strength: string | null; toImprove: string | null; date: string | null };
   homework: { total: number; thisWeek: number };
   latestCard: ReportCard | null;
@@ -144,17 +143,16 @@ export default function DogProfileScreen() {
       ]);
       const next = await Promise.all(
         dogs.map(async (dog): Promise<DogPage> => {
-          const [sessions, placements, progress, highlights, homework] = await Promise.all([
+          const [sessions, placements, highlights, homework] = await Promise.all([
             getDogSessions(dog.id, plusDays(today, -1095), plusDays(today, 100)).catch(() => [] as DogSession[]),
             getPlacements(dog.id).catch(() => [] as Placement[]),
-            getDogProgress(dog.id).catch(() => null),
             getTrainerHighlights(dog.id),
             getHomeworkDays(dog.id),
           ]);
           const toDo = (bundle?.cards ?? []).filter(
             (c) => c.dogId === dog.id && c.homework.some((cat) => cat.drills.length > 0) && (bundle?.progress[c.id]?.length ?? 0) < HOMEWORK_TARGET_DAYS,
           ).length;
-          return { dog, sessions, placements, progress, highlights, homework, latestCard: bundle?.cards.find((c) => c.dogId === dog.id) ?? null, toDo };
+          return { dog, sessions, placements, highlights, homework, latestCard: bundle?.cards.find((c) => c.dogId === dog.id) ?? null, toDo };
         }),
       );
       setPages(next);
@@ -286,7 +284,7 @@ function DogPageView({
   onChanged: (message?: string) => void;
   onOpen: (path: string) => void;
 }) {
-  const { dog, sessions, placements, progress, highlights, homework, latestCard, toDo } = page;
+  const { dog, sessions, placements, highlights, homework, latestCard, toDo } = page;
   const photo = mediaUrl(dog.photoUrl);
   const age = ageFrom(dog.dateOfBirth);
   const attended = sessions.filter((s) => !s.cancelled && s.date < today).length;
@@ -420,11 +418,9 @@ function DogPageView({
       {/* Photos from their days with us: today's strip, then by date. */}
       <DayPhotos dogId={dog.id} dogName={dog.name} />
 
-      {progress && (
-        <Appear index={i++} style={{ marginTop: 16 }}>
-          <DogProgressCard progress={progress} dogName={dog.name} />
-        </Appear>
-      )}
+      <Appear index={i++} style={{ marginTop: 16 }}>
+        <DogSkillsCard dogId={dog.id} dogName={dog.name} />
+      </Appear>
 
       <Appear index={i++} style={{ marginTop: 28, gap: 10 }}>
         <Text style={{ color: colors.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: 1, marginBottom: 2 }}>Homework</Text>

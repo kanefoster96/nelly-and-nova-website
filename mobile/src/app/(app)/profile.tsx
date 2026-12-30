@@ -15,8 +15,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { Tag } from "@/components/ui";
 import { getMyDogs } from "@/data/dogs";
 import { exportMyData } from "@/data/my-records";
-import { DogProgressCard } from "@/components/homework/dog-progress";
-import { getDogProgress } from "@/data/reports";
+import { DogSkillsCard } from "@/components/skills/dog-skills-card";
 import { config } from "@/lib/config";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
@@ -39,11 +38,6 @@ function MemberSections({ userId }: { userId: string }) {
     useCallback(() => {
       void reload();
     }, [reload]),
-  );
-  // Each dog's live skills & levels (the trainer ticks them off).
-  const { data: progress } = useAsync(
-    async () => (dogs ? Promise.all(dogs.map(async (d) => ({ dog: d, progress: await getDogProgress(d.id) }))) : null),
-    [dogs]
   );
 
   return (
@@ -72,11 +66,11 @@ function MemberSections({ userId }: { userId: string }) {
         )}
       </NavList>
 
-      {progress?.map(({ dog, progress: p }) => (
+      {dogs?.map((dog) => (
         <View key={dog.id}>
           <SectionTitle>{`${dog.name}'s Progress`}</SectionTitle>
           <View style={{ marginHorizontal: 20 }}>
-            <DogProgressCard progress={p} dogName={dog.name} />
+            <DogSkillsCard dogId={dog.id} dogName={dog.name} />
           </View>
         </View>
       ))}

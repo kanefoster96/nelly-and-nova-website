@@ -12,6 +12,8 @@ import { ScreenHeader } from "@/components/screen-header";
 import { CARD } from "@/components/ui";
 import { getHomework, shortDate, videoLink, type CompleteResult, type Homework, type HomeworkDay } from "@/data/homework/assigned";
 import { HOMEWORK_TARGET_DAYS } from "@/data/reports";
+import { getSkillLibrary, getWhatChanged, type WhatChanged } from "@/data/skills";
+import { WhatChangedView } from "@/components/skills/skill-ui";
 import { animateListChange } from "@/lib/layout-animation";
 import { mediaUrl } from "@/lib/media";
 import { colors } from "@/theme";
@@ -29,6 +31,21 @@ export default function HomeworkDetailScreen() {
   const [h, setH] = useState<Homework | null | undefined>(undefined);
   const [sheet, setSheet] = useState(false);
   const [celebrate, setCelebrate] = useState<string | null>(null);
+  // What this card changed in the dog's skills (drills unlocked, completed, stepped back).
+  const [changed, setChanged] = useState<WhatChanged | null>(null);
+  const cardId = h?.card.id;
+  const dogId = h?.card.dogId;
+  useEffect(() => {
+    if (!cardId || !dogId) return;
+    let live = true;
+    getSkillLibrary()
+      .then((lib) => getWhatChanged(cardId, dogId, lib))
+      .then((wc) => live && setChanged(wc))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [cardId, dogId]);
 
   const load = useCallback(async () => {
     try {
@@ -110,6 +127,37 @@ export default function HomeworkDetailScreen() {
           </Appear>
         )}
 
+        {(h.card.summary || h.card.wins.length > 0 || trainerNotes.length > 0) && (
+          <>
+            <Text style={SECTION}>From your trainer</Text>
+            <View style={[CARD, { gap: 10 }]}>
+              {!!h.card.summary && <Text style={{ color: colors.foreground, fontSize: 15, lineHeight: 22 }}>{h.card.summary}</Text>}
+              {trainerNotes.map((d) => (
+                <View key={d.id}>
+                  <Text style={{ color: colors.muted, fontSize: 12 }}>{d.name}</Text>
+                  <Text style={{ color: colors.foreground, fontSize: 15, lineHeight: 22 }}>{d.note}</Text>
+                </View>
+              ))}
+              {h.card.wins.length > 0 && (
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+                  {h.card.wins.map((w, i) => (
+                    <Text key={i} style={{ color: colors.success, fontSize: 12, borderWidth: 1, borderColor: "rgba(34,197,94,0.35)", backgroundColor: "rgba(34,197,94,0.1)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>
+                      ✓ {w}
+                    </Text>
+                  ))}
+                </View>
+              )}
+            </View>
+          </>
+        )}
+
+        {changed && changed.lines.length > 0 && (
+          <>
+            <Text style={SECTION}>What changed today</Text>
+            <WhatChangedView wc={changed} />
+          </>
+        )}
+
         <Text style={SECTION}>How to do it</Text>
         <View style={{ gap: 12 }}>
           {drills.map((d) => {
@@ -138,30 +186,6 @@ export default function HomeworkDetailScreen() {
             );
           })}
         </View>
-
-        {(h.card.summary || h.card.wins.length > 0 || trainerNotes.length > 0) && (
-          <>
-            <Text style={SECTION}>From your trainer</Text>
-            <View style={[CARD, { gap: 10 }]}>
-              {!!h.card.summary && <Text style={{ color: colors.foreground, fontSize: 15, lineHeight: 22 }}>{h.card.summary}</Text>}
-              {trainerNotes.map((d) => (
-                <View key={d.id}>
-                  <Text style={{ color: colors.muted, fontSize: 12 }}>{d.name}</Text>
-                  <Text style={{ color: colors.foreground, fontSize: 15, lineHeight: 22 }}>{d.note}</Text>
-                </View>
-              ))}
-              {h.card.wins.length > 0 && (
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                  {h.card.wins.map((w, i) => (
-                    <Text key={i} style={{ color: colors.success, fontSize: 12, borderWidth: 1, borderColor: "rgba(34,197,94,0.35)", backgroundColor: "rgba(34,197,94,0.1)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: "hidden" }}>
-                      ✓ {w}
-                    </Text>
-                  ))}
-                </View>
-              )}
-            </View>
-          </>
-        )}
 
         <Text style={SECTION}>Your days</Text>
         <View style={{ paddingLeft: 4 }}>
