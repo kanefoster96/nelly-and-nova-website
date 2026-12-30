@@ -16,6 +16,12 @@
     --border: rgba(245, 242, 234, 0.1);
     --success: #22c55e;
     --glass-edge: inset 0 1px 0 rgba(245, 242, 234, 0.07);
+    /* The report card itself: the app's light colour as paper, its dark colour as ink. */
+    --paper: #f5f2ea;
+    --ink: #0a0a0a;
+    --ink-muted: rgba(10, 10, 10, 0.62);
+    --ink-line: rgba(10, 10, 10, 0.12);
+    --stamp: #15a34a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #050505; color: var(--fg); }
@@ -25,13 +31,12 @@
     line-height: 1.45;
   }
 
-  /* The page around the phones (for Kane, not part of the app). */
+  /* The page around the phone (for Kane, not part of the app). */
   .page { max-width: 900px; margin: 0 auto; padding: 48px 20px 80px; }
   .page h1 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; font-size: 28px; }
   .page .lead { color: var(--muted); margin-top: 10px; max-width: 620px; font-size: 15px; }
   .page .lead + .lead { margin-top: 8px; }
   .versions { display: flex; flex-wrap: wrap; gap: 40px 32px; justify-content: center; margin-top: 40px; }
-  .version > h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 12px 4px; }
 
   /* The phone screen. */
   .phone {
@@ -52,52 +57,100 @@
   .header .title { font-size: 17px; font-weight: 700; }
   .header .subtitle { font-size: 13px; color: var(--muted); }
 
-  .content { padding: 0 20px; }
+  .content { padding: 12px 16px 0; }
 
-  /* 1. Dog photo and name */
-  .dog { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 0 6px; }
-  .avatar { width: 104px; height: 104px; border-radius: 52px; display: grid; place-items: center; background: #1c1c1c; box-shadow: 0 0 0 1px var(--border), var(--glass-edge); font-size: 44px; font-weight: 800; color: var(--fg); }
+  /* The report card: a sheet of paper the owner has been handed. */
+  .paper {
+    position: relative; background: var(--paper); color: var(--ink);
+    border-radius: 20px; padding: 7px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+    transform: rotate(-0.6deg);
+  }
+  .paper .band {
+    background: var(--ink); color: var(--paper); border-radius: 14px 14px 5px 5px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .band .logo { width: 34px; height: auto; flex: none; }
+  .band .brand { flex: 1; min-width: 0; }
+  .band .brand-name { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; }
+  .band .brand-title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1.05; margin-top: 2px; }
+  .band .kind { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(245, 242, 234, 0.28); white-space: nowrap; }
+
+  /* The inner frame, like a certificate's border. */
+  .sheet {
+    position: relative; margin-top: 5px; padding: 22px 16px 18px;
+    border: 1.5px solid var(--ink-line); border-radius: 5px 5px 14px 14px;
+  }
+
+  /* 1. Dog and name, 2. date */
+  .dog { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 48px; display: grid; place-items: center;
+    background: var(--ink); color: var(--paper); font-size: 42px; font-weight: 800;
+    box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--ink-line);
+  }
   .dog .name { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--fg); }
+  .date { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-muted); font-size: 13px; margin-top: 6px; padding: 4px 11px; border-radius: 999px; background: rgba(10, 10, 10, 0.05); }
 
-  /* 2. Date */
-  .date { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 14px; margin-top: 14px; }
+  /* The "Good dog" stamp */
+  .stamp {
+    position: absolute; top: 14px; right: 10px; width: 86px; height: 86px; border-radius: 50%;
+    border: 3px solid var(--stamp); color: var(--stamp);
+    display: grid; place-items: center; text-align: center;
+    transform: rotate(-14deg); opacity: 0.88;
+  }
+  .stamp::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px dashed var(--stamp); }
+  .stamp .stamp-inner { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .stamp b { font-size: 13px; font-weight: 900; letter-spacing: 1.5px; }
+  .stamp svg { margin: 3px 0; }
+
+  /* Paw trail divider */
+  .paws { display: flex; justify-content: center; gap: 10px; margin: 20px 0 4px; color: var(--ink); }
+  .paws svg:nth-child(odd) { transform: rotate(-18deg) translateY(2px); }
+  .paws svg:nth-child(even) { transform: rotate(18deg) translateY(-2px); }
+  .paws svg:nth-child(1), .paws svg:nth-child(5) { opacity: 0.12; }
+  .paws svg:nth-child(2), .paws svg:nth-child(4) { opacity: 0.22; }
+  .paws svg:nth-child(3) { opacity: 0.34; }
 
   /* Sections */
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 8px; display: flex; align-items: center; gap: 8px; }
-  .card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--glass-edge); border-radius: 16px; padding: 16px; }
-  .card p { font-size: 15px; line-height: 1.55; }
+  .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--ink-muted); margin: 20px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--ink-line); }
+  .sheet p { font-size: 15px; line-height: 1.55; }
 
   /* 4. Homework */
-  .drills { padding: 0; overflow: hidden; }
-  .drill { padding: 16px; }
-  .drill + .drill { border-top: 1px solid var(--border); }
-  .drill-head { display: flex; align-items: center; gap: 12px; }
-  .drill-icon { width: 36px; height: 36px; border-radius: 18px; background: rgba(245, 242, 234, 0.08); display: grid; place-items: center; flex: none; }
+  .drill { padding: 14px; border-radius: 12px; background: rgba(10, 10, 10, 0.045); }
+  .drill + .drill { margin-top: 8px; }
+  .drill-head { display: flex; align-items: center; gap: 10px; }
+  .drill-icon { width: 32px; height: 32px; border-radius: 16px; background: var(--ink); color: var(--paper); display: grid; place-items: center; flex: none; }
   .drill-title { font-size: 16px; font-weight: 700; }
-  .drill p { color: var(--muted); font-size: 14px; margin-top: 8px; line-height: 1.5; }
-  .days { display: flex; gap: 6px; margin-top: 12px; }
-  .days span { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
-  .days-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 24px; font-size: 15px; font-weight: 700; margin-top: 12px; text-decoration: none; }
-  .btn.solid { background: var(--fg); color: var(--bg); }
-  .btn.glass { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--fg); margin-top: 28px; }
+  .drill p { color: var(--ink-muted); font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  .days { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+  .days span { width: 26px; height: 26px; border-radius: 13px; border: 1.5px dashed rgba(10, 10, 10, 0.28); display: grid; place-items: center; color: rgba(10, 10, 10, 0.22); flex: none; }
+  .days em { font-style: normal; font-size: 12px; color: var(--ink-muted); margin-left: 6px; }
 
   /* 5. Notes */
-  .note { display: flex; gap: 12px; }
-  .note .quote { font-size: 30px; line-height: 0.9; color: var(--muted); font-family: Georgia, serif; }
+  .note { padding: 14px 14px 12px 16px; border-radius: 12px; background: rgba(10, 10, 10, 0.045); border-left: 3px solid var(--ink); }
+  .note .sign { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
 
+  /* Footer of the card */
+  .foot { margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed var(--ink-line); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--ink-muted); text-align: center; }
+
+  /* App buttons, under the card */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 24px; font-size: 15px; font-weight: 700; text-decoration: none; }
+  .btn.solid { background: var(--fg); color: var(--bg); margin-top: 22px; }
+  .btn.glass { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: var(--fg); margin-top: 10px; }
 
   @media (max-width: 480px) {
     .page { padding: 32px 0 60px; }
     .page > h1, .page > .lead { padding: 0 20px; }
-    .versions { gap: 48px; }
-    .version > h2 { margin-left: 20px; }
     .phone { width: 100vw; border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; }
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="6.5" cy="9.5" rx="2" ry="2.6"/><ellipse cx="10.5" cy="6" rx="2" ry="2.6"/><ellipse cx="15" cy="6" rx="2" ry="2.6"/><ellipse cx="18.5" cy="9.8" rx="2" ry="2.6"/><path d="M12.5 11.5c-3 0-5.6 3.3-5.6 5.6 0 1.8 1.5 2.7 3.1 2.2.9-.3 1.6-.5 2.5-.5s1.6.2 2.5.5c1.6.5 3.1-.4 3.1-2.2 0-2.3-2.6-5.6-5.6-5.6z"/></g></symbol>
+</svg>
 <main class="page">
   <h1>Report card mockup</h1>
   <p class="lead">An example report card from the Nelly &amp; Nova app, written for Nova, our own dog. It&apos;s a design example only, so nothing here is sent to anyone.</p>
@@ -118,55 +171,65 @@
         </header>
 
         <div class="content">
-          <!-- 1. Dog photo and name -->
-          <div class="dog">
-            <div class="avatar" role="img" aria-label="Nova">N</div>
-            <div class="name">Nova</div>
-            <!-- 2. Date -->
-            <div class="date">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-              Wednesday 30 December 2026
-            </div>
-          </div>
-
-          <!-- 3. Summary -->
-          <div class="label">How Nova did</div>
-          <div class="card">
-            <p>Nova had a brilliant day! She travelled calmly in the van, settled quickly once we arrived and stayed focused around the other dogs. Her loose lead walking was the best we've seen so far, and she came back first time on every recall.</p>
-          </div>
-
-          <!-- 4. Homework -->
-          <div class="label">Homework</div>
-          <div class="card drills">
-            <div class="drill">
-              <div class="drill-head">
-                <span class="drill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="7" cy="9" rx="2" ry="2.6"/><ellipse cx="12" cy="6.5" rx="2" ry="2.6"/><ellipse cx="17" cy="9" rx="2" ry="2.6"/><path d="M12 12c-3 0-5.5 3.2-5.5 5.4 0 1.7 1.4 2.6 3 2.1.9-.3 1.6-.5 2.5-.5s1.6.2 2.5.5c1.6.5 3-.4 3-2.1C17.5 15.2 15 12 12 12z"/></svg></span>
-                <span class="drill-title">Loose lead walking</span>
+          <article class="paper" aria-label="Nova's report card">
+            <!-- Header band -->
+            <div class="band">
+              <svg class="logo" viewBox="259 748 2482 1504" role="img" aria-label="Nelly &amp; Nova"><g fill="currentColor"><path d="M259 748 L453 748 L453 1963.9 L1203.5 748 L1444 748 L1444 2252 L1249 2252 L1249 1038.5 L488 2252 L259 2252 Z"/><path d="M2741 748 L2547 748 L2547 1963.9 L1796.5 748 L1556 748 L1556 2252 L1751 2252 L1751 1038.5 L2512 2252 L2741 2252 Z"/></g></svg>
+              <div class="brand">
+                <div class="brand-name">Nelly &amp; Nova</div>
+                <div class="brand-title">Report card</div>
               </div>
-              <p>Stop as soon as the lead goes tight and walk on when it's loose. Five minutes at the start of each walk.</p>
-              <div class="days" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="days-note">Practise once a day, on 3 days</div>
+              <span class="kind">Full Day</span>
             </div>
-            <div class="drill">
-              <div class="drill-head">
-                <span class="drill-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
-                <span class="drill-title">Settle on the mat</span>
+
+            <div class="sheet">
+              <!-- "Good dog" stamp -->
+              <div class="stamp" role="img" aria-label="Good dog stamp">
+                <span class="stamp-inner"><b>GOOD</b><svg width="20" height="20"><use href="#paw"/></svg><b>DOG</b></span>
               </div>
-              <p>Ask Nova to lie on her mat while you have dinner, and reward her for staying calm. Build up to 10 minutes.</p>
-              <div class="days" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="days-note">Practise once a day, on 3 days</div>
+
+              <!-- 1. Dog and name, 2. date -->
+              <div class="dog">
+                <div class="avatar" role="img" aria-label="Nova">N</div>
+                <div class="name">Nova</div>
+                <div class="date">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                  Wednesday 30 December 2026
+                </div>
+              </div>
+
+              <div class="paws" aria-hidden="true">
+                <svg width="14" height="14"><use href="#paw"/></svg><svg width="14" height="14"><use href="#paw"/></svg><svg width="14" height="14"><use href="#paw"/></svg><svg width="14" height="14"><use href="#paw"/></svg><svg width="14" height="14"><use href="#paw"/></svg>
+              </div>
+
+              <!-- 3. Summary -->
+              <div class="label">How Nova did</div>
+              <p class="summary">Nova had a brilliant day! She travelled calmly in the van, settled quickly once we arrived and stayed focused around the other dogs. Her heel work was the best we've seen so far, and she stayed right alongside us on every walk.</p>
+
+              <!-- 4. Homework -->
+              <div class="label">Homework</div>
+              <div class="drill">
+                <div class="drill-head">
+                  <span class="drill-icon"><svg width="17" height="17"><use href="#paw"/></svg></span>
+                  <span class="drill-title">Heel stops</span>
+                </div>
+                <p>Randomly stop walking during heel work. Reward Nova for stopping alongside you rather than walking ahead.</p>
+                <div class="days"><span aria-hidden="true"><svg width="13" height="13"><use href="#paw"/></svg></span><span aria-hidden="true"><svg width="13" height="13"><use href="#paw"/></svg></span><span aria-hidden="true"><svg width="13" height="13"><use href="#paw"/></svg></span><em>Practise once a day, on 3 days</em></div>
+              </div>
+
+
+              <!-- 5. Extra notes -->
+              <div class="label">Notes from your trainer</div>
+              <div class="note">
+                <p>Previous homework is progressing very nicely. Keep the heel stops short and fun, she's clearly loving them.</p>
+                <div class="sign"><svg width="14" height="14"><use href="#paw"/></svg>The Nelly &amp; Nova team</div>
+              </div>
+
+              <div class="foot"><svg width="13" height="13"><use href="#paw"/></svg>Dog training through engagement and motivation</div>
             </div>
-          </div>
+          </article>
+
           <a class="btn solid" href="#">Start today's homework</a>
-
-          <!-- 5. Extra notes -->
-          <div class="label">Notes from your trainer</div>
-          <div class="card note">
-            <span class="quote" aria-hidden="true">&ldquo;</span>
-            <p>Previous homework is progressing very nicely. Keep the recall games going in the garden, she's clearly loving them.</p>
-          </div>
-
-
           <a class="btn glass" href="#">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>
             Message us about Nova
@@ -174,7 +237,6 @@
         </div>
       </div>
     </section>
-
   </div>
 </main>
 </body>
