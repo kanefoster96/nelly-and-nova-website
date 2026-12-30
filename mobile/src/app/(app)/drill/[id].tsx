@@ -22,6 +22,8 @@ import { colors } from "@/theme";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SECTION = { color: colors.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: 1, marginTop: 22, marginBottom: 10 } as const;
+const BODY = { color: colors.foreground, fontSize: 16, lineHeight: 24, marginBottom: 10 } as const;
+const STEP_NUMBER = { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.foreground, alignItems: "center", justifyContent: "center", marginTop: -1 } as const;
 
 /**
  * A drill. Skills library drills show where they sit, the dog's state, how
@@ -159,14 +161,48 @@ function SkillDrill({ id }: { id: string }) {
               </View>
             )}
 
-            {!!details?.description && (
+            {!!details?.description.trim() && (
               <>
-                <Text style={SECTION}>How to do it</Text>
+                <Text style={SECTION}>What it is</Text>
                 {details.description.split(/\n{2,}/).map((p, i) => (
-                  <Text key={i} style={{ color: colors.foreground, fontSize: 16, lineHeight: 24, marginBottom: 10 }}>
+                  <Text key={i} style={BODY}>
                     {p.trim()}
                   </Text>
                 ))}
+              </>
+            )}
+            {!!details?.steps.length && (
+              <>
+                <Text style={SECTION}>How to do it</Text>
+                <View style={{ gap: 12 }}>
+                  {details.steps.map((step, i) => (
+                    <View key={i} style={{ flexDirection: "row", gap: 12 }}>
+                      <View style={STEP_NUMBER}>
+                        <Text style={{ color: colors.background, fontSize: 13, fontWeight: "800" }}>{i + 1}</Text>
+                      </View>
+                      <Text style={[BODY, { flex: 1, marginBottom: 0 }]}>{step}</Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
+            {!!details?.tips.length && (
+              <>
+                <Text style={SECTION}>Good to know</Text>
+                <View style={[CARD, { gap: 12 }]}>
+                  {details.tips.map((tip, i) => (
+                    <View key={i} style={{ flexDirection: "row", gap: 10 }}>
+                      <Ionicons name="information-circle-outline" size={20} color={colors.muted} style={{ marginTop: 2 }} />
+                      <Text style={[BODY, { flex: 1, marginBottom: 0 }]}>{tip}</Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
+            {!!details?.why.trim() && (
+              <>
+                <Text style={SECTION}>Why</Text>
+                <Text style={BODY}>{details.why.trim()}</Text>
               </>
             )}
             {!!video && (

@@ -158,7 +158,7 @@ export default function HomeworkDetailScreen() {
           </>
         )}
 
-        <Text style={SECTION}>How to do it</Text>
+        <Text style={SECTION}>The drills</Text>
         <View style={{ gap: 12 }}>
           {drills.map((d) => {
             const blocks = d.ref ? h.blocks[d.ref] ?? [] : [];
