@@ -773,7 +773,7 @@ export const faq = {
     {
       q: "What areas do you cover?",
       a: [
-        "We cover North Tyneside and south east Northumberland: Whitley Bay, North Shields, Tynemouth, Cullercoats, Wallsend, Shiremoor, Backworth, Holywell, Cramlington and Blyth. We currently have clients in every one of these areas, and we can usually cover nearby areas too.",
+        "We cover Whitley Bay, Cramlington and North Tyneside, including North Shields, Tynemouth, Cullercoats, Wallsend, Shiremoor, Backworth, Holywell and Blyth. We currently have clients in every one of these areas, and we can usually cover nearby areas too.",
         "If your area isn't listed, please contact us using the button below and we'll be happy to help! Online Training works wherever you live.",
       ],
     },
@@ -897,9 +897,9 @@ export const footerLinks: NavLink[] = [];
 
 export const site = {
   name: "Nelly & Nova",
-  tagline: "Dog training across North Tyneside and south east Northumberland",
+  tagline: "Dog training across Whitley Bay, Cramlington and North Tyneside",
   description:
-    "Dog training through engagement and motivation across North Tyneside and south east Northumberland. Full Day Training, 1-1 sessions and Online Training.",
+    "Dog training through engagement and motivation across Whitley Bay, Cramlington and North Tyneside. Full Day Training, 1-1 sessions and Online Training.",
   region: "North East England",
   year: 2026,
 };

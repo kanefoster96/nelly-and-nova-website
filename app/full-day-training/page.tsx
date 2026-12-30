@@ -10,7 +10,7 @@ import { walkTrainPage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Full Day Training",
-  description: `Full Day Training across North Tyneside and south east Northumberland: we collect your dog from home, train them in the real world all day and bring them home with a 5 minute handover. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one off. Free meet & greet.`,
+  description: `Full Day Training across Whitley Bay, Cramlington and North Tyneside: we collect your dog from home, train them in the real world all day and bring them home with a 5 minute handover. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one off. Free meet & greet.`,
 };
 
 export default function FullDayTrainingPage() {
