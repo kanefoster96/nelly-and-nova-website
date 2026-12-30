@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reviews } from "@/components/Reviews";
+import { AreasLink } from "@/components/AreasLink";
 import { Marquee } from "@/components/ui/Marquee";
 import { ContentSection } from "@/components/ContentSection";
 import { media } from "@/config/media";
@@ -9,7 +10,7 @@ import { walkTrainPage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Full Day Training",
-  description: `Full Day Training across Tynemouth, Backworth and the North East: we collect your dog, train them in the real world all day and bring them home with a 5-minute handover. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one-off. Free meet & greet.`,
+  description: `Full Day Training across Tynemouth, Backworth and the North East: we collect your dog, train them in the real world all day and bring them home with a 5 minute handover. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one off. Free meet & greet.`,
 };
 
 export default function FullDayTrainingPage() {
@@ -66,6 +67,8 @@ export default function FullDayTrainingPage() {
           imageAspect="aspect-[16/11]"
           cta
         />
+
+        <AreasLink service="Full Day Training with pick up and drop off" />
 
         <Reviews />
       </main>
