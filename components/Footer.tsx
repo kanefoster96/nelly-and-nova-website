@@ -56,6 +56,9 @@ export function Footer() {
               Community Guidelines
             </Link>
             {TRACKING_ENABLED && <CookieSettingsButton />}
+            <Link href="/areas" className="transition-colors hover:text-accent">
+              Areas we serve
+            </Link>
             <Link href="/holidays" className="transition-colors hover:text-accent">
               Holidays
             </Link>

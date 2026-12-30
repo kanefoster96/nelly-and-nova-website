@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reviews } from "@/components/Reviews";
+import { AreasLink } from "@/components/AreasLink";
 import { Marquee } from "@/components/ui/Marquee";
 import { ContentSection } from "@/components/ContentSection";
 import { media } from "@/config/media";
@@ -69,6 +70,8 @@ export default function OneToOnePage() {
           ctaLabel="Book now"
           ctaHref="/book?service=one-to-one"
         />
+
+        <AreasLink service="1-1 Training" />
 
         <Reviews />
       </main>

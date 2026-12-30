@@ -19,6 +19,19 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/walk-and-train", destination: "/full-day-training", permanent: true },
+      // The old Wix area pages, each to its own section of /areas (301, as asked).
+      { source: "/dog-training", destination: "/areas", statusCode: 301 },
+      ...[
+        ["whitley-bay-dog-training", "whitley-bay"],
+        ["north-shields-dog-training", "north-shields"],
+        ["tynemouth-dog-training", "tynemouth"],
+        ["cullercoats-dog-training", "cullercoats"],
+        ["wallsend-dog-training", "wallsend"],
+        ["shiremoor-dog-training", "shiremoor"],
+        ["backworth-dog-training", "backworth"],
+        ["holywell", "holywell"],
+        ["cramlington-dog-training", "cramlington"],
+      ].map(([from, id]) => ({ source: `/dog-training/${from}`, destination: `/areas#${id}`, statusCode: 301 as const })),
     ];
   },
 
