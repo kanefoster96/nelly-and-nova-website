@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
 
 import { sampleDog } from "./sample";
-import type { DogProfile, DogProgress, HomeworkCategory, ReportBundle, ReportCard, ReportComment, SkillPillar } from "./types";
+import type { DogProfile, HomeworkCategory, ReportBundle, ReportCard, ReportComment } from "./types";
 
-export type { DogProfile, DogProgress, HomeworkCategory, ReportBundle, ReportCard, SkillPillar } from "./types";
+export type { DogProfile, HomeworkCategory, ReportBundle, ReportCard } from "./types";
 
 /**
  * Report cards, homework days and skills — live from Supabase, the same
@@ -137,65 +137,4 @@ export async function askAboutHomework(cardId: string, body: string, authorName:
     .from("report_card_comments")
     .insert({ report_card_id: cardId, author_id: data.user.id, author_role: "owner", author_name: authorName, body: body.trim().slice(0, 2000) });
   if (error) throw error;
-}
-
-// --- Skills & levels -----------------------------------------------------------
-
-const PILLARS = [
-  { id: "engagement", name: "Engagement", blurb: "Does my dog want to train with me?" },
-  { id: "skills", name: "Skills", blurb: "Can my dog do what I ask?" },
-  { id: "mindset", name: "Mindset", blurb: "How does my dog cope outside of training?" },
-];
-
-/** The skills checklist, by pillar and level. */
-export async function getSkillPillars(): Promise<SkillPillar[]> {
-  const { data, error } = await supabase.from("skills").select("id, pillar, name, level, sort_order");
-  if (error) throw error;
-  const rows = (data ?? []) as { id: string; pillar: string; name: string; level: number; sort_order: number }[];
-  return PILLARS.map((p) => ({
-    ...p,
-    skills: rows
-      .filter((r) => r.pillar === p.id)
-      .sort((a, b) => a.level - b.level || a.sort_order - b.sort_order)
-      .map((r) => ({ id: r.id, name: r.name, level: r.level })),
-  }));
-}
-
-/** A dog's skills: which are learnt (and when). */
-export async function getDogProgress(dogId: string): Promise<DogProgress> {
-  const [pillars, res] = await Promise.all([getSkillPillars(), supabase.from("dog_skills").select("skill_id, learnt_at").eq("dog_id", dogId)]);
-  if (res.error) throw res.error;
-  const learnt: Record<string, string> = {};
-  for (const r of (res.data ?? []) as { skill_id: string; learnt_at: string }[]) learnt[r.skill_id] = r.learnt_at;
-  return { dogId, pillars, learnt };
-}
-
-/**
- * A pillar's level: everyone starts on Level 1, and finishing every skill
- * at their level moves them up (same rule as the website's config/skills.ts).
- */
-export function pillarLevel(pillar: SkillPillar, learnt: Record<string, string>): number {
-  let level = 1;
-  for (const lvl of [...new Set(pillar.skills.map((s) => s.level))].sort((a, b) => a - b)) {
-    if (!pillar.skills.filter((s) => s.level === lvl).every((s) => learnt[s.id])) break;
-    level = lvl + 1;
-  }
-  return level;
-}
-
-/** Trainer: tick skills on or off for a dog (`changes`: skill id → learnt). */
-export async function saveDogSkills(dogId: string, changes: Record<string, boolean>): Promise<void> {
-  const { data } = await supabase.auth.getUser();
-  const on = Object.keys(changes).filter((k) => changes[k]);
-  const off = Object.keys(changes).filter((k) => !changes[k]);
-  if (on.length) {
-    const { error } = await supabase
-      .from("dog_skills")
-      .upsert(on.map((skill_id) => ({ dog_id: dogId, skill_id, marked_by: data.user?.id ?? null })), { onConflict: "dog_id,skill_id", ignoreDuplicates: true });
-    if (error) throw error;
-  }
-  if (off.length) {
-    const { error } = await supabase.from("dog_skills").delete().eq("dog_id", dogId).in("skill_id", off);
-    if (error) throw error;
-  }
 }

@@ -6,6 +6,10 @@ import { ScrollView, Text, TextInput, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
 import { Appear } from "@/components/appear";
 import { DogSwitcher } from "@/components/dog-switcher";
+import { DogSkillsCard } from "@/components/skills/dog-skills-card";
+import { DrillCard } from "@/components/skills/skill-ui";
+import { useSkills } from "@/components/skills/use-skills";
+import { searchDrills, stateOf } from "@/data/skills";
 import { PageTitle } from "@/components/page-title";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
@@ -89,6 +93,7 @@ export function MemberHomework() {
   }, [unseen]);
 
   const dogId = selected ?? dogs[0]?.id ?? null;
+  const skills = useSkills(dogId);
   const mine = useMemo(() => (list ?? []).filter((h) => dogs.length <= 1 || !dogId || h.card.dogId === dogId), [list, dogs.length, dogId]);
   const toDo = mine.filter((h) => !h.complete);
   const q = query.trim().toLowerCase();
@@ -121,6 +126,8 @@ export function MemberHomework() {
     router.push({ pathname: "/homework-detail/[id]", params: { id: h.card.id } } as never);
   };
   const dogName = dogs.find((d) => d.id === dogId)?.name;
+  // Search also finds this dog's unlocked drills (never locked ones).
+  const drillHits = skills.data && q ? searchDrills(skills.data.lib, skills.data.details, query, new Set(Object.keys(skills.data.dog?.state ?? {}))) : [];
   let index = 0;
 
   return (
@@ -144,6 +151,11 @@ export function MemberHomework() {
     >
       <PageTitle title="Homework" subtitle="Complete each one on 3 different days." style={{ marginBottom: 16 }} />
       {dogs.length > 1 && dogId && <DogSwitcher dogs={dogs} selected={dogId} onSelect={setSelected} />}
+      {dogId && (
+        <View style={{ marginBottom: 8 }}>
+          <DogSkillsCard dogId={dogId} dogName={dogName} />
+        </View>
+      )}
       {error && <Text style={{ color: colors.danger, marginBottom: 12 }}>{error}</Text>}
 
       {list === null ? (
@@ -224,7 +236,22 @@ export function MemberHomework() {
             })}
           </View>
 
-          {months.length === 0 ? (
+          {drillHits.length > 0 && (
+            <View style={{ marginTop: 18, gap: 8 }}>
+              <Text style={{ color: colors.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 }}>Drills</Text>
+              {drillHits.map((d) => (
+                <DrillCard
+                  key={d.id}
+                  drill={d}
+                  state={stateOf(skills.data?.dog?.state ?? {}, d.id)}
+                  practice={skills.data?.dog?.practice[d.id]}
+                  onPress={() => (hapticSelection(), router.push({ pathname: "/drill/[id]", params: { id: d.id, dog: dogId ?? undefined } }))}
+                />
+              ))}
+            </View>
+          )}
+
+          {months.length === 0 && drillHits.length === 0 ? (
             <View style={{ alignItems: "center", paddingVertical: 32, gap: 6 }}>
               <Ionicons name="search-outline" size={26} color={colors.muted} />
               <Text style={{ color: colors.muted, fontSize: 15, textAlign: "center" }}>

@@ -79,6 +79,48 @@ export function CompleteSheet({
   onClose: () => void;
   onDone: (h: Homework, result: CompleteResult) => void;
 }) {
+  return (
+    <ExtrasSheet
+      open={!!homework}
+      openKey={homework?.card.id ?? null}
+      ring={homework?.days.length}
+      subtitle={homework ? `Day ${homework.days.length + 1} of ${HOMEWORK_TARGET_DAYS} for ${homework.card.focus}` : ""}
+      videoNote="Up to 30 seconds, so your trainer can help. Videos are kept until this homework is complete, then deleted."
+      onClose={onClose}
+      run={async (extras) => {
+        if (!homework) return;
+        const result = await completeToday(homework, extras);
+        onDone(homework, result);
+      }}
+    />
+  );
+}
+
+export type SheetExtras = { note?: string; video?: PickedVideo | null; onStage?: (stage: "uploading" | "saving") => void };
+
+/**
+ * The "Nice work!" sheet: a day's practice with two optional extras for the
+ * trainer, a short video (30 seconds at most) and a note. Save records it
+ * with them, Skip extras without. `run` does the saving (card homework, or
+ * practising a drill).
+ */
+export function ExtrasSheet({
+  open,
+  openKey,
+  ring,
+  subtitle,
+  videoNote,
+  onClose,
+  run,
+}: {
+  open: boolean;
+  openKey: string | null;
+  ring?: number;
+  subtitle: string;
+  videoNote: string;
+  onClose: () => void;
+  run: (extras: SheetExtras) => Promise<void>;
+}) {
   const insets = useSafeAreaInsets();
   const [note, setNote] = useState("");
   const [video, setVideo] = useState<PickedVideo | null>(null);
@@ -88,17 +130,16 @@ export function CompleteSheet({
   const guard = useInFlight();
 
   useEffect(() => {
-    if (!homework) return;
+    if (!open) return;
     setNote("");
     setVideo(null);
     setStage("idle");
     setError(null);
     slide.setValue(0);
     Animated.timing(slide, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [homework, slide]);
+  }, [open, openKey, slide]);
 
-  if (!homework) return null;
-  const day = homework.days.length + 1;
+  if (!open) return null;
   const busy = stage !== "idle";
 
   async function pick(from: "camera" | "library") {
@@ -145,17 +186,15 @@ export function CompleteSheet({
   }
 
   async function saveOnce(withExtras: boolean) {
-    if (!homework) return;
     setError(null);
     setStage(withExtras && video ? "uploading" : "saving");
     try {
-      const result = await completeToday(homework, {
+      await run({
         note: withExtras ? note : undefined,
         video: withExtras ? video : null,
         onStage: setStage,
       });
       hapticSuccess();
-      onDone(homework, result);
     } catch (e) {
       hapticError();
       setStage("idle");
@@ -178,11 +217,11 @@ export function CompleteSheet({
               <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border }} />
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18 }}>
-              <ProgressRing done={homework.days.length} size={52} />
+              {ring !== undefined ? <ProgressRing done={ring} size={52} /> : <Ionicons name="paw" size={40} color={colors.warning} />}
               <View style={{ flex: 1 }}>
                 <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: "800" }}>Nice work!</Text>
                 <Text style={{ color: colors.muted, fontSize: 15, marginTop: 2 }} numberOfLines={2}>
-                  Day {day} of {HOMEWORK_TARGET_DAYS} for {homework.card.focus}
+                  {subtitle}
                 </Text>
               </View>
             </View>
@@ -207,7 +246,7 @@ export function CompleteSheet({
               </View>
             )}
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 8 }}>
-              Up to 30 seconds, so your trainer can help. Videos are kept until this homework is complete, then deleted.
+              {videoNote}
             </Text>
             <TextInput
               value={note}

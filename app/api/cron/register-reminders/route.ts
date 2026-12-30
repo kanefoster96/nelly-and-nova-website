@@ -5,7 +5,7 @@ import { registerReminder } from "@/lib/email/templates";
 import { notifyAccount } from "@/lib/notifications/send";
 import { sweepCompletedHomeworkVideos } from "@/lib/homework/cleanup";
 import { sweepOldDayPhotos } from "@/lib/day-photos/cleanup";
-import { sweepOldCheckinVideos } from "@/lib/online/checkin-cleanup";
+import { sweepOldCheckinVideos, sweepOldPracticeVideos } from "@/lib/online/checkin-cleanup";
 import { sendOnlineWelcomes } from "@/lib/online/welcome";
 
 /**
@@ -50,6 +50,10 @@ export async function GET(request: Request) {
   });
   const checkinVideosRemoved = await sweepOldCheckinVideos(admin).catch((err) => {
     console.error("register-reminders: check-in video sweep failed", err);
+    return 0;
+  });
+  const practiceVideosRemoved = await sweepOldPracticeVideos(admin).catch((err) => {
+    console.error("register-reminders: practice video sweep failed", err);
     return 0;
   });
   const welcomes = await sendOnlineWelcomes(admin).catch((err) => {
@@ -113,5 +117,5 @@ export async function GET(request: Request) {
   }
   // Confirmation emails still waiting (lib/email/outbox.ts), each sent once.
   const emails = await sendQueuedEmails(admin, { limit: 100 }).catch(() => null);
-  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved, welcomes, emailed: emails?.sent ?? 0 });
+  return Response.json({ ok: true, checked: rows?.length ?? 0, sent, videosRemoved, photosRemoved, checkinVideosRemoved, practiceVideosRemoved, welcomes, emailed: emails?.sent ?? 0 });
 }

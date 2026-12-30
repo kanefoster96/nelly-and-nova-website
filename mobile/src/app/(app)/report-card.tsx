@@ -7,7 +7,7 @@ import { AvatarCircle } from "@/components/avatar-circle";
 import { Pressable } from "@/components/pressable";
 import { ScreenHeader } from "@/components/screen-header";
 import { BigButton } from "@/components/trainer/cards";
-import { ReportDetails, ReportHomework, ReportLoading, useReportDraft } from "@/components/trainer/report-card-editor";
+import { ReportDetails, ReportHomework, ReportLoading, ReportProgress, useReportDraft } from "@/components/trainer/report-card-editor";
 import { FormScrollView, Tag } from "@/components/ui";
 import { formatDay, todayISO } from "@/data/trainer-schedule";
 import { hapticError, hapticSuccess, hapticWarning } from "@/lib/haptics";
@@ -164,10 +164,12 @@ export default function ReportCardScreen() {
             ) : (
               <ReportDetails draft={draft} optional />
             )}
+            <ReportProgress draft={draft} />
           </>
         ) : (
           <>
             <ReportDetails draft={draft} />
+            <ReportProgress draft={draft} />
             <ReportHomework draft={draft} />
           </>
         )}

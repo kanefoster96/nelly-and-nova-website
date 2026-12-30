@@ -7,7 +7,7 @@ import { Alert, ScrollView, Text, View } from "react-native";
 
 import { AvatarCircle } from "@/components/avatar-circle";
 import { AddDayPhoto } from "@/components/day-photos/add-day-photo";
-import { DogProgressCard } from "@/components/homework/dog-progress";
+import { DogSkillsCard } from "@/components/skills/dog-skills-card";
 import { Pressable } from "@/components/pressable";
 import { RefreshControl } from "@/components/refresh-control";
 import { ScreenHeader } from "@/components/screen-header";
@@ -15,7 +15,7 @@ import { ActionTile, BigButton, DetailCard } from "@/components/trainer/cards";
 import { KIND_COLOR } from "@/components/trainer/entry-row";
 import { LoadingState, Tag } from "@/components/ui";
 import { endMembership, getDogMemberships, membershipPrice, membershipSchedule, SERVICE_LABEL, type Membership } from "@/data/memberships";
-import { getDogProgress, HOMEWORK_TARGET_DAYS, type DogProgress } from "@/data/reports";
+import { HOMEWORK_TARGET_DAYS } from "@/data/reports";
 import { sessionLabel } from "@/data/sessions";
 import { DOCUMENT_LABEL, documentLink, getTrainerDog, type TrainerDog } from "@/data/trainer-dog";
 import { drillCount, getDogCards, type TrainerCard } from "@/data/trainer-reports";
@@ -66,7 +66,6 @@ export default function DogScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [dog, setDog] = useState<TrainerDog | null | undefined>(undefined);
-  const [progress, setProgress] = useState<DogProgress | null>(null);
   const [cards, setCards] = useState<TrainerCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -78,15 +77,13 @@ export default function DogScreen() {
     if (!id) return;
     setError(null);
     try {
-      const [d, p, c, m] = await Promise.all([
+      const [d, c, m] = await Promise.all([
         getTrainerDog(String(id)),
-        getDogProgress(String(id)).catch(() => null),
         getDogCards(String(id)).catch(() => [] as TrainerCard[]),
         getDogMemberships(String(id)).catch(() => [] as Membership[]),
       ]);
       setDog(d);
       setMemberships(m);
-      setProgress(p);
       setCards(c);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't load this dog.");
@@ -337,10 +334,9 @@ export default function DogScreen() {
           )}
         </DetailCard>
 
-        {/* Skills, as the owner sees them; ticked off from Skills. */}
+        {/* Skills, as the owner sees them. Trainers change a dog's drills on a report card, or from a drill. */}
         <View style={{ marginTop: 14 }}>
-          {progress ? <DogProgressCard progress={progress} dogName={dog.name} /> : null}
-          <BigButton icon="ribbon-outline" label="Update skills" variant="outline" onPress={() => router.push({ pathname: "/dog-skills/[id]", params: { id: dog.id, name: dog.name } })} style={{ marginTop: 10 }} />
+          <DogSkillsCard dogId={dog.id} dogName={dog.name} />
         </View>
 
         <DetailCard index={7} title="Homework" icon="school-outline">

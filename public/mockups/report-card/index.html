@@ -81,6 +81,25 @@
   .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.4px; color: var(--ink); margin: 22px 0 8px; }
   .paper p { font-size: 15px; line-height: 1.55; }
 
+  /* What changed today: drills unlocked (orange paw), completed (green) and
+     any step back (black, with the trainer's reason), then the bars they moved. */
+  .changes { border: 1.5px solid var(--ink); border-radius: 14px; padding: 4px 16px; }
+  .change { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ink-line); }
+  .change:last-child { border-bottom: 0; }
+  .change .icon { width: 20px; flex: none; display: grid; place-items: center; height: 22px; }
+  .change .what { flex: 1; min-width: 0; }
+  .change .drill-name { font-size: 15px; font-weight: 800; }
+  .change .state { font-size: 13px; font-weight: 700; margin-top: 2px; }
+  .change .state.unlocked { color: #f59e0b; }
+  .change .state.complete { color: #22c55e; }
+  .change .state.back { color: var(--ink); }
+  .change .reason { font-size: 13px; line-height: 1.45; color: var(--ink-muted); margin-top: 4px; }
+  .moves { margin-top: 8px; display: grid; gap: 4px; }
+  .move { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .move .bar-name { font-weight: 600; }
+  .move .counts { color: var(--ink-muted); white-space: nowrap; }
+  .move .counts b { color: var(--ink); }
+
   /* 5. Homework */
   .drill { padding: 16px; border-radius: 14px; border: 1.5px solid var(--ink); }
   .drill-title { font-size: 17px; font-weight: 800; }
@@ -120,6 +139,7 @@
   <h1>Report card mockup</h1>
   <p class="lead">An example report card from the Nelly &amp; Nova app, written for Nova, our own dog. It&apos;s a design example only, so nothing here is sent to anyone.</p>
   <p class="lead">A trainer can also add a photo from the day, shown in a "From today" section under the notes. This card has no photo, so that section is hidden.</p>
+  <p class="lead">"What changed today" shows the drills the trainer unlocked or completed on the day, the skill bars they moved, and any step back with the reason. It only appears when something changed.</p>
 
   <div class="versions">
     <section class="version" aria-label="Report card">
@@ -148,6 +168,37 @@
             <!-- 4. Summary of the day -->
             <div class="label">How Nova did</div>
             <p class="summary">Nova had a brilliant first day! She travelled calmly in the van, settled quickly once we arrived and stayed focused around the other dogs. We introduced her marker word today, and by the end she was looking up for her treat every time she heard "yes".</p>
+
+            <!-- What changed today: between the summary and the homework -->
+            <div class="label">What changed today</div>
+            <div class="changes">
+              <div class="change">
+                <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#f59e0b"><ellipse cx="6.2" cy="9.6" rx="2" ry="2.6"/><ellipse cx="10.1" cy="5.9" rx="2" ry="2.7"/><ellipse cx="13.9" cy="5.9" rx="2" ry="2.7"/><ellipse cx="17.8" cy="9.6" rx="2" ry="2.6"/><path d="M12 11.2c-2.6 0-5.6 3.6-5.6 6.1 0 1.6 1.2 2.4 2.6 2.4 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.4 0 2.6-.8 2.6-2.4 0-2.5-3-6.1-5.6-6.1Z"/></svg></div>
+                <div class="what">
+                  <div class="drill-name">Yes Marker Charging</div>
+                  <div class="state unlocked">Unlocked</div>
+                </div>
+              </div>
+              <div class="change">
+                <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="what">
+                  <div class="drill-name">Good Marker</div>
+                  <div class="state complete">Complete</div>
+                  <div class="moves">
+                    <div class="move"><span class="bar-name">Marker words</span><span class="counts">1 of 3 → <b>2 of 3</b></span></div>
+                    <div class="move"><span class="bar-name">Engagement</span><span class="counts">1 of 17 → <b>2 of 17</b></span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="change">
+                <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></div>
+                <div class="what">
+                  <div class="drill-name">Lead Pressure: Sit</div>
+                  <div class="state back">Back to In training</div>
+                  <p class="reason">Lost it around other dogs today, so we'll keep practising.</p>
+                </div>
+              </div>
+            </div>
 
             <!-- 5. Homework -->
             <div class="label">Homework</div>

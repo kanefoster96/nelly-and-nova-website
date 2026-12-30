@@ -39,6 +39,10 @@ export default function AppLayout() {
       <Stack.Screen name="add-dog" />
       <Stack.Screen name="dog/[id]" />
       <Stack.Screen name="library" />
+      <Stack.Screen name="library/drill" />
+      <Stack.Screen name="library/group" />
+      <Stack.Screen name="skills/[dogId]/index" />
+      <Stack.Screen name="skills/[dogId]/[pillar]" />
       <Stack.Screen name="report-card" />
       <Stack.Screen name="write-reports" />
       <Stack.Screen name="onboarding" />
