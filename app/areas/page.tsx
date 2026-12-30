@@ -26,13 +26,13 @@ const services = [
     name: "Full Day Training",
     href: "/full-day-training",
     book: `${BOOKING_HREF}?service=full-day-training`,
-    body: `We collect your dog from home ${fullDayTimes.collect}, train them in the real world all day and bring them home ${fullDayTimes.home}, with a 5 minute handover and homework for the week. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day.`,
+    body: `We pick up and drop off every dog in every area on this page, Cramlington and Blyth included. We collect your dog from home ${fullDayTimes.collect}, train them in the real world all day and bring them home ${fullDayTimes.home}, with a 5 minute handover and homework for the week. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day.`,
   },
   {
     name: "1-1 Training",
     href: "/one-to-one",
     book: `${BOOKING_HREF}?service=one-to-one`,
-    body: `A hands on hour with you and your dog at a location of your choice, ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}, followed by a written report in our app.`,
+    body: `A hands on hour with you and your dog, available in every area. Sessions take place at our own training spot in Morpeth, and we can also travel to you if needed. ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}, followed by a written report in our app.`,
   },
   {
     name: "Online Training",
