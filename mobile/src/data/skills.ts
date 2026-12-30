@@ -120,21 +120,42 @@ export function placesOf(lib: SkillLibrary, drillId: string): { pillars: PillarI
 
 export const stateOf = (state: DogState, id: string): SkillState => state[id] ?? "locked";
 
-// --- A drill's how to do it and media ---------------------------------------
+// --- A drill's guide and media ---------------------------------------------
 
 export type DrillDetails = {
-  description: string;
+  description: string; // What it is
+  steps: string[]; // How to do it, in order
+  tips: string[]; // Good to know
+  why: string; // Why
   video: { libraryId: string | null; videoId: string | null; url: string | null };
   photos: string[]; // storage paths in drill-media
 };
 
-/** How to do it and media for drills the viewer may see (all, for trainers). */
+/** The guide and media for drills the viewer may see (all, for trainers). */
 export async function getDrillDetails(ids?: string[]): Promise<Record<string, DrillDetails>> {
   const { data, error } = await supabase.rpc("nn_skill_details", { p_ids: ids ?? null });
   if (error) throw error;
   const out: Record<string, DrillDetails> = {};
-  for (const r of (data ?? []) as { id: string; description: string | null; video_library_id: string | null; video_id: string | null; video_url: string | null; photos: string[] | null }[]) {
-    out[r.id] = { description: r.description ?? "", video: { libraryId: r.video_library_id, videoId: r.video_id, url: r.video_url }, photos: r.photos ?? [] };
+  type Row = {
+    id: string;
+    description: string | null;
+    steps?: string[] | null;
+    tips?: string[] | null;
+    why?: string | null;
+    video_library_id: string | null;
+    video_id: string | null;
+    video_url: string | null;
+    photos: string[] | null;
+  };
+  for (const r of (data ?? []) as Row[]) {
+    out[r.id] = {
+      description: r.description ?? "",
+      steps: r.steps ?? [],
+      tips: r.tips ?? [],
+      why: r.why ?? "",
+      video: { libraryId: r.video_library_id, videoId: r.video_id, url: r.video_url },
+      photos: r.photos ?? [],
+    };
   }
   return out;
 }
@@ -262,6 +283,10 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   if (error) throw new Error(error.message);
   return data as T;
 }
+
+/** Trainer: save a drill's How to do it, Good to know and Why (blank lines are dropped). */
+export const saveDrillGuide = (id: string, g: { steps: string[]; tips: string[]; why: string }) =>
+  rpc<void>("nn_save_skill_guide", { p_id: id, p_why: g.why, p_steps: g.steps, p_tips: g.tips });
 
 export const saveDrill = (d: { id?: string | null; name: string; description: string; groupIds: string[] }) =>
   rpc<string>("nn_save_skill", { p_id: d.id ?? null, p_name: d.name, p_description: d.description, p_groups: d.groupIds });

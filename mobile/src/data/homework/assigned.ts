@@ -58,7 +58,16 @@ async function drillBlocks(refs: string[]): Promise<Record<string, DrillBlock[]>
     const [details, host] = await Promise.all([getDrillDetails(skills).catch(() => ({}) as Record<string, DrillDetails>), getBunnyHost().catch(() => null)]);
     for (const [ref, d] of Object.entries(details)) {
       const list: DrillBlock[] = [];
-      if (d.description) list.push({ id: `${ref}-how`, type: "paragraph", text: d.description });
+      // Same order as the drill page: What it is, How to do it, Good to know, Why.
+      if (d.description.trim()) list.push({ id: `${ref}-what`, type: "paragraph", text: d.description.trim() });
+      const section = (key: string, title: string, lines: string[]) => {
+        if (!lines.length) return;
+        list.push({ id: `${ref}-${key}`, type: "heading", text: title });
+        lines.forEach((text, i) => list.push({ id: `${ref}-${key}-${i}`, type: "paragraph", text }));
+      };
+      section("steps", "How to do it", d.steps.map((x, i) => `${i + 1}. ${x}`));
+      section("tips", "Good to know", d.tips);
+      section("why", "Why", d.why.trim() ? [d.why.trim()] : []);
       const video = drillVideoUrl(d, host);
       if (video) list.push({ id: `${ref}-video`, type: "video", url: video });
       d.photos.forEach((path, i) => list.push({ id: `${ref}-photo-${i}`, type: "image", url: photoUrl(path) }));
@@ -101,7 +110,7 @@ export async function getHomework(): Promise<Homework[]> {
     for (const d of drills) if (d.ref && blocks[d.ref]) cardBlocks[d.ref] = blocks[d.ref];
     const libraryText = drills
       .flatMap((d) => (d.ref ? (cardBlocks[d.ref] ?? []) : []))
-      .map((b) => ("text" in b ? b.text : ""))
+      .map((b) => (b.type === "paragraph" ? b.text : ""))
       .filter(Boolean);
     const notes = drills.map((d) => d.note).filter((n): n is string => !!n);
     const instructions = [...libraryText, ...notes].join("\n\n").trim() || card.summary;

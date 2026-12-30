@@ -10,12 +10,15 @@ import { ScreenHeader } from "@/components/screen-header";
 import { useSkills, type SkillsData } from "@/components/skills/use-skills";
 import { BigButton, GroupHeading } from "@/components/trainer/cards";
 import { FormScrollView, LoadingState } from "@/components/ui";
-import { archiveDrill, groupsOf, parseBunnyLink, photoUrl, PILLARS, saveDrill, saveDrillMedia, uploadDrillPhoto } from "@/data/skills";
+import { archiveDrill, groupsOf, parseBunnyLink, photoUrl, PILLARS, saveDrill, saveDrillGuide, saveDrillMedia, uploadDrillPhoto } from "@/data/skills";
 import { hapticError, hapticSelection, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useInFlight } from "@/lib/use-in-flight";
 import { colors } from "@/theme";
 
 const MAX_PHOTOS = 6;
+const MAX_STEPS = 20;
+const MAX_TIPS = 10;
+const MAX_LINE = 400;
 const INPUT = { borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, color: colors.foreground, fontSize: 16, backgroundColor: colors.surface } as const;
 const LABEL = { color: colors.muted, fontSize: 13, marginBottom: 6, marginTop: 14 } as const;
 
@@ -23,7 +26,9 @@ const LABEL = { color: colors.muted, fontSize: 13, marginBottom: 6, marginTop: 1
 type Photo = { path: string } | { local: { uri: string; mimeType: string } };
 
 /**
- * Trainer: add or edit a drill. Its name, how to do it, the subcategories
+ * Trainer: add or edit a drill. Its name, What it is, the How to do it
+ * steps, Good to know notes and Why (lines added, removed and reordered),
+ * the subcategories
  * it sits in (one or more, any pillar: one drill, one state per dog), an
  * optional Bunny Stream video (or a direct video link) and up to six
  * photos, and archive. Every save is guarded so a double tap saves once.
@@ -55,6 +60,9 @@ function DrillForm({ id, presetGroup, data, reload }: { id: string | null; prese
   // Filled once from what's saved (the form is keyed by the drill).
   const [name, setName] = useState(() => (id ? data.lib.drills[id]?.name ?? "" : ""));
   const [description, setDescription] = useState(det?.description ?? "");
+  const [steps, setSteps] = useState<string[]>(() => det?.steps ?? []);
+  const [tips, setTips] = useState<string[]>(() => det?.tips ?? []);
+  const [why, setWhy] = useState(det?.why ?? "");
   const [groups, setGroups] = useState<string[]>(() =>
     id ? data.lib.groups.filter((g) => !g.archived && g.drillIds.includes(id)).map((g) => g.id) : presetGroup ? [presetGroup] : [],
   );
@@ -94,7 +102,9 @@ function DrillForm({ id, presetGroup, data, reload }: { id: string | null; prese
 
   function check(): string | null {
     if (name.trim().length < 2) return "Give the drill a name.";
-    if (description.trim().length < 2) return "Add how to do it.";
+    if (description.trim().length < 2) return "Add what it is.";
+    if (steps.filter((x) => x.trim()).length > MAX_STEPS) return `Up to ${MAX_STEPS} steps.`;
+    if (tips.filter((x) => x.trim()).length > MAX_TIPS) return `Up to ${MAX_TIPS} Good to know notes.`;
     if (groups.length === 0) return "Pick at least one subcategory.";
     if (!!libraryId.trim() !== !!videoId.trim()) return "Add both the Bunny library ID and the video ID, or neither.";
     if (libraryId.trim() && !/^\d+$/.test(libraryId.trim())) return "The Bunny library ID is a number.";
@@ -116,6 +126,11 @@ function DrillForm({ id, presetGroup, data, reload }: { id: string | null; prese
       try {
         const savedId = (await saveDrill({ id, name: name.trim(), description: description.trim(), groupIds: groups })) || id;
         if (!savedId) throw new Error("Couldn't save the drill. Please try again.");
+        await saveDrillGuide(savedId, {
+          steps: steps.map((x) => x.trim()).filter(Boolean),
+          tips: tips.map((x) => x.trim()).filter(Boolean),
+          why: why.trim(),
+        });
         const paths: string[] = [];
         for (const p of photos) paths.push("path" in p ? p.path : await uploadDrillPhoto(savedId, p.local));
         await saveDrillMedia(savedId, { libraryId: libraryId.trim() || null, videoId: videoId.trim() || null, url: videoUrl.trim() || null, photos: paths });
@@ -161,18 +176,50 @@ function DrillForm({ id, presetGroup, data, reload }: { id: string | null; prese
         <Text style={[LABEL, { marginTop: 0 }]}>Name</Text>
         <TextInput value={name} onChangeText={setName} maxLength={80} placeholder="e.g. Lead Pressure: Sit" placeholderTextColor={colors.muted} style={INPUT} editable={!busy} />
 
-        <Text style={LABEL}>How to do it</Text>
+        <Text style={LABEL}>What it is</Text>
         <TextInput
           value={description}
           onChangeText={setDescription}
           maxLength={600}
           multiline
-          placeholder="What the owner does, in a sentence or two."
+          placeholder="A short explanation of the drill."
           placeholderTextColor={colors.muted}
           style={[INPUT, { minHeight: 110, textAlignVertical: "top", lineHeight: 22 }]}
           editable={!busy}
         />
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4, textAlign: "right" }}>{description.length} / 600</Text>
+
+        <LinesEditor
+          title="How to do it"
+          hint="The step by step, in order. Owners see them numbered."
+          noun="step"
+          numbered
+          max={MAX_STEPS}
+          lines={steps}
+          onChange={setSteps}
+          busy={!!busy}
+        />
+        <LinesEditor
+          title="Good to know"
+          hint="Anything else the owner needs to know, and any extra rules."
+          noun="note"
+          max={MAX_TIPS}
+          lines={tips}
+          onChange={setTips}
+          busy={!!busy}
+        />
+
+        <Text style={LABEL}>Why</Text>
+        <TextInput
+          value={why}
+          onChangeText={setWhy}
+          maxLength={MAX_LINE}
+          multiline
+          placeholder="How it helps the dog's training and works towards their goals."
+          placeholderTextColor={colors.muted}
+          style={[INPUT, { minHeight: 80, textAlignVertical: "top", lineHeight: 22 }]}
+          editable={!busy}
+        />
 
         <GroupHeading>Subcategories</GroupHeading>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: -4, marginBottom: 6 }}>Tick every place it belongs. It&apos;s one drill with one state per dog wherever it shows.</Text>
@@ -257,5 +304,84 @@ function DrillForm({ id, presetGroup, data, reload }: { id: string | null; prese
         </View>
       </FormScrollView>
     </View>
+  );
+}
+
+/** A list of lines (steps or notes): edit, add, remove and move up or down. */
+function LinesEditor({
+  title,
+  hint,
+  noun,
+  numbered,
+  max,
+  lines,
+  onChange,
+  busy,
+}: {
+  title: string;
+  hint: string;
+  noun: string;
+  numbered?: boolean;
+  max: number;
+  lines: string[];
+  onChange: (next: string[]) => void;
+  busy: boolean;
+}) {
+  const set = (i: number, text: string) => onChange(lines.map((x, j) => (j === i ? text : x)));
+  const remove = (i: number) => (hapticSelection(), onChange(lines.filter((_, j) => j !== i)));
+  const move = (i: number, by: -1 | 1) => {
+    const j = i + by;
+    if (j < 0 || j >= lines.length) return;
+    hapticSelection();
+    const next = [...lines];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const ICON = { padding: 4 } as const;
+  return (
+    <>
+      <GroupHeading aside={<Text style={{ color: colors.muted, fontSize: 12 }}>{lines.length} of {max}</Text>}>{title}</GroupHeading>
+      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: -4, marginBottom: 8 }}>{hint}</Text>
+      <View style={{ gap: 10 }}>
+        {lines.map((line, i) => (
+          <View key={i} style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
+            <Text style={{ color: colors.muted, fontSize: 15, fontWeight: "700", width: 20, marginTop: 13, textAlign: "right" }}>{numbered ? `${i + 1}.` : "•"}</Text>
+            <TextInput
+              value={line}
+              onChangeText={(t) => set(i, t)}
+              maxLength={MAX_LINE}
+              multiline
+              placeholder={numbered ? `Step ${i + 1}` : "A note for the owner"}
+              placeholderTextColor={colors.muted}
+              style={[INPUT, { flex: 1, minHeight: 48, textAlignVertical: "top", lineHeight: 21, fontSize: 15 }]}
+              editable={!busy}
+              accessibilityLabel={`${title}, ${noun} ${i + 1}`}
+            />
+            <View style={{ alignItems: "center" }}>
+              <Pressable onPress={() => move(i, -1)} disabled={busy || i === 0} hitSlop={4} accessibilityLabel={`Move ${noun} ${i + 1} up`} style={ICON}>
+                <Ionicons name="chevron-up" size={18} color={i === 0 ? colors.border : colors.foreground} />
+              </Pressable>
+              <Pressable onPress={() => move(i, 1)} disabled={busy || i === lines.length - 1} hitSlop={4} accessibilityLabel={`Move ${noun} ${i + 1} down`} style={ICON}>
+                <Ionicons name="chevron-down" size={18} color={i === lines.length - 1 ? colors.border : colors.foreground} />
+              </Pressable>
+              <Pressable onPress={() => remove(i)} disabled={busy} hitSlop={4} accessibilityLabel={`Remove ${noun} ${i + 1}`} style={ICON}>
+                <Ionicons name="trash-outline" size={17} color={colors.danger} />
+              </Pressable>
+            </View>
+          </View>
+        ))}
+      </View>
+      {lines.length < max && (
+        <Pressable
+          onPress={() => (hapticSelection(), onChange([...lines, ""]))}
+          disabled={busy}
+          accessibilityLabel={`Add a ${noun}`}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, alignSelf: "flex-start", paddingVertical: 6 }}
+        >
+          <Ionicons name="add-circle-outline" size={20} color={colors.foreground} />
+          <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: "600" }}>Add a {noun}</Text>
+        </Pressable>
+      )}
+    </>
   );
 }
