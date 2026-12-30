@@ -54,7 +54,7 @@ export default function OneToOnePage() {
           paragraphs={report.paragraphs}
           imageSrc={media.oneToOne.report}
           imageAlt="A phone showing a Nelly & Nova training report card"
-          imageAspect="aspect-[4/5]"
+          imageAspect="aspect-[3/5]"
           imageMaxWidth="max-w-sm"
         />
 
