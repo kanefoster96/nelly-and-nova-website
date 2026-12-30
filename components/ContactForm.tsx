@@ -103,7 +103,7 @@ export function ContactForm() {
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-paper/70">
           Got a question about your dog, or want to book a free meet &amp; greet? We come to you across
-          Tynemouth, Backworth and the North East. Send a message below and we&apos;ll get back to you.
+          North Tyneside and south east Northumberland. Send a message below and we&apos;ll get back to you.
         </p>
       </div>
 

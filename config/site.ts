@@ -643,7 +643,7 @@ export const oneToOnePage = {
     paragraphs: [
       "Our 1-1 sessions are a focused, high value hour with you and your dog. We find the main issues, explain the solutions, and work hands on to change how you handle your dog, so you see results in the hour and keep getting them afterwards. Whether you're looking to improve heel work, recall, and engagement, or need help with specific challenges within obedience, each session is adapted to suit both you and your dog.",
       "As part of our approach, we also take a look at your dog's lifestyle. This includes reviewing their day to day routine, discussing diet, and considering any potential health factors that could be contributing to unwanted behaviours. This allows us to address the root cause, not just the symptoms.",
-      `Sessions run ${schedule.days}, in two afternoon slots: ${schedule.oneToOneSlots.join(" and ")}. They're ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, and can take place at a location of your choice, provided it is within our travelling radius. This allows training to happen in an environment where you feel most comfortable and where your dog can learn effectively.`,
+      `Sessions run ${schedule.days}, in two afternoon slots: ${schedule.oneToOneSlots.join(" and ")}. They're ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, Sessions take place at our own training spot in Morpeth, and we can also travel to you if needed, so training happens where your dog can learn best.`,
       `1-1 sessions can be a membership too, with a regular session every week or every other week at ${priceText.oneToOneMember} a session. If you decide to join after your first 1-1 session, we'll refund the ${priceText.oneToOneJoinRefund} difference for that day, and all your future sessions are ${priceText.oneToOneMember}.`,
       "Following your session, you'll receive a written report and review in the Nelly & Nova app, outlining everything we covered along with clear guidance on how to keep progressing at home. To ensure ongoing support, you'll also have one month of chat with your trainer in the app, where you can send videos, ask questions, and receive personalised feedback.",
     ],
@@ -750,8 +750,8 @@ export const faq = {
     {
       q: "What areas do you cover?",
       a: [
-        "We started in Tynemouth, but now we're able to travel to surrounding areas such as Cramlington, Backworth and Blyth.",
-        "To check if we work in your area, please contact us using the button below and we will be happy to help! Online Training works wherever you live.",
+        "We cover North Tyneside and south east Northumberland: Whitley Bay, North Shields, Tynemouth, Cullercoats, Wallsend, Shiremoor, Backworth, Holywell, Cramlington and Blyth. We currently have clients in every one of these areas, and we can usually cover nearby areas too.",
+        "If your area isn't listed, please contact us using the button below and we'll be happy to help! Online Training works wherever you live.",
       ],
     },
     {
@@ -874,9 +874,9 @@ export const footerLinks: NavLink[] = [];
 
 export const site = {
   name: "Nelly & Nova",
-  tagline: "Dog training in Tynemouth, Backworth & local areas",
+  tagline: "Dog training across North Tyneside and south east Northumberland",
   description:
-    "Dog training through engagement and motivation across Tynemouth, Backworth and the North East. Full Day Training, 1-1 sessions and Online Training.",
+    "Dog training through engagement and motivation across North Tyneside and south east Northumberland. Full Day Training, 1-1 sessions and Online Training.",
   region: "North East England",
   year: 2026,
 };

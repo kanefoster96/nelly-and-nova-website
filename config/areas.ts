@@ -5,8 +5,10 @@
  *
  * Only details confirmed elsewhere in this repo are used here: the postcodes
  * we cover (config/booking.ts, meetGreet.coverage), the days and times
- * (config/site.ts) and where we started (the FAQ). No parks, travel times or
- * local claims we can't stand behind.
+ * (config/site.ts), and what Kane confirmed: Full Day pick up and drop off in
+ * every area, 1-1s at our Morpeth training spot or at the client's, clients
+ * in every area, and no "main" areas. No parks, travel times or local claims
+ * we can't stand behind.
  */
 
 export type Area = {
@@ -23,19 +25,20 @@ export type Area = {
 
 export const areasPage = {
   title: "Areas we serve",
-  metaTitle: "Dog Training Areas: Whitley Bay, North Shields, Tynemouth & more",
+  metaTitle: "Dog Training in North Tyneside & South East Northumberland",
   metaDescription:
-    "Full Day Training with pick up and drop off, 1-1 Training and Online Training across Whitley Bay, North Shields, Tynemouth, Cullercoats, Wallsend, Shiremoor, Backworth, Holywell, Cramlington and Blyth.",
+    "Dog training across North Tyneside and south east Northumberland: Full Day Training with pick up and drop off in every area we cover, 1-1 Training and Online Training. Whitley Bay to Blyth.",
   eyebrow: "North Tyneside & South East Northumberland",
   intro: [
-    "We started in Tynemouth and now train dogs right across North Tyneside and up to Cramlington and Blyth. Find your area below to see what we offer there and how to get started.",
+    "Nelly & Nova started out in Tynemouth, and today we train dogs right across North Tyneside and south east Northumberland. We currently have clients in every area below, and we can usually cover nearby areas too.",
+    "Find your area to see what we offer there and how to get started.",
     "Every service starts with a free meet & greet, and our booking form checks your postcode for you.",
   ],
   servicesHeading: "What we offer in every area",
   outsideHeading: "Not on the list?",
   outside: [
+    "We can usually cover areas near the ones above too, so if yours isn't listed, get in touch and we'll let you know how we can help.",
     "Online Training works wherever you live: custom homework from our trainers every week, an end of week review and 24/7 chat with our trainers in our app.",
-    "If you're close to one of the areas above, send us a message and we'll let you know whether we can reach you for Full Day Training or 1-1 Training.",
   ],
 };
 
@@ -63,7 +66,7 @@ export const areas: Area[] = [
     name: "Tynemouth",
     postcodes: ["NE30"],
     intro:
-      "Tynemouth is where Nelly & Nova began, and it's still at the heart of where we work, covering the NE30 postcode.",
+      "Tynemouth, in NE30, is where Nelly & Nova first started out, and we still have clients here today, just as we do in every area on this page.",
     booking:
       "If you're in Tynemouth, start with our booking form and we'll arrange a free meet & greet with you and your dog.",
   },
@@ -72,7 +75,7 @@ export const areas: Area[] = [
     name: "Cullercoats",
     postcodes: ["NE30"],
     intro:
-      "Cullercoats sits in NE30 alongside Tynemouth and part of North Shields, so it's well inside the area we cover every week.",
+      "Cullercoats sits in NE30, a postcode it shares with Tynemouth and part of North Shields, and it's fully covered for every service.",
     booking:
       "Enter your Cullercoats postcode on our booking form to request a free meet & greet, or message us with any questions first.",
   },
@@ -90,7 +93,7 @@ export const areas: Area[] = [
     name: "Shiremoor",
     postcodes: ["NE27"],
     intro:
-      "Shiremoor shares the NE27 postcode with Backworth, one of our main areas, so it's well covered for every service we offer.",
+      "Shiremoor shares the NE27 postcode with Backworth, and it's fully covered for every service we offer, Full Day pick up and drop off included.",
     booking:
       "Request a free meet & greet through our booking form with your Shiremoor postcode, or drop us a message if you'd like to chat first.",
   },
@@ -99,7 +102,7 @@ export const areas: Area[] = [
     name: "Backworth",
     postcodes: ["NE27"],
     intro:
-      "Backworth is one of our main areas, alongside Tynemouth, and we cover the whole of NE27.",
+      "We cover the whole of NE27, so dogs in Backworth can join any of our services, with pick up and drop off for Full Day Training.",
     booking:
       "If you're in Backworth, our booking form is the quickest way to start. We'll then be in touch to book your free meet & greet.",
   },
@@ -117,7 +120,7 @@ export const areas: Area[] = [
     name: "Cramlington",
     postcodes: ["NE23"],
     intro:
-      "As we've grown beyond Tynemouth, Cramlington has become one of the areas we now travel to, covering the NE23 postcode.",
+      "Cramlington, in NE23, gets the same service as everywhere else: we pick up and drop off every Full Day Training dog here, just as we do everywhere else on this page.",
     booking:
       "Book with your Cramlington postcode and we'll confirm your free meet & greet. If you'd like to check anything first, just message us.",
   },
@@ -126,7 +129,7 @@ export const areas: Area[] = [
     name: "Blyth",
     postcodes: ["NE24"],
     intro:
-      "Blyth, in NE24, is one of the newer areas we travel to, so dogs here can now train with us in person as well as online.",
+      "Blyth, in NE24, is fully covered too. We pick up and drop off Full Day Training dogs here, and we have clients in Blyth today.",
     booking:
       "Use our booking form with your Blyth postcode to request a free meet & greet, or message us if you have any questions.",
   },

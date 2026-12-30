@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
-import { site } from "@/config/site";
+import { areas, site } from "@/config/site";
 import { theme } from "@/config/theme";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 
@@ -15,7 +15,7 @@ const body = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} | Dog Training in Tynemouth & the North East`,
+    default: `${site.name} | Dog Training in North Tyneside & South East Northumberland`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     "puppy training",
     "Full Day Dog Training",
     "Online Dog Training",
-    "Tynemouth",
-    "Backworth",
-    "North East",
+    "North Tyneside",
+    "Northumberland",
+    ...areas,
   ],
   openGraph: {
     title: `${site.name} | Dog Training`,
