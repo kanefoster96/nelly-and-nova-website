@@ -56,7 +56,7 @@
 
   /* 1. Dog photo and name */
   .dog { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 0 6px; }
-  .avatar { width: 104px; height: 104px; border-radius: 52px; object-fit: cover; border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--border); }
+  .avatar { width: 104px; height: 104px; border-radius: 52px; display: grid; place-items: center; background: #1c1c1c; box-shadow: 0 0 0 1px var(--border), var(--glass-edge); font-size: 44px; font-weight: 800; color: var(--fg); }
   .dog .name { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; }
   .chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--fg); }
 
@@ -87,9 +87,6 @@
   .note { display: flex; gap: 12px; }
   .note .quote { font-size: 30px; line-height: 0.9; color: var(--muted); font-family: Georgia, serif; }
 
-  /* 6. Photo (the whole section is left out when there isn't one) */
-  .photo { padding: 0; overflow: hidden; }
-  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
 
   @media (max-width: 480px) {
     .page { padding: 32px 0 60px; }
@@ -103,15 +100,12 @@
 <body>
 <main class="page">
   <h1>Report card mockup</h1>
-  <p class="lead">How a report card could look in the Nelly &amp; Nova app, for Kane to approve. This is a design preview only: nothing here is live or sent to anyone.</p>
-  <p class="lead">The photo at the bottom is optional. When a trainer doesn't add one, the whole section disappears, as in the second version.</p>
+  <p class="lead">An example report card from the Nelly &amp; Nova app, written for Nova, our own dog. It&apos;s a design example only, so nothing here is sent to anyone.</p>
+  <p class="lead">A trainer can also add a photo from the day, shown in a "From today" section under the notes. This card has no photo, so that section is hidden.</p>
 
   <div class="versions">
-    <!-- VERSION: with photo -->
-    <section class="version" aria-label="With a photo">
-      <h2>With a photo</h2>
-      <div class="phone" id="with-photo">
-        <!--CARD-->
+    <section class="version" aria-label="Report card">
+      <div class="phone" id="report-card">
         <div class="statusbar"><span>9:41</span><span class="icons" aria-hidden="true">
           <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
           <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
@@ -126,7 +120,7 @@
         <div class="content">
           <!-- 1. Dog photo and name -->
           <div class="dog">
-            <img class="avatar" src="nova-avatar.webp" alt="Nova" width="104" height="104">
+            <div class="avatar" role="img" aria-label="Nova">N</div>
             <div class="name">Nova</div>
             <!-- 2. Date -->
             <div class="date">
@@ -172,37 +166,16 @@
             <p>Previous homework is progressing very nicely. Keep the recall games going in the garden, she's clearly loving them.</p>
           </div>
 
-          <!--PHOTO-->
-          <!-- 6. Photo from the day (optional) -->
-          <div class="label">From today</div>
-          <div class="card photo">
-            <img src="nova-day.webp" alt="Nova running towards the camera on a woodland path" width="800" height="1000" loading="lazy">
-          </div>
-          <!--/PHOTO-->
 
           <a class="btn glass" href="#">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>
             Message us about Nova
           </a>
         </div>
-        <!--/CARD-->
       </div>
     </section>
 
-    <!-- VERSION: without photo (filled in from the card above, minus the photo section) -->
-    <section class="version" aria-label="Without a photo">
-      <h2>Without a photo</h2>
-      <div class="phone" id="without-photo"></div>
-    </section>
   </div>
 </main>
-<script>
-  // One card, shown twice: the second copy has no photo, so its section is removed.
-  (function () {
-    var src = document.getElementById("with-photo").innerHTML;
-    var noPhoto = src.replace(/<!--PHOTO-->[\s\S]*?<!--\/PHOTO-->/, "");
-    document.getElementById("without-photo").innerHTML = noPhoto;
-  })();
-</script>
 </body>
 </html>
