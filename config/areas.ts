@@ -25,12 +25,12 @@ export type Area = {
 
 export const areasPage = {
   title: "Areas we serve",
-  metaTitle: "Dog Training in North Tyneside & South East Northumberland",
+  metaTitle: "Dog Training in Whitley Bay, Cramlington & North Tyneside",
   metaDescription:
-    "Dog training across North Tyneside and south east Northumberland: Full Day Training with pick up and drop off in every area we cover, 1-1 Training and Online Training. Whitley Bay to Blyth.",
-  eyebrow: "North Tyneside & South East Northumberland",
+    "Dog training across Whitley Bay, Cramlington and North Tyneside: Full Day Training with pick up and drop off in every area we cover, 1-1 Training and Online Training. Find your area and see how to book.",
+  eyebrow: "Whitley Bay, Cramlington & North Tyneside",
   intro: [
-    "Nelly & Nova started out in Tynemouth, and today we train dogs right across North Tyneside and south east Northumberland. We currently have clients in every area below, and we can usually cover nearby areas too.",
+    "Nelly & Nova started out in Tynemouth, and today we train dogs right across Whitley Bay, Cramlington and North Tyneside. We currently have clients in every area below, and we can usually cover nearby areas too.",
     "Find your area to see what we offer there and how to get started.",
     "Full Day Training starts with a free meet & greet, and our booking form checks your postcode for you.",
   ],

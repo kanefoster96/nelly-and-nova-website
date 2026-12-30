@@ -15,7 +15,7 @@ const body = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} | Dog Training in North Tyneside & South East Northumberland`,
+    default: `${site.name} | Dog Training in Whitley Bay, Cramlington & North Tyneside`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     "Full Day Dog Training",
     "Online Dog Training",
     "North Tyneside",
-    "Northumberland",
     ...areas,
   ],
   openGraph: {
