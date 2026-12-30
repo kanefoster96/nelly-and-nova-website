@@ -6,11 +6,11 @@ import { AreasLink } from "@/components/AreasLink";
 import { Marquee } from "@/components/ui/Marquee";
 import { ContentSection } from "@/components/ContentSection";
 import { media } from "@/config/media";
-import { walkTrainPage, priceText, schedule } from "@/config/site";
+import { walkTrainPage, priceText, schedule, fullDayTimes } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Full Day Training",
-  description: `Full Day Training across Whitley Bay, Cramlington and North Tyneside: we collect your dog from home, train them in the real world all day and bring them home with a 5 minute handover. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one off. Free meet & greet.`,
+  description: `Full Day Training across Whitley Bay, Cramlington and North Tyneside: we collect your dog from home ${fullDayTimes.collect}, train them in the real world all day and bring them home ${fullDayTimes.home} with a 5 minute handover. ${schedule.days}, ${priceText.fullDayMember} a week as a member or ${priceText.fullDay} one off. Free meet & greet.`,
 };
 
 export default function FullDayTrainingPage() {
