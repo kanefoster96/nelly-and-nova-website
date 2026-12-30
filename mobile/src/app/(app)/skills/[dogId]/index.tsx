@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { DrillCard, SearchField, SkillBar } from "@/components/skills/skill-ui";
 import { useDogName, useSkills } from "@/components/skills/use-skills";
 import { CARD, LoadingState } from "@/components/ui";
-import { groupBar, groupsOf, pillarBar, PILLARS, placesOf, searchDrills, stateOf, pillarName } from "@/data/skills";
+import { groupBar, groupsOf, pillarBar, PILLARS, placesText, searchDrills, stateOf } from "@/data/skills";
 import { hapticSelection } from "@/lib/haptics";
 import { colors } from "@/theme";
 
@@ -59,14 +59,13 @@ export default function DogSkillsScreen() {
                 {results.length === 0 ? (isTrainer ? "No drills match that." : "None of your homework matches that yet.") : `${results.length} ${results.length === 1 ? "drill" : "drills"}`}
               </Text>
               {results.map((d) => {
-                const p = placesOf(data.lib, d.id);
                 return (
                   <DrillCard
                     key={d.id}
                     drill={d}
                     state={stateOf(data.dog?.state ?? {}, d.id)}
                     practice={data.dog?.practice[d.id]}
-                    places={p.groups.map((g) => `${pillarName(g.pillar)} · ${g.name}`).join("   ")}
+                    places={placesText(data.lib, d.id)}
                     onPress={() => openDrill(d.id)}
                   />
                 );

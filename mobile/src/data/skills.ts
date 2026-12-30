@@ -405,3 +405,9 @@ export function previewChanges(lib: SkillLibrary, state: DogState, changes: Card
 export function barText(label: string, bar: Bar): string {
   return bar.total > 0 && bar.done === bar.total ? `${label} complete` : `${bar.done} of ${bar.total}`;
 }
+
+/** Where a drill sits, for a card: "Skills · Lead communication, Heel foundations · Mindset · …". */
+export function placesText(lib: SkillLibrary, drillId: string): string {
+  const { pillars, groups } = placesOf(lib, drillId);
+  return pillars.map((p) => `${pillarName(p)} · ${groups.filter((g) => g.pillar === p).map((g) => g.name).join(", ")}`).join("; ");
+}

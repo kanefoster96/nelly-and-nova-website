@@ -12,7 +12,7 @@ import { DrillCard, SearchField } from "@/components/skills/skill-ui";
 import { useSkills } from "@/components/skills/use-skills";
 import { BigButton } from "@/components/trainer/cards";
 import { LoadingState } from "@/components/ui";
-import { archiveDrill, archiveGroup, drillsOf, groupsOf, pillarName, PILLARS, placesOf, saveGroup, searchDrills, setBunnyHost, type PillarId } from "@/data/skills";
+import { archiveDrill, archiveGroup, drillsOf, groupsOf, pillarName, PILLARS, placesText, saveGroup, searchDrills, setBunnyHost, type PillarId } from "@/data/skills";
 import { useBarInset, useBarScroll, useTopBarInset } from "@/lib/floating-bar";
 import { hapticError, hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { animateListChange } from "@/lib/layout-animation";
@@ -114,9 +114,7 @@ export function TrainerLibrary({ pushed = false }: { pushed?: boolean }) {
             <DrillCard
               key={d.id}
               drill={d}
-              places={placesOf(data.lib, d.id)
-                .groups.map((g) => `${pillarName(g.pillar)} · ${g.name}`)
-                .join("   ")}
+              places={placesText(data.lib, d.id)}
               onPress={() => (hapticSelection(), router.push({ pathname: "/library/drill", params: { id: d.id } }))}
             />
           ))}
