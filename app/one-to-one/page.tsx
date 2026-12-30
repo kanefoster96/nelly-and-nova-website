@@ -3,6 +3,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reviews } from "@/components/Reviews";
 import { AreasLink } from "@/components/AreasLink";
+import { OneToOnePrep } from "@/components/OneToOnePrep";
 import { Marquee } from "@/components/ui/Marquee";
 import { ContentSection } from "@/components/ContentSection";
 import { media } from "@/config/media";
@@ -10,7 +11,7 @@ import { oneToOnePage, priceText, schedule } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "1-1 Training",
-  description: `1-1 dog training at our training spot in Morpeth or a quiet spot of your choice: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
+  description: `1-1 dog training somewhere quiet, such as our training spot in Morpeth or a spot you pick: a hands on hour with you and your dog, ${schedule.days}, with a written report in our app. ${priceText.oneToOne}, or ${priceText.oneToOneMember} for members, weekly or fortnightly.`,
 };
 
 export default function OneToOnePage() {
@@ -70,6 +71,8 @@ export default function OneToOnePage() {
           ctaLabel="Book now"
           ctaHref="/book?service=one-to-one"
         />
+
+        <OneToOnePrep />
 
         <AreasLink service="1-1 Training" />
 

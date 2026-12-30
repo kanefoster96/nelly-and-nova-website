@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 /** The three services, as they apply in every area we cover. */
-const services = [
+const services: { name: string; href: string; book: string; body: string; more?: { label: string; href: string } }[] = [
   {
     name: "Full Day Training",
     href: "/full-day-training",
@@ -32,7 +33,8 @@ const services = [
     name: "1-1 Training",
     href: "/one-to-one",
     book: `${BOOKING_HREF}?service=one-to-one`,
-    body: `A hands on hour with you and your dog, available in every area. Meet us at a location we choose, such as our training spot in Morpeth, or pick your own, like a walk close to you. We recommend somewhere quiet: we teach you and your dog the skills first, then build up to the triggers later. ${schedule.days}, ${schedule.oneToOneSlots.join(" or ")}, followed by a written report in our app.`,
+    body: "1-1 sessions are available in every area.",
+    more: { label: "How to prepare for your 1-1 session", href: "/one-to-one#prepare" },
   },
   {
     name: "Online Training",
@@ -83,6 +85,15 @@ export default function AreasPage() {
               </p>
             ))}
 
+            <Image
+              src={areasPage.images.hero.src}
+              alt={areasPage.images.hero.alt}
+              width={1200}
+              height={800}
+              sizes="(min-width: 672px) 640px, 100vw"
+              className="mt-10 aspect-[3/2] w-full rounded-3xl object-cover"
+            />
+
             <nav aria-label="Areas on this page" className="mt-10">
               <ul className="flex flex-wrap gap-2">
                 {areas.map((a) => (
@@ -108,10 +119,35 @@ export default function AreasPage() {
                     <Link href={s.href} className="font-semibold text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
                       {s.name}
                     </Link>
-                    <p className="mt-2 text-paper/80">{s.body}</p>
+                    <p className="mt-2 text-paper/80">
+                      {s.body}
+                      {s.more && (
+                        <>
+                          {" "}
+                          <Link href={s.more.href} className="text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
+                            {s.more.label}
+                          </Link>
+                          .
+                        </>
+                      )}
+                    </p>
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4">
+                {areasPage.images.pair.map((img) => (
+                  <Image
+                    key={img.src}
+                    src={img.src}
+                    alt={img.alt}
+                    width={800}
+                    height={1000}
+                    sizes="(min-width: 672px) 320px, 50vw"
+                    className="aspect-[4/5] w-full rounded-3xl object-cover"
+                  />
+                ))}
+              </div>
             </div>
 
             <div className="mt-20 space-y-20">
