@@ -31,20 +31,18 @@ export const areasPage = {
   eyebrow: "Whitley Bay, Cramlington & North Tyneside",
   intro: [
     "Nelly & Nova started out in Tynemouth, and today we train dogs right across Whitley Bay, Cramlington and North Tyneside. We currently have clients in every area below, and we can usually cover nearby areas too.",
-    "Find your area to see what we offer there and how to get started.",
+    "Choose your area to see what we offer there and how to get started.",
     "Full Day Training starts with a free meet & greet, and our booking form checks your postcode for you.",
   ],
   /**
    * Real Nelly & Nova photos only, resized to WebP for this page
    * (public/media/areas, made from the originals in public/media).
    */
-  images: {
-    hero: { src: "/media/areas/dogs-on-track.webp", alt: "Three dogs sitting together on a country track" },
-    pair: [
-      { src: "/media/areas/van-in-field.webp", alt: "Nelly & Nova training van in a field, ready for pick ups" },
-      { src: "/media/areas/trainers-with-dogs.webp", alt: "Two Nelly & Nova trainers with their dogs on a woodland path" },
-    ],
-  },
+  images: [
+    { src: "/media/areas/dogs-on-track.webp", alt: "Three dogs sitting together on a country track" },
+    { src: "/media/areas/van-in-field.webp", alt: "Nelly & Nova training van in a field, ready for pick ups" },
+    { src: "/media/areas/trainers-with-dogs.webp", alt: "Two Nelly & Nova trainers with their dogs on a woodland path" },
+  ],
   servicesHeading: "What we offer in every area",
   outsideHeading: "Not on the list?",
   outside: [

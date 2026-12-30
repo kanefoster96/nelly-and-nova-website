@@ -47,7 +47,6 @@ export const priceText = {
 /** Days and places for the in person services (as the copy describes them). */
 export const schedule = {
   days: "Monday to Thursday",
-  fullDayDogsPerDay: 5,
   // Written with "to", never a dash (the copy has no dashes).
   oneToOneSlots: ["12 to 1pm", "1 to 2pm"],
 } as const;
@@ -268,7 +267,7 @@ export const walkTrainPage = {
       "Our Full Day Training sessions give dogs the time and structure to build lasting skills in real world environments. Training takes place throughout the day in different outdoor settings, helping dogs stay calm, confident, and focused no matter what's happening around them.",
       "Your dog will take part in multiple short training sessions mixed with rest breaks, social exposure, and training around other dogs. We focus on key obedience skills such as loose lead walking, recall, and engagement, while also teaching dogs to settle and relax in public spaces. We install the behaviours, so you're not starting from scratch.",
       `We collect your dog ${fullDayTimes.collect} and bring them home ${fullDayTimes.home}. Every drop off includes a 5 minute handover, where we explain what your dog worked on and the homework for the week. You learn how to train your dog as you go, practising the homework until the next session.`,
-      `Full Day Training runs ${schedule.days}, and we take only ${schedule.fullDayDogsPerDay} dogs a day, so places are limited. It's ${priceText.fullDayMember} a week as a member with a regular weekly place, or ${priceText.fullDay} for a one off day.`,
+      `Full Day Training runs ${schedule.days}. It's ${priceText.fullDayMember} a week as a member with a regular weekly place, or ${priceText.fullDay} for a one off day.`,
       "Our goal is to help dogs return home calm, fulfilled, and better prepared for everyday life both on and off the lead.",
     ],
   },
@@ -825,7 +824,7 @@ export const howItWorks = {
     {
       icon: "calendar",
       title: "Choose your day",
-      body: `When you decide to book, choose a regular weekly place as a member (${priceText.fullDayMember} a week) or a one off day (${priceText.fullDay}). We train ${schedule.days} and take only ${schedule.fullDayDogsPerDay} dogs a day. There's a short waiver to complete, and memberships are paid via GoCardless (Direct Debit), cancel anytime.`,
+      body: `When you decide to book, choose a regular weekly place as a member (${priceText.fullDayMember} a week) or a one off day (${priceText.fullDay}). We train ${schedule.days}, collecting dogs ${fullDayTimes.collect} and bringing them home ${fullDayTimes.home}. There's a short waiver to complete, and memberships are paid via GoCardless (Direct Debit), cancel anytime.`,
     },
     {
       icon: "paw",

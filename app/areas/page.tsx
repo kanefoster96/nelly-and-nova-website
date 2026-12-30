@@ -5,6 +5,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/Icons";
+import { AreasAccordion } from "@/components/AreasAccordion";
 import { areas, areasPage } from "@/config/areas";
 import { BOOKING_HREF, CONTACT_HREF, contact, fullDayTimes, schedule, site } from "@/config/site";
 
@@ -27,7 +28,7 @@ const services: { name: string; href: string; book: string; body: string; more?:
     name: "Full Day Training",
     href: "/full-day-training",
     book: `${BOOKING_HREF}?service=full-day-training`,
-    body: `We pick up and drop off every dog in every area on this page, Cramlington and Blyth included. We collect your dog from home ${fullDayTimes.collect}, train them in the real world all day and bring them home ${fullDayTimes.home}, with a 5 minute handover and homework for the week. ${schedule.days}, ${schedule.fullDayDogsPerDay} dogs a day.`,
+    body: `We pick up and drop off every dog in every area on this page, Cramlington and Blyth included. We collect your dog from home ${fullDayTimes.collect}, train them in the real world all day and bring them home ${fullDayTimes.home}, with a 5 minute handover and homework for the week. Available ${schedule.days}.`,
   },
   {
     name: "1-1 Training",
@@ -43,6 +44,8 @@ const services: { name: string; href: string; book: string; body: string; more?:
     body: "Custom homework from our trainers every week, an end of week review and 24/7 chat with our trainers. It works wherever you live.",
   },
 ];
+
+const linkClass = "text-paper underline decoration-white/30 underline-offset-4 hover:text-accent";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -85,29 +88,60 @@ export default function AreasPage() {
               </p>
             ))}
 
-            <Image
-              src={areasPage.images.hero.src}
-              alt={areasPage.images.hero.alt}
-              width={1200}
-              height={800}
-              sizes="(min-width: 672px) 640px, 100vw"
-              className="mt-10 aspect-[3/2] w-full rounded-3xl object-cover"
-            />
+            <div className="mt-10">
+              <AreasAccordion
+                items={areas.map((a) => ({
+                  id: a.id,
+                  name: a.name,
+                  content: (
+                    <>
+                      <p className="text-sm text-paper-dim">
+                        {a.postcodes.length > 1 ? "Postcodes" : "Postcode"} {a.postcodes.join(" and ")}
+                      </p>
+                      <p className="mt-4 text-paper/80">{a.intro}</p>
+                      <p className="mt-4 text-paper/80">
+                        Available in {a.name}:{" "}
+                        <Link href="/full-day-training" className={linkClass}>
+                          Full Day Training
+                        </Link>{" "}
+                        with pick up and drop off,{" "}
+                        <Link href="/one-to-one" className={linkClass}>
+                          1-1 Training
+                        </Link>{" "}
+                        and{" "}
+                        <Link href="/online-training" className={linkClass}>
+                          Online Training
+                        </Link>
+                        .
+                      </p>
+                      <p className="mt-4 text-paper/80">{a.booking}</p>
+                      <div className="mt-6 flex flex-wrap gap-3">
+                        <Button href={BOOKING_HREF}>
+                          Book now <ArrowRightIcon width={16} height={16} />
+                        </Button>
+                        <Button href={CONTACT_HREF} variant="secondary">
+                          Contact us
+                        </Button>
+                      </div>
+                    </>
+                  ),
+                }))}
+              />
+            </div>
 
-            <nav aria-label="Areas on this page" className="mt-10">
-              <ul className="flex flex-wrap gap-2">
-                {areas.map((a) => (
-                  <li key={a.id}>
-                    <a
-                      href={`#${a.id}`}
-                      className="inline-flex min-h-[44px] items-center rounded-full bg-white/[0.06] px-4 text-sm text-paper transition-colors hover:bg-white/10 hover:text-accent"
-                    >
-                      {a.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <div className="mt-12 grid grid-cols-3 gap-2 sm:gap-3">
+              {areasPage.images.map((img) => (
+                <Image
+                  key={img.src}
+                  src={img.src}
+                  alt={img.alt}
+                  width={400}
+                  height={400}
+                  sizes="(min-width: 672px) 210px, 33vw"
+                  className="aspect-square w-full rounded-2xl object-cover"
+                />
+              ))}
+            </div>
 
             <div className="mt-16">
               <h2 className="display-heading text-xl text-paper sm:text-2xl">
@@ -124,7 +158,7 @@ export default function AreasPage() {
                       {s.more && (
                         <>
                           {" "}
-                          <Link href={s.more.href} className="text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
+                          <Link href={s.more.href} className={linkClass}>
                             {s.more.label}
                           </Link>
                           .
@@ -134,61 +168,9 @@ export default function AreasPage() {
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4">
-                {areasPage.images.pair.map((img) => (
-                  <Image
-                    key={img.src}
-                    src={img.src}
-                    alt={img.alt}
-                    width={800}
-                    height={1000}
-                    sizes="(min-width: 672px) 320px, 50vw"
-                    className="aspect-[4/5] w-full rounded-3xl object-cover"
-                  />
-                ))}
-              </div>
             </div>
 
-            <div className="mt-20 space-y-20">
-              {areas.map((a) => (
-                <section key={a.id} id={a.id} aria-labelledby={`${a.id}-heading`} className="scroll-mt-28">
-                  <h2 id={`${a.id}-heading`} className="display-heading text-2xl text-paper sm:text-3xl">
-                    Dog training in {a.name}
-                  </h2>
-                  <p className="mt-2 text-sm text-paper-dim">
-                    {a.postcodes.length > 1 ? "Postcodes" : "Postcode"} {a.postcodes.join(" and ")}
-                  </p>
-                  <p className="mt-5 text-paper/80">{a.intro}</p>
-                  <p className="mt-4 text-paper/80">
-                    Available in {a.name}:{" "}
-                    <Link href="/full-day-training" className="text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
-                      Full Day Training
-                    </Link>{" "}
-                    with pick up and drop off,{" "}
-                    <Link href="/one-to-one" className="text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
-                      1-1 Training
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/online-training" className="text-paper underline decoration-white/30 underline-offset-4 hover:text-accent">
-                      Online Training
-                    </Link>
-                    .
-                  </p>
-                  <p className="mt-4 text-paper/80">{a.booking}</p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Button href={BOOKING_HREF}>
-                      Book now <ArrowRightIcon width={16} height={16} />
-                    </Button>
-                    <Button href={CONTACT_HREF} variant="secondary">
-                      Contact us
-                    </Button>
-                  </div>
-                </section>
-              ))}
-            </div>
-
-            <div className="mt-20">
+            <div className="mt-16">
               <h2 className="display-heading text-xl text-paper sm:text-2xl">
                 {areasPage.outsideHeading}
               </h2>
