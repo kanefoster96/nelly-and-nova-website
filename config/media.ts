@@ -67,7 +67,7 @@ export const media = {
   oneToOne: {
     hero: "/media/one-to-one-hero.jpg", // two trainers + dogs
     understand: "/media/what-we-do.jpg", // reuses the trainer + dog photo
-    report: "/placeholders/walk-train-report.svg", // shared report-card mockup
+    report: "/media/report-card-app-1-1.webp", // the app report card mockup (1-1 version)
     consultation: "/media/one-to-one-consult.jpg", // running puppy
   },
 
@@ -83,7 +83,7 @@ export const media = {
   walkTrain: {
     hero: "/media/walk-train-hero.jpg", // white van in a field
     van: "/media/walk-train-van.jpg", // dog in a transport crate
-    report: "/placeholders/walk-train-report.svg", // phone showing the report card
+    report: "/media/report-card-app.webp", // the app report card mockup
     meetGreet: "/media/what-we-do.jpg", // reuses the trainers + dogs photo
   },
 
